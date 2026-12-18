@@ -18,6 +18,7 @@ A members-only dating website for hardworking, verified blue collar singles and 
 - Account: coin balance and history, boost, spotlight, incognito, billing portal
 - Stripe Checkout for Deluxe ($14.99/mo or $59.99/6 mo), VIP ($29.99/mo) and coin packs (5/$2.99, 10/$4.99, 20/$8.99); monthly coin allowance for paid plans
 - Creator revenue share: `/r/<code>` links, 20% of referred members' payments for 12 months, 30-day refund hold, creator dashboard, admin payout tracking
+- ID + selfie check through Stripe Identity: members get the ID Verified badge automatically when it passes
 - Admin: approve applications, verify trade proof, handle reports, add creators, mark payouts paid
 
 All money and coin logic runs in Postgres functions (`supabase/migrations`), so members can't change their own tier, coins or status from the browser.
@@ -25,14 +26,13 @@ All money and coin logic runs in Postgres functions (`supabase/migrations`), so 
 ## Setup
 
 1. **Supabase:** create a project, then run `supabase/migrations/20261218000000_init.sql` in the SQL editor (or `supabase db push`). In Auth settings, enable Email OTP and set the site URL.
-2. **Stripe:** run `STRIPE_SECRET_KEY=sk_test_... node scripts/stripe-setup.mjs` and copy the printed price IDs. Add a webhook to `https://<your-domain>/api/stripe/webhook` for `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `charge.refunded`.
+2. **Stripe:** run `STRIPE_SECRET_KEY=sk_test_... node scripts/stripe-setup.mjs` and copy the printed price IDs. Add a webhook to `https://<your-domain>/api/stripe/webhook` for `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `charge.refunded` and `identity.verification_session.verified`. Turn on Stripe Identity in your Stripe dashboard.
 3. **Env:** copy `.env.example` to `.env.local` and fill it in. Add the same variables in Vercel.
 4. **Run:** `npm install && npm run dev`.
 5. **Make yourself admin:** after you apply, run `update profiles set is_admin = true, status = 'approved' where id = '<your user id>';`.
 
 ## Not built yet
 
-- Automated ID + selfie check (Stripe Identity); admins confirm ID by hand for now
 - Photo moderation API, email notifications (Resend), push notifications
 - Automatic creator payouts through Stripe Connect (tracked and marked paid by hand for now)
 - The members' Lounge for VIP

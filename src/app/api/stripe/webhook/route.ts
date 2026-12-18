@@ -63,6 +63,12 @@ export async function POST(request: NextRequest) {
         await recordCommission(db, userId, inv.id!, "subscription", inv.amount_paid);
         break;
       }
+      case "identity.verification_session.verified": {
+        const vs = event.data.object as Stripe.Identity.VerificationSession;
+        const userId = vs.metadata?.user_id ?? vs.client_reference_id;
+        if (userId) await db.from("profiles").update({ id_verified: true }).eq("id", userId);
+        break;
+      }
       case "charge.refunded": {
         const ch = event.data.object as Stripe.Charge;
         // Reverse unpaid coin-pack commissions on refund. Subscription refunds are

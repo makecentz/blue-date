@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { HardHatIcon, Logo, btn } from "@/components/ui";
 import { getSession } from "@/lib/session";
+import { VerifyIdButton } from "@/components/VerifyIdButton";
 
 export const metadata = { title: "Application received" };
 
@@ -34,7 +35,14 @@ export default async function PendingPage() {
             <p className="mt-3 text-white/80">
               Our membership team is reviewing your profile{profile.works_trade ? " and trade proof" : ""}. Most reviews finish within 24 hours. We&apos;ll email you when you&apos;re in.
             </p>
-            <Link href="/pricing" className={`${btn.white} mt-8`}>See plans while you wait</Link>
+            {!profile.id_verified && (
+              <div className="mt-8 rounded-3xl bg-white/10 p-5 text-left ring-1 ring-white/20 backdrop-blur">
+                <p className="font-extrabold">Speed up your review</p>
+                <p className="mt-1 text-sm text-white/80">Verify your ID with a photo of your license or ID card and a quick selfie. It takes about 2 minutes.</p>
+                <VerifyIdButton variant="white" className="mt-4" />
+              </div>
+            )}
+            <Link href="/pricing" className={`${btn.glass} mt-4`}>See plans while you wait</Link>
           </>
         )}
         <form action="/auth/signout" method="post" className="mt-4">

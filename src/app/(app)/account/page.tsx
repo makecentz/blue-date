@@ -4,6 +4,7 @@ import { nowMs } from "@/lib/plans";
 import { requireMember } from "@/lib/session";
 import { openBillingPortal } from "@/app/pricing/actions";
 import { CoinShop } from "./AccountActions";
+import { VerifyIdButton } from "@/components/VerifyIdButton";
 
 export const metadata = { title: "My account" };
 
@@ -38,6 +39,14 @@ export default async function AccountPage(props: PageProps<"/account">) {
           </div>
         </div>
       </div>
+
+      {!me.id_verified && (
+        <section className="rounded-[var(--radius-card)] bg-white p-5 shadow-soft ring-2 ring-sky">
+          <h2 className="font-extrabold">Get your ID Verified badge</h2>
+          <p className="mt-1 text-sm text-steel">Verified members get more matches. Takes about 2 minutes with your ID and a selfie.</p>
+          <VerifyIdButton className="mt-4" />
+        </section>
+      )}
 
       <section className="bg-blue-gradient rounded-[var(--radius-card)] p-6 text-white shadow-card">
         <p className="text-sm font-semibold text-white/80">Coin balance</p>
