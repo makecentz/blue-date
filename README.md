@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Blue Date
 
-## Getting Started
+A members-only dating website for hardworking, verified blue collar singles and the people who value them. Mobile-first, installable on phones as a web app, with phone apps planned later.
 
-First, run the development server:
+**Stack:** Next.js (Vercel) · Supabase (auth, Postgres, realtime chat, storage) · Stripe (subscriptions, coin packs, creator payouts) · GitHub
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## What's built
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Landing page with an interactive swipe demo, pricing page with limited-time launch pricing, safety, creator partner page, terms and privacy drafts
+- Email code sign-in (no passwords)
+- 4-step application: about you, photos, your work (men must work a trade and upload proof), values and prompts
+- Membership review: profiles stay pending until an admin approves them
+- Discover: swipe or tap to like, pass, super like (1 coin), undo (1 coin for free members), boost (3 coins); trade and schedule filters for Deluxe and VIP
+- Full profiles with Direct Hello (2 coins), report and block
+- **Viewed you:** faces blurred; 1 free reveal a day, then 1 coin each; Deluxe and VIP see everyone
+- **Likes you:** blurred for free members, 1 coin to reveal
+- Real-time chat. Free members can reply when a paid member writes first, after a Direct Hello, or with a 24-hour chat pass (3 coins). Gifts cost 1 to 3 coins. Scam warnings for money and off-app contact requests
+- Account: coin balance and history, boost, spotlight, incognito, billing portal
+- Stripe Checkout for Deluxe ($14.99/mo or $59.99/6 mo), VIP ($29.99/mo) and coin packs (5/$2.99, 10/$4.99, 20/$8.99); monthly coin allowance for paid plans
+- Creator revenue share: `/r/<code>` links, 20% of referred members' payments for 12 months, 30-day refund hold, creator dashboard, admin payout tracking
+- Admin: approve applications, verify trade proof, handle reports, add creators, mark payouts paid
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+All money and coin logic runs in Postgres functions (`supabase/migrations`), so members can't change their own tier, coins or status from the browser.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Setup
 
-## Learn More
+1. **Supabase:** create a project, then run `supabase/migrations/20261218000000_init.sql` in the SQL editor (or `supabase db push`). In Auth settings, enable Email OTP and set the site URL.
+2. **Stripe:** run `STRIPE_SECRET_KEY=sk_test_... node scripts/stripe-setup.mjs` and copy the printed price IDs. Add a webhook to `https://<your-domain>/api/stripe/webhook` for `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `charge.refunded`.
+3. **Env:** copy `.env.example` to `.env.local` and fill it in. Add the same variables in Vercel.
+4. **Run:** `npm install && npm run dev`.
+5. **Make yourself admin:** after you apply, run `update profiles set is_admin = true, status = 'approved' where id = '<your user id>';`.
 
-To learn more about Next.js, take a look at the following resources:
+## Not built yet
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Automated ID + selfie check (Stripe Identity); admins confirm ID by hand for now
+- Photo moderation API, email notifications (Resend), push notifications
+- Automatic creator payouts through Stripe Connect (tracked and marked paid by hand for now)
+- The members' Lounge for VIP
+- Phone apps (React Native / Expo on the same Supabase backend)
