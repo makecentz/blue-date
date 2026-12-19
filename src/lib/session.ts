@@ -1,0 +1,78 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+export type Profile = {
+  id: string;
+  display_name: string;
+  birthdate: string;
+  gender: "man" | "woman" | "nonbinary";
+  interested_in: string[];
+  city: string;
+  state: string;
+  bio: string | null;
+  photos: string[];
+  works_trade: boolean;
+  trade: string | null;
+  years_in_trade: number | null;
+  union_member: boolean | null;
+  schedule: string | null;
+  relationship_goal: string | null;
+  wants_kids: string | null;
+  prompts: Record<string, string>;
+  status: "pending" | "approved" | "rejected" | "banned";
+  id_verified: boolean;
+  trade_verified: boolean;
+  tier: "free" | "deluxe" | "vip";
+  coins: number;
+  last_free_reveal: string | null;
+  chat_pass_until: string | null;
+  incognito_until: string | null;
+  boost_until: string | null;
+  stripe_customer_id: string | null;
+  is_admin: boolean;
+};
+
+export type PublicProfile = {
+  id: string;
+  display_name: string;
+  age: number;
+  gender: string;
+  city: string;
+  state: string;
+  bio: string | null;
+  photos: string[];
+  works_trade: boolean;
+  trade: string | null;
+  years_in_trade: number | null;
+  union_member: boolean | null;
+  schedule: string | null;
+  relationship_goal: string | null;
+  wants_kids: string | null;
+  prompts: Record<string, string>;
+  id_verified: boolean;
+  trade_verified: boolean;
+  is_vip: boolean;
+  boosted: boolean;
+};
+
+/** Signed-in user and their profile (or null). */
+export async function getSession() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { supabase, user: null, profile: null };
+  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle<Profile>();
+  return { supabase, user, profile };
+}
+
+/** For member pages: must be signed in, onboarded and approved. */
+export async function requireMember() {
+  const s = await getSession();
+  if (!s.user) redirect("/login");
+  if (!s.profile) redirect("/onboarding");
+  if (s.profile.status !== "approved") redirect("/pending");
+  return { ...s, user: s.user, profile: s.profile };
+}
+
+export const isPaid = (p: Pick<Profile, "tier">) => p.tier === "deluxe" || p.tier === "vip";
