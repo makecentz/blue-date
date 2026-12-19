@@ -20,7 +20,10 @@ foreach ($line in $lines) {
   if ($line -match '^([A-Z0-9_]+)=(.+)$') {
     $name = $matches[1]; $value = $matches[2]
     npx --yes vercel@latest env rm $name production --yes 2>$null | Out-Null
-    $value | npx --yes vercel@latest env add $name production | Out-Null
+    $tmp = [IO.Path]::GetTempFileName()
+    [IO.File]::WriteAllText($tmp, $value)
+    cmd /c "npx --yes vercel@latest env add $name production < `"$tmp`"" | Out-Null
+    Remove-Item $tmp
     Write-Host "Saved $name in Vercel"
   }
 }
