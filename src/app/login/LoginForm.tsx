@@ -51,7 +51,7 @@ export function LoginForm({ next }: { next: string }) {
       }}>
         <h1 className="text-2xl font-extrabold">Check your email</h1>
         <p className="mt-2 text-sm text-steel">
-          Open the sign-in link in this browser or enter the code sent to <b>{email}</b>.
+          Enter the code or open the sign-in link we sent to <b>{email}</b>.
         </p>
         <input required value={code} inputMode="numeric" autoComplete="one-time-code"
           pattern="[0-9]{6,10}" maxLength={10} aria-label="Email code" placeholder="Email code"
