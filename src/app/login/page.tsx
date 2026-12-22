@@ -25,7 +25,8 @@ export default async function LoginPage(props: PageProps<"/login">) {
           <Logo light />
         </div>
         <div className="pop-in rounded-[2rem] bg-white p-7 shadow-card">
-          <LoginForm next={next} /> <span className="block text-sm [&_a]:underline">By joining you agree to the <Link href="/terms">Terms</Link> and <Link href="/guidelines">Community Guidelines</Link>. Read our <Link href="/privacy">Privacy Policy</Link>.</span>
+          {sp.expired && <p role="alert" className="mb-4 text-sm">That link expired. Request a fresh sign-in link below.</p>}
+          <LoginForm /> <span className="block text-sm [&_a]:underline">By joining you agree to the <Link href="/terms">Terms</Link> and <Link href="/guidelines">Community Guidelines</Link>. Read our <Link href="/privacy">Privacy Policy</Link>.</span>
         </div>
       </div>
     </div>

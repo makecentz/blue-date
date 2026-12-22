@@ -1,74 +1,60 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { createClient } from "@supabase/supabase-js";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 import { Button, inputCls } from "@/components/ui";
 
-export function LoginForm({ next }: { next: string }) {
-  const router = useRouter();
+export function LoginForm() {
   const [email, setEmail] = useState("");
-  const [step, setStep] = useState<"email" | "code">("email");
-  const [code, setCode] = useState("");
+  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-
-  async function sendCode(e?: React.FormEvent) {
-    e?.preventDefault();
+  async function sendLink(event?: React.FormEvent) {
+    event?.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError(null);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        shouldCreateUser: true,
-        data: { signup_source: "blue-date" },
-        emailRedirectTo: `${location.origin}/auth/callback`,
-      },
-    });
-    setBusy(false);
-    if (error) return setError(error.message);
-    setStep("code");
-    setCode("");
+    try {
+      // Email may open in another browser. Only the confirmation page stores the session.
+      const sender = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        { auth: { flowType: "implicit", persistSession: false, detectSessionInUrl: false, autoRefreshToken: false } },
+      );
+      const { error } = await sender.auth.signInWithOtp({
+        email: email.trim(),
+        options: {
+          shouldCreateUser: true,
+          data: { signup_source: "blue-date" },
+          emailRedirectTo: `${location.origin}/auth/confirm`,
+        },
+      });
+      if (error) setError(error.message);
+      else setSent(true);
+    } catch {
+      setError("Could not send the email. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
-  async function verify(token: string) {
-    setBusy(true);
-    setError(null);
-    const supabase = createClient();
-    const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
-    setBusy(false);
-    if (error) return setError("That code didn't work. Check it and try again.");
-    router.replace(next);
-    router.refresh();
-  }
-
-  if (step === "code")
-    return (
-      <form className="pop-in" onSubmit={(event) => {
-        event.preventDefault();
-        if (!busy) verify(code);
-      }}>
-        <h1 className="text-2xl font-extrabold">Check your email</h1>
-        <p className="mt-2 text-sm text-steel">
-          Enter the code or open the sign-in link we sent to <b>{email}</b>.
-        </p>
-        <input required value={code} inputMode="numeric" autoComplete="one-time-code"
-          pattern="[0-9]{6,10}" maxLength={10} aria-label="Email code" placeholder="Email code"
-          onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-          className={`${inputCls} mt-5`} />
-        {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
-        <Button className="mt-6 w-full" disabled={busy || code.length < 6}>
-          {busy ? "Checking…" : "Continue"}
-        </Button>
-        <button type="button" disabled={busy} onClick={() => sendCode()} className="mt-4 w-full text-sm font-semibold text-blue">
-          Resend email
-        </button>
-      </form>
-    );
+  if (sent) return (
+    <div className="pop-in space-y-4">
+      <h1 className="text-2xl font-extrabold">Check your email</h1>
+      <p className="text-sm text-steel" role="status">
+        Open the latest email sent to <b className="break-all">{email}</b> and tap the verification link to continue.
+      </p>
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      <Button className="w-full" disabled={busy} onClick={() => sendLink()}>
+        {busy ? "Sending…" : "Resend sign-in link"}
+      </Button>
+      <button className="w-full text-sm font-bold text-blue" disabled={busy}
+        onClick={() => { setSent(false); setError(null); }}>Use another email</button>
+    </div>
+  );
 
   return (
-    <form onSubmit={sendCode}>
+    <form onSubmit={sendLink}>
       <h1 className="text-2xl font-extrabold">Let&apos;s meet new people around you</h1>
       <p className="mt-2 text-sm text-steel">Sign in or apply with your email. No password needed.</p>
       <input
@@ -82,7 +68,7 @@ export function LoginForm({ next }: { next: string }) {
       />
       {error && <p className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
       <Button className="mt-4 w-full" disabled={busy}>
-        {busy ? "Sending…" : "Send sign-in email"}
+        {busy ? "Sending…" : "Send sign-in link"}
       </Button>
       <p className="mt-4 text-center text-xs text-steel">By continuing you agree to our Terms and confirm you are 18 or older.</p>
     </form>

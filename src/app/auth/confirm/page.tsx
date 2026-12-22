@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Logo } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 
@@ -9,13 +9,31 @@ export default function ConfirmEmail() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  // An explicit click keeps mail scanners from spending a single-use token.
+  const tokens = useRef<{ access_token: string; refresh_token: string } | null>(null);
+  const [email, setEmail] = useState("");
+
+  useEffect(() => {
+    if (tokens.current) return;
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
+    window.history.replaceState(null, "", window.location.pathname);
+    const access_token = fragment.get("access_token");
+    const refresh_token = fragment.get("refresh_token");
+    if (!access_token || !refresh_token) {
+      window.location.replace("/login?expired=1");
+      return;
+    }
+    tokens.current = { access_token, refresh_token };
+    createClient().auth.getUser(access_token).then(({ data, error }) => {
+      if (error || !data.user?.email) setFailed(true);
+      else setEmail(data.user.email);
+    }).catch(() => setFailed(true));
+  }, []);
+
   async function confirm() {
-    const token = new URLSearchParams(window.location.hash.slice(1)).get("token_hash");
-    if (!token) return setFailed(true);
+    if (!email || !tokens.current || busy) return;
     setBusy(true);
     try {
-      const { error } = await createClient().auth.verifyOtp({ token_hash: token, type: "email" });
+      const { error } = await createClient().auth.setSession(tokens.current);
       if (error) return setFailed(true);
       window.location.replace("/discover");
     } catch {
@@ -37,8 +55,8 @@ export default function ConfirmEmail() {
           </>
         ) : (
           <>
-            <p>Continue only if you requested a Blue Date email on this account.</p>
-            <Button className="w-full" disabled={busy} onClick={confirm}>
+            <p className="break-all">{email ? `Sign in as ${email}?` : "Checking your link…"}</p>
+            <Button className="w-full" disabled={!email || busy} onClick={confirm}>
               {busy ? "Verifying..." : "Continue to Blue Date"}
             </Button>
           </>
