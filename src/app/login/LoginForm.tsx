@@ -13,13 +13,16 @@ export function LoginForm({ signup = false, expired = false }: { signup?: boolea
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function sendLink(event?: React.FormEvent) {
+  async function sendLink(event?: React.FormEvent<HTMLFormElement>) {
     event?.preventDefault();
     if (busy) return;
+    // Autofill and pre-hydration edits can happen before React has seen an input event.
+    const address = event ? String(new FormData(event.currentTarget).get("email") ?? "").trim() : email;
+    setEmail(address);
     setBusy(true);
     setError(null);
     try {
-      const result = await requestEmail(email);
+      const result = await requestEmail(address);
       if (result !== "default") {
         if (result) setError(result);
         else {
@@ -42,7 +45,7 @@ export function LoginForm({ signup = false, expired = false }: { signup?: boolea
         },
       );
       const { error } = await sender.auth.signInWithOtp({
-        email: email.trim(),
+        email: address,
         options: {
           shouldCreateUser: true,
           data: { signup_source: "blue-date" },
@@ -99,7 +102,7 @@ export function LoginForm({ signup = false, expired = false }: { signup?: boolea
     );
 
   return (
-    <form onSubmit={sendLink}>
+    <form method="post" onSubmit={sendLink}>
       <p className="mb-4 text-xs font-extrabold tracking-[.16em] text-blue uppercase">
         {signup ? "Free membership" : "Member sign-in"}
       </p>
@@ -131,9 +134,8 @@ export function LoginForm({ signup = false, expired = false }: { signup?: boolea
             name="email"
             required
             maxLength={254}
-            value={email}
+            defaultValue={email}
             disabled={busy}
-            onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
             className={inputCls + " h-14 pl-12! text-base! font-medium"}
           />
