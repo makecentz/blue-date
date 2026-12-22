@@ -1,112 +1,272 @@
 import Link from "next/link";
+import {
+  ArrowDownIcon,
+  ChatCircleDotsIcon,
+  CrownIcon,
+  HeartIcon,
+  LightningIcon,
+  LockKeyIcon,
+} from "@phosphor-icons/react/ssr";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { CheckIcon, CoinIcon, btn } from "@/components/ui";
-import { COIN_ACTIONS, COIN_PACKS, DELUXE_FEATURES, FREE_FEATURES, LAUNCH_BADGE, PLANS, VIP_FEATURES } from "@/lib/plans";
-import { startCheckout } from "./actions";
+import {
+  COIN_ACTIONS,
+  COIN_PACKS,
+  DELUXE_FEATURES,
+  FREE_FEATURES,
+  PLANS,
+  VIP_FEATURES,
+  type PlanKey,
+  type CoinPackKey,
+} from "@/lib/plans";
+import { getSession } from "@/lib/session";
+import { startCheckout, openBillingPortal } from "./actions";
+import { CheckoutButton } from "./CheckoutButton";
 
-export const metadata = { title: "Pricing and coins" };
+export const metadata = { title: "Plans and coins" };
 
-function Buy({ item, label, variant = "primary" }: { item: string; label: string; variant?: keyof typeof btn }) {
+function Buy({
+  item,
+  label,
+  variant = "primary",
+}: {
+  item: PlanKey | CoinPackKey;
+  label: string;
+  variant?: keyof typeof btn;
+}) {
   return (
     <form action={startCheckout}>
       <input type="hidden" name="item" value={item} />
-      <button className={`${btn[variant]} w-full`}>{label}</button>
+      <CheckoutButton variant={variant} label={label} />
     </form>
   );
 }
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const session = process.env.NEXT_PUBLIC_SUPABASE_URL ? await getSession() : null;
+  const profile = session?.profile;
+  const approved = profile?.status === "approved";
+  const subscribed = approved && profile.tier !== "free";
+  const testMode = /^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? "");
+  const account = !session?.user
+    ? "/login?next=/pricing"
+    : !profile
+      ? "/onboarding"
+      : !approved
+        ? "/pending"
+        : "/account";
+  const access = !session?.user
+    ? "Join free"
+    : !profile
+      ? "Finish signing up"
+      : !approved
+        ? "Check application"
+        : "My account";
+  const prerequisite = session?.user && !approved;
+  const plans = [
+    {
+      name: "Free",
+      Icon: HeartIcon,
+      price: "$0",
+      period: "",
+      caption: "Meet and message matches",
+      features: FREE_FEATURES,
+    },
+    {
+      Icon: LightningIcon,
+      ...PLANS.deluxe_monthly,
+      caption: "Explore with fewer limits",
+      features: DELUXE_FEATURES,
+    },
+    { Icon: CrownIcon, ...PLANS.vip_monthly, caption: "Browse privately", features: VIP_FEATURES },
+  ];
   return (
-    <div className="bg-mist">
-      <div className="bg-blue-gradient pb-28 text-white">
-        <SiteHeader light />
-        <div className="mx-auto max-w-3xl px-5 pt-8 text-center">
-          <span className="rounded-full bg-amber px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-ink">{LAUNCH_BADGE}</span>
-          <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">Free to join. Pay for the extras.</h1>
-          <p className="mt-4 text-white/80">Safety is always free. Chat, seeing who viewed and liked you, and other pro features come with Deluxe, VIP or coins.</p>
-        </div>
+    <div className="min-h-dvh bg-mist">
+      <div className="border-b border-line bg-white">
+        <SiteHeader />
       </div>
-
-      <div className="mx-auto -mt-20 grid max-w-6xl gap-5 px-5 md:grid-cols-3">
-        <PlanCard name="Free" price="$0" period="forever" features={FREE_FEATURES} cta={<a href="/login?mode=signup" className={`${btn.outline} w-full`}>Apply free</a>} />
-        <PlanCard
-          name="Deluxe"
-          price={PLANS.deluxe_monthly.price}
-          period={PLANS.deluxe_monthly.period}
-          features={DELUXE_FEATURES}
-          highlight
-          cta={
-            <div className="space-y-2">
-              <Buy item="deluxe_monthly" label="Get Deluxe" variant="white" />
-              <Buy item="deluxe_6mo" label={`${PLANS.deluxe_6mo.price} for 6 months`} variant="glass" />
-            </div>
-          }
-        />
-        <PlanCard name="VIP" price={PLANS.vip_monthly.price} period={PLANS.vip_monthly.period} features={VIP_FEATURES} cta={<Buy item="vip_monthly" label="Get VIP" />} />
-      </div>
-
-      <section id="coins" className="mx-auto max-w-6xl scroll-mt-10 px-5 py-20">
-        <div className="text-center">
-          <p className="text-sm font-bold uppercase tracking-wider text-blue">Coins</p>
-          <h2 className="mt-2 text-3xl font-extrabold tracking-tight">Pay as you go</h2>
-          <p className="mx-auto mt-3 max-w-xl text-steel">
-            Prepay for coins and spend them when you want. Faces in &ldquo;Viewed you&rdquo; stay blurred, your first reveal each day is free, and each extra reveal costs 1 coin.
+      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-16">
+        <header className="flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="mb-3 flex items-center gap-2 text-sm font-bold text-blue">
+              <ChatCircleDotsIcon weight="fill" size={21} /> Free chat for mutual matches
+            </p>
+            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Choose your plan</h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-steel">
+              Start free. Upgrade to see who’s interested, refine your search or browse privately.
+            </p>
+          </div>
+          <Link href="#coins" className={btn.ghost + " gap-2 !px-1"}>
+            See coin packs <ArrowDownIcon size={18} />
+          </Link>
+        </header>
+        {testMode && (
+          <p role="status" className="mt-5 rounded-2xl bg-ice px-4 py-3 text-sm font-semibold text-navy">
+            Stripe test mode is active. Use test payment details only.
           </p>
-        </div>
-        <div className="mt-10 grid gap-4 sm:grid-cols-3">
-          {(Object.keys(COIN_PACKS) as (keyof typeof COIN_PACKS)[]).map((k, i) => {
-            const p = COIN_PACKS[k];
+        )}
+        {prerequisite && (
+          <p className="mt-4 text-sm font-semibold text-navy">
+            Purchases are available after your application is approved.{" "}
+            <Link href={account} className="text-blue">
+              {access}
+            </Link>
+          </p>
+        )}
+        <section aria-label="Memberships" className="mt-8 grid gap-5 md:grid-cols-3">
+          {plans.map(({ name, Icon, price, period, features, caption }) => {
+            const accent = name === "Deluxe";
+            const current = approved && name.toLowerCase() === profile.tier;
             return (
-              <div key={k} className={`relative rounded-[var(--radius-card)] bg-white p-6 text-center shadow-card transition hover:-translate-y-1 ${i === 2 ? "ring-2 ring-blue" : ""}`}>
-                {i === 2 && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-blue px-3 py-1 text-[11px] font-extrabold text-white">Best value</span>}
-                <div className="flex justify-center -space-x-2">
-                  {Array.from({ length: Math.min(3, i + 1) }).map((_, j) => <CoinIcon key={j} className="size-10 drop-shadow" />)}
+              <article
+                key={name}
+                className={
+                  "flex min-w-0 flex-col rounded-3xl border p-6 md:p-4 lg:p-7 " +
+                  (accent ? "border-navy bg-navy text-white shadow-card" : "border-line bg-white")
+                }
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="flex items-center gap-2 text-xl font-extrabold">
+                    <Icon
+                      weight="fill"
+                      size={24}
+                      className={name === "VIP" ? "text-amber" : accent ? "text-sky" : "text-blue"}
+                    />{" "}
+                    {name}
+                  </h2>
+                  {current && (
+                    <span
+                      className={
+                        "rounded-full px-3 py-1 text-xs font-bold " + (accent ? "bg-white/15" : "bg-ice text-navy")
+                      }
+                    >
+                      Current plan
+                    </span>
+                  )}
                 </div>
-                <p className="mt-3 text-3xl font-extrabold">{p.coins} coins</p>
-                <p className="text-steel">{p.price} · {p.perCoin} each</p>
-                <div className="mt-5"><Buy item={k} label={`Buy for ${p.price}`} variant={i === 2 ? "primary" : "outline"} /></div>
-              </div>
+                <p className={"mt-2 text-sm " + (accent ? "text-white/80" : "text-steel")}>{caption}</p>
+                <p className="my-6 flex flex-wrap items-baseline gap-2">
+                  <span className="text-4xl font-extrabold tracking-tight">{price}</span>
+                  <span className="text-sm">{period}</span>
+                </p>
+                <ul
+                  className={
+                    "flex-1 space-y-3 border-t pt-5 text-sm leading-relaxed " +
+                    (accent ? "border-white/20" : "border-line")
+                  }
+                >
+                  {features.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2.5">
+                      <CheckIcon className={"mt-1 size-4 shrink-0 " + (accent ? "text-sky" : "text-blue")} />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-7 space-y-3">
+                  {name === "Free" || prerequisite ? (
+                    <Link className={(accent ? btn.white : btn.outline) + " w-full !px-3"} href={account}>
+                      {access}
+                    </Link>
+                  ) : subscribed ? (
+                    <form action={openBillingPortal}>
+                      <CheckoutButton variant={accent ? "white" : "primary"} label="Manage membership" />
+                    </form>
+                  ) : accent ? (
+                    <>
+                      <Buy item="deluxe_monthly" label="Get Deluxe monthly" variant="white" />
+                      <Buy
+                        item="deluxe_6mo"
+                        label={PLANS.deluxe_6mo.price + " " + PLANS.deluxe_6mo.period}
+                        variant="glass"
+                      />
+                    </>
+                  ) : (
+                    <Buy item="vip_monthly" label="Get VIP monthly" />
+                  )}
+                </div>
+              </article>
             );
           })}
+        </section>
+        <div className="mt-6 flex items-start gap-3 text-sm leading-relaxed text-steel">
+          <LockKeyIcon size={19} className="mt-0.5 shrink-0" />
+          <p>
+            Subscriptions renew automatically in US dollars. The six-month Deluxe plan is billed in full every six
+            months. Cancel through your account before renewal.{" "}
+            <Link className="font-semibold text-blue underline" href="/refunds">
+              Billing and refunds
+            </Link>
+          </p>
         </div>
-        <div className="mt-10 overflow-hidden rounded-[var(--radius-card)] bg-white shadow-card">
-          <h3 className="border-b border-line px-6 py-4 font-extrabold">What you can do with coins</h3>
-          <ul className="divide-y divide-line">
-            {COIN_ACTIONS.map((a) => (
-              <li key={a.key} className="flex items-center justify-between gap-4 px-6 py-3.5 text-sm">
-                <span>{a.label}</span>
-                <span className="flex shrink-0 items-center gap-1 font-extrabold"><CoinIcon className="size-4" /> {a.cost}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="mt-6 text-center text-xs text-steel">
-          Subscriptions renew automatically and are billed in US dollars. Cancel anytime in your account. Coins are one-time purchases, don&apos;t expire, and have no cash value. <span className="block text-sm [&_a]:underline"><Link href="/refunds">Billing and refunds</Link></span>
+        <section id="coins" className="mt-14 scroll-mt-8 border-t border-line pt-10">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-3xl font-extrabold tracking-tight">Coin packs</h2>
+              <p className="mt-2 text-steel">
+                One-time purchases for individual extras. Coins have no cash value.
+              </p>
+            </div>
+            {approved && (
+              <Link href="/account" className="flex items-center gap-2 font-bold">
+                <CoinIcon /> Your balance · {profile.coins}
+              </Link>
+            )}
+          </div>
+          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+            {(Object.keys(COIN_PACKS) as CoinPackKey[]).map((k, i) => {
+              const p = COIN_PACKS[k];
+              return (
+                <article
+                  key={k}
+                  className="flex flex-col justify-between gap-5 rounded-3xl border border-line bg-white p-5 lg:p-6"
+                >
+                  <div>
+                    <h3 className="flex flex-wrap items-center gap-2 text-xl font-extrabold">
+                      <CoinIcon className="size-7" /> {p.coins} coins
+                    </h3>
+                    <p className="mt-2 text-sm text-steel">
+                      {p.price} · About {p.perCoin} each
+                    </p>
+                  </div>
+                  {prerequisite ? (
+                    <Link href={account} className={btn.outline + " !px-2"}>
+                      {access}
+                    </Link>
+                  ) : (
+                    <Buy item={k} label={"Buy for " + p.price} variant={i === 2 ? "primary" : "outline"} />
+                  )}
+                </article>
+              );
+            })}
+          </div>
+          <div className="mt-6 grid items-start gap-6 rounded-3xl border border-line bg-white p-6 lg:grid-cols-[1fr_2fr] lg:p-8">
+            <div>
+              <h3 className="text-xl font-extrabold">Using your coins</h3>
+              <p className="mt-2 text-sm leading-relaxed text-steel">
+                On the free plan you can reveal one profile visitor each day. Extra reveals cost one coin each.
+              </p>
+            </div>
+            <ul className="divide-y divide-line">
+              {COIN_ACTIONS.filter((a) => String(a.key) !== "priority_verification").map((a) => (
+                <li key={a.key} className="flex items-center justify-between gap-3 py-3 text-sm">
+                  <span>{a.label}</span>
+                  <span className="flex shrink-0 items-center gap-2 font-bold">
+                    <CoinIcon className="size-4" />
+                    {a.cost}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+        <p className="mt-8 text-sm">
+          Need help with a purchase?{" "}
+          <Link className="font-bold text-blue" href="/support?topic=Refund">
+            Contact support
+          </Link>
         </p>
-      </section>
+      </main>
       <SiteFooter />
-    </div>
-  );
-}
-
-function PlanCard({ name, price, period, features, cta, highlight = false }: {
-  name: string; price: string; period: string; features: string[]; cta: React.ReactNode; highlight?: boolean;
-}) {
-  return (
-    <div className={`flex flex-col rounded-[var(--radius-card)] p-7 shadow-card ${highlight ? "bg-navy text-white ring-4 ring-sky/40 md:-translate-y-4" : "bg-white"}`}>
-      <div className="flex items-center justify-between">
-        <p className={`text-lg font-extrabold ${highlight ? "text-sky" : "text-blue"}`}>{name}</p>
-        {highlight && <span className="rounded-full bg-sky px-2.5 py-1 text-[11px] font-extrabold text-ink">Most popular</span>}
-      </div>
-      <p className="mt-2 text-4xl font-extrabold">{price}<span className={`ml-1 text-base font-semibold ${highlight ? "text-white/60" : "text-steel"}`}>{period}</span></p>
-      <ul className="mt-6 flex-1 space-y-3">
-        {features.map((f) => (
-          <li key={f} className="flex gap-2.5 text-sm">
-            <CheckIcon className={`mt-0.5 size-4 shrink-0 ${highlight ? "text-sky" : "text-blue"}`} /> {f}
-          </li>
-        ))}
-      </ul>
-      <div className="mt-7">{cta}</div>
     </div>
   );
 }

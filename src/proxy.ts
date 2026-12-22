@@ -1,7 +1,24 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const MEMBER_PATHS = ["/discover", "/viewed", "/likes", "/matches", "/account", "/onboarding", "/profile", "/creator", "/admin", "/pending"];
+const MEMBER_PATHS = [
+  "/discover",
+  "/viewed",
+  "/likes",
+  "/matches",
+  "/account",
+  "/onboarding",
+  "/profile",
+  "/creator",
+  "/admin",
+  "/pending",
+  "/favorites",
+  "/plans",
+  "/events",
+  "/settings",
+  "/assistant",
+  "/notifications",
+];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -41,5 +58,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/stripe/webhook|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|api/stripe/webhook|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+  ],
 };

@@ -1,53 +1,149 @@
 import Link from "next/link";
-import { Logo, btn } from "./ui";
+import { ListIcon, XIcon } from "@phosphor-icons/react/ssr";
+import { Logo } from "./ui";
+
+const links = [
+  ["How it works", "/#how"],
+  ["Pricing", "/pricing"],
+  ["Safety", "/safety"],
+  ["Creators", "/creators"],
+] as const;
 
 export function SiteHeader({ light = false }: { light?: boolean }) {
   return (
-    <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-      <Logo light={light} />
-      <nav className="flex items-center gap-1 sm:gap-3">
-        <Link href="/pricing" className={`hidden rounded-full px-4 py-2 text-sm font-semibold sm:block ${light ? "text-white/90 hover:bg-white/10" : "text-navy hover:bg-ice"}`}>
-          Pricing
-        </Link>
-        <Link href="/safety" className={`hidden rounded-full px-4 py-2 text-sm font-semibold sm:block ${light ? "text-white/90 hover:bg-white/10" : "text-navy hover:bg-ice"}`}>
-          Safety
-        </Link>
-        <Link href="/creators" className={`hidden rounded-full px-4 py-2 text-sm font-semibold md:block ${light ? "text-white/90 hover:bg-white/10" : "text-navy hover:bg-ice"}`}>
-          Creators
-        </Link>
-        <Link href="/login" className={`${light ? btn.white : btn.primary} !px-5 !py-2.5 text-sm`}>
+    <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-4 sm:px-8 sm:py-5 lg:px-12">
+      <Logo light={light} className="shrink-0 max-[365px]:gap-1 max-[365px]:[&>span:last-child]:text-base" />
+      <nav aria-label="Main" className="hidden items-center gap-6 text-sm font-semibold md:flex lg:gap-10">
+        {links.map(([title, href]) => (
+          <Link
+            key={href}
+            href={href}
+            className={light ? "text-white/90 hover:text-white" : "text-ink/80 hover:text-blue"}
+          >
+            {title}
+          </Link>
+        ))}
+      </nav>
+      <div className="flex items-center gap-2 sm:gap-5">
+        <Link
+          href="/login"
+          className={
+            "inline-flex min-h-11 items-center px-1.5 text-sm font-bold " +
+            (light ? "text-white hover:underline" : "text-ink hover:text-blue")
+          }
+        >
           Sign in
         </Link>
-      </nav>
+        <Link
+          href="/login?mode=signup"
+          className={
+            "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold transition active:scale-95 max-[360px]:hidden sm:px-6 " +
+            (light ? "bg-white text-blue hover:bg-ice" : "bg-blue text-white hover:bg-blue-600")
+          }
+        >
+          Join free
+        </Link>
+        <button
+          popoverTarget="site-menu"
+          aria-label="Open navigation"
+          className={
+            "grid size-10 place-items-center rounded-full md:hidden " +
+            (light ? "text-white hover:bg-white/10" : "hover:bg-ice")
+          }
+        >
+          <ListIcon size={24} />
+        </button>
+        <nav
+          popover="auto"
+          id="site-menu"
+          aria-label="Mobile menu"
+          className="fixed inset-auto top-3 right-3 m-0 w-[min(20rem,calc(100%-1.5rem))] rounded-3xl border border-line bg-white p-3 text-ink shadow-card backdrop:bg-black/20 md:hidden"
+        >
+          <div className="flex items-center justify-between px-3">
+            <Logo />
+            <button
+              aria-label="Close navigation"
+              className="grid size-11 place-items-center"
+              popoverTarget="site-menu"
+              popoverTargetAction="hide"
+            >
+              <XIcon size={20} />
+            </button>
+          </div>
+          {[...links, ["Get support", "/support"], ["Join free", "/login?mode=signup"]].map(([title, href]) => (
+            <a
+              key={href}
+              href={href}
+              className="block rounded-xl px-3 py-3 text-sm font-bold hover:bg-mist last:text-blue"
+            >
+              {title}
+            </a>
+          ))}
+        </nav>
+      </div>
     </header>
   );
 }
 
+const footerLinks = [
+  [
+    "Explore",
+    [
+      ["How it works", "/#how"],
+      ["Plans and coins", "/pricing"],
+      ["Creator partners", "/creators"],
+      ["Sign in", "/login"],
+    ],
+  ],
+  [
+    "Community",
+    [
+      ["Safety center", "/safety"],
+      ["Guidelines", "/guidelines"],
+      ["Get support", "/support"],
+    ],
+  ],
+  [
+    "Policies",
+    [
+      ["Terms of service", "/terms"],
+      ["Privacy", "/privacy"],
+      ["Billing and refunds", "/refunds"],
+    ],
+  ],
+] as const;
+
 export function SiteFooter() {
   return (
-    <footer className="bg-ink text-white/70">
-      <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:grid-cols-[2fr_1fr_1fr]">
-        <div>
-          <Logo light />
-          <p className="mt-3 max-w-sm text-sm">
-            A members-only dating community for the people who keep this country running, and the singles who value a hard day&apos;s work.
-          </p>
+    <footer className="bg-[#091c40] text-white">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-9 py-12 sm:grid-cols-3 lg:grid-cols-[2fr_repeat(3,1fr)] lg:py-16">
+          <div className="col-span-full lg:col-span-1">
+            <Logo light />
+            <p className="mt-4 max-w-72 text-sm leading-relaxed text-white/75">
+              Dating for people who work in the trades and the people who want to meet them.
+            </p>
+          </div>
+          {footerLinks.map(([title, items]) => (
+            <nav key={title} aria-label={title}>
+              <h2 className="mb-4 font-bold">{title}</h2>
+              <ul className="space-y-3 text-sm text-white/75">
+                {items.map(([label, path]) => (
+                  <li key={path}>
+                    <Link href={path} className="hover:text-white hover:underline">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
-        <ul className="space-y-2 text-sm">
-          <li><Link href="/pricing" className="hover:text-white">Pricing and coins</Link></li>
-          <li><Link href="/safety" className="hover:text-white">Safety</Link></li>
-          <li><Link href="/creators" className="hover:text-white">Creator partners</Link></li>
-        </ul>
-        <ul className="space-y-2 text-sm">
-          <li><Link href="/terms" className="hover:text-white">Terms</Link></li>
-          <li><Link href="/guidelines" className="hover:text-white">Community guidelines</Link></li>
-          <li><Link href="/refunds" className="hover:text-white">Billing and refunds</Link></li>
-          <li><Link href="/support" className="hover:text-white">Support</Link></li>
-          <li><Link href="/privacy" className="hover:text-white">Privacy</Link></li>
-          <li><Link href="/login" className="hover:text-white">Sign in</Link></li>
-        </ul>
+        <div className="flex flex-wrap justify-between gap-2 border-t border-white/15 py-6 text-xs text-white/75">
+          <span>© {new Date().getFullYear()} Blue Date</span>
+          <span>United States · Ages 18+</span>
+        </div>
       </div>
-      <p className="border-t border-white/10 py-5 text-center text-xs">© {new Date().getFullYear()} Blue Date. Members must be 18 or older.</p>
     </footer>
   );
 }

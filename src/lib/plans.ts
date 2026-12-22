@@ -5,26 +5,48 @@ export const LAUNCH_BADGE = "Limited-time launch pricing";
 export type PlanKey = "deluxe_monthly" | "deluxe_6mo" | "vip_monthly";
 export type CoinPackKey = "coins_5" | "coins_10" | "coins_20";
 
-export const PLANS: Record<PlanKey, { tier: "deluxe" | "vip"; name: string; price: string; period: string; envPrice: string }> = {
-  deluxe_monthly: { tier: "deluxe", name: "Deluxe", price: "$14.99", period: "a month", envPrice: "STRIPE_PRICE_DELUXE_MONTHLY" },
-  deluxe_6mo: { tier: "deluxe", name: "Deluxe, 6 months", price: "$59.99", period: "every 6 months", envPrice: "STRIPE_PRICE_DELUXE_6MO" },
-  vip_monthly: { tier: "vip", name: "VIP", price: "$29.99", period: "a month", envPrice: "STRIPE_PRICE_VIP_MONTHLY" },
+export const PLANS: Record<
+  PlanKey,
+  { tier: "deluxe" | "vip"; name: string; price: string; period: string; envPrice: string }
+> = {
+  deluxe_monthly: {
+    tier: "deluxe",
+    name: "Deluxe",
+    price: "$14.99",
+    period: "a month",
+    envPrice: "STRIPE_PRICE_DELUXE_MONTHLY",
+  },
+  deluxe_6mo: {
+    tier: "deluxe",
+    name: "Deluxe, 6 months",
+    price: "$59.99",
+    period: "every 6 months",
+    envPrice: "STRIPE_PRICE_DELUXE_6MO",
+  },
+  vip_monthly: {
+    tier: "vip",
+    name: "VIP",
+    price: "$29.99",
+    period: "a month",
+    envPrice: "STRIPE_PRICE_VIP_MONTHLY",
+  },
 };
 
-export const COIN_PACKS: Record<CoinPackKey, { coins: number; price: string; perCoin: string; envPrice: string }> = {
-  coins_5: { coins: 5, price: "$2.99", perCoin: "$0.60", envPrice: "STRIPE_PRICE_COINS_5" },
-  coins_10: { coins: 10, price: "$4.99", perCoin: "$0.50", envPrice: "STRIPE_PRICE_COINS_10" },
-  coins_20: { coins: 20, price: "$8.99", perCoin: "$0.45", envPrice: "STRIPE_PRICE_COINS_20" },
-};
+export const COIN_PACKS: Record<CoinPackKey, { coins: number; price: string; perCoin: string; envPrice: string }> =
+  {
+    coins_5: { coins: 5, price: "$2.99", perCoin: "$0.60", envPrice: "STRIPE_PRICE_COINS_5" },
+    coins_10: { coins: 10, price: "$4.99", perCoin: "$0.50", envPrice: "STRIPE_PRICE_COINS_10" },
+    coins_20: { coins: 20, price: "$8.99", perCoin: "$0.45", envPrice: "STRIPE_PRICE_COINS_20" },
+  };
 
 export const MONTHLY_PLAN_COINS = { deluxe: 10, vip: 25 } as const;
 
 export const FREE_FEATURES = [
   "Create your profile and get ID verified",
   "Trade Verified badge for trade pros",
-  "Browse and like up to 10 profiles a day",
+  "Browse and like up to 25 profiles a day",
   "Get matches",
-  "1 free \"Viewed you\" reveal every day",
+  '1 free "Viewed you" reveal every day',
   "Message your matches for free and find shared date times",
   "Every safety tool: report, block",
 ];
@@ -33,14 +55,14 @@ export const DELUXE_FEATURES = [
   "See everyone who viewed you, no blur",
   "See who likes you",
   "Unlimited likes and rewind",
-  "Filter by trade and schedule",
+  "Filter by trade, schedule and lifestyle. Search from a travel destination",
   "No ads",
   "10 coins every month",
 ];
 
 export const VIP_FEATURES = [
   "Everything in Deluxe",
-  "Incognito: browse without showing up in \"Viewed you\"",
+  'Incognito: browse without showing up in "Viewed you"',
   "Priority in matching",
   "VIP badge on your profile",
   "25 coins every month",
@@ -66,10 +88,30 @@ export const GIFTS = {
 } as const;
 
 export const TRADES = [
-  "Electrician", "Plumber", "HVAC technician", "Construction", "Carpenter", "Welder", "Lineman",
-  "Mechanic", "Diesel technician", "Firefighter", "Truck driver", "Heavy equipment operator",
-  "Ironworker", "Pipefitter", "Roofer", "Mason", "Painter", "Landscaper", "Machinist",
-  "Elevator mechanic", "Oil and gas", "Warehouse and logistics", "Manufacturing", "Other trade",
+  "Electrician",
+  "Plumber",
+  "HVAC technician",
+  "Construction",
+  "Carpenter",
+  "Welder",
+  "Lineman",
+  "Mechanic",
+  "Diesel technician",
+  "Firefighter",
+  "Truck driver",
+  "Heavy equipment operator",
+  "Ironworker",
+  "Pipefitter",
+  "Roofer",
+  "Mason",
+  "Painter",
+  "Landscaper",
+  "Machinist",
+  "Elevator mechanic",
+  "Oil and gas",
+  "Warehouse and logistics",
+  "Manufacturing",
+  "Other trade",
 ];
 
 export const SCHEDULES: Record<string, string> = {
@@ -103,12 +145,21 @@ export const PROMPTS = [
   "You should know",
 ];
 
-export const US_STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
+export const US_STATES =
+  "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(
+    " ",
+  );
 
 export function errorMessage(e: unknown): string {
-  const msg = e instanceof Error ? e.message : typeof e === "object" && e && "message" in e ? String((e as { message: unknown }).message) : String(e);
+  const msg =
+    e instanceof Error
+      ? e.message
+      : typeof e === "object" && e && "message" in e
+        ? String((e as { message: unknown }).message)
+        : String(e);
   if (msg.includes("NOT_ENOUGH_COINS")) return "You need more coins for that.";
-  if (msg.includes("DAILY_LIMIT")) return "You've used your 10 free likes today. Upgrade to Deluxe for unlimited likes.";
+  if (msg.includes("DAILY_LIMIT"))
+    return "You've used your 25 free likes today. Upgrade to Deluxe for unlimited likes.";
   if (msg.includes("NOT_APPROVED")) return "Your profile is still being reviewed.";
   if (msg.includes("NOTHING_TO_UNDO")) return "There's nothing to undo.";
   if (msg.includes("BLOCKED")) return "You can't message this member.";
@@ -118,4 +169,15 @@ export function errorMessage(e: unknown): string {
 /** Current time for server components (kept out of render bodies for the purity lint rule). */
 export function nowMs() {
   return Date.now();
+}
+
+export function timeAgo(iso: string) {
+  const s = (nowMs() - Date.parse(iso)) / 1000;
+  return s < 60
+    ? "just now"
+    : s < 3600
+      ? Math.floor(s / 60) + "m ago"
+      : s < 86400
+        ? Math.floor(s / 3600) + "h ago"
+        : Math.floor(s / 86400) + "d ago";
 }

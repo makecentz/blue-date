@@ -1,15 +1,45 @@
+import Link from "next/link";
 import { SiteFooter, SiteHeader } from "./SiteHeader";
+
+const pages = [
+  ["Contact support", "/support"],
+  ["Stay safe", "/safety"],
+  ["Community guidelines", "/guidelines"],
+  ["Billing and refunds", "/refunds"],
+  ["Privacy policy", "/privacy"],
+  ["Terms of service", "/terms"],
+] as const;
 
 export function TextPage({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div>
-      <div className="bg-blue-gradient pb-14 text-white">
-        <SiteHeader light />
-        <h1 className="mx-auto max-w-3xl px-5 pt-6 text-4xl font-extrabold tracking-tight">{title}</h1>
+    <div className="min-h-dvh bg-mist">
+      <div className="border-b border-line bg-white">
+        <SiteHeader />
       </div>
-      <article className="mx-auto max-w-3xl space-y-4 px-5 py-12 text-[15px] leading-relaxed text-ink [&_h2]:pt-4 [&_h2]:text-xl [&_h2]:font-extrabold [&_li]:ml-5 [&_li]:list-disc">
-        {children}
-      </article>
+      <main className="mx-auto grid max-w-6xl items-start gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[245px_1fr] lg:gap-12 lg:py-14">
+        <nav
+          aria-label="Help and policies"
+          className="order-last rounded-3xl border border-line bg-white p-4 lg:sticky lg:top-6 lg:order-first"
+        >
+          <h2 className="mb-3 px-3 pt-1 text-sm font-extrabold text-navy">Help and policies</h2>
+          <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-1">
+            {pages.map(([label, path]) => (
+              <Link
+                key={path}
+                href={path}
+                aria-current={title === label ? "page" : undefined}
+                className="rounded-xl px-3 py-3 text-sm font-semibold text-steel transition hover:bg-mist hover:text-blue aria-[current=page]:bg-ice aria-[current=page]:text-blue"
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+        <article className="min-w-0 max-w-3xl space-y-4 break-words rounded-3xl border border-line bg-white p-5 leading-relaxed sm:p-8 lg:p-10 [&_h2]:pt-3 [&_h2]:text-xl [&_h2]:font-extrabold [&_li]:ml-5 [&_li]:list-disc [&_li]:py-1">
+          <h1 className="mb-5 text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
+          {children}
+        </article>
+      </main>
       <SiteFooter />
     </div>
   );

@@ -12,9 +12,14 @@ export default async function OnboardingPage() {
   if (profile) redirect(profile.status === "approved" ? "/discover" : "/pending");
   return (
     <div className="min-h-dvh bg-mist">
-      <div className="mx-auto max-w-md px-5 py-6">
-        <Logo />
-        <div className="mt-6">
+      <div className="mx-auto max-w-6xl px-4 py-5 sm:px-8 lg:py-8">
+        <header className="mb-6 flex items-center justify-between lg:mb-10">
+          <Logo />
+          <form method="post" action="/auth/signout">
+            <button className="text-sm font-bold text-blue">Sign out</button>
+          </form>
+        </header>
+        <div>
           <OnboardingForm userId={user.id} />
         </div>
       </div>
