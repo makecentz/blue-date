@@ -3,31 +3,45 @@ import { Logo, Photo, btn, inputCls } from "@/components/ui";
 import { nowMs } from "@/lib/plans";
 import { getSession } from "@/lib/session";
 import { createServiceClient } from "@/lib/supabase/server";
-import { createCreator, markCommissionsPaid, resolveReport, reviewProfile, reviewTrade } from "./actions";
+import { Mfa } from "./Mfa";
+import { changeRole, handleCase, viewProof, createCreator, markCommissionsPaid, resolveReport, reviewProfile, reviewTrade } from "./actions";
 
 export const metadata = { title: "Admin" };
 
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
 
-export default async function AdminPage() {
-  const { profile } = await getSession();
-  if (!profile?.is_admin) notFound();
+export default async function AdminPage(props: PageProps<"/admin">) {
+  const { profile, supabase } = await getSession();
+  if (!profile?.is_admin || profile.status !== "approved") notFound();
+  const {data: assurance} = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (assurance?.currentLevel !== "aal2") return <Mfa />;
   const db = createServiceClient();
+  const owner = profile.staff_role === "owner";
+  const moderate = owner || profile.staff_role === "moderator";
+  const finance = owner || profile.staff_role === "finance";
+  const support = owner || profile.staff_role === "support";
+  const {data: staff} = await db.from("profiles").select("id,display_name,staff_role").eq("is_admin",true).throwOnError();
+  const term = String((await props.searchParams).q ?? "").trim().slice(0,80);
+  const search = db.from("profiles").select("id,display_name,status,tier,coins,stripe_customer_id").eq("is_admin",false);
+  if (/^[a-f0-9-]{36}$/i.test(term)) search.eq("id",term);
+  else search.ilike("display_name", "%" + term + "%");
+  const {data: members} = await search.limit(12).throwOnError();
+  const {data: cases} = await db.from("support_cases").select("*").is("response",null).order("created_at").limit(50).throwOnError();
+  const {data: history} = await db.from("staff_log").select("*").order("id",{ascending:false}).limit(30).throwOnError();
+  const receipt = String((await props.searchParams).receipt ?? "").trim();
+  const ledger = db.from("coin_ledger").select("*").not("ref","is",null).order("id",{ascending:false}).limit(30);
+  if (receipt) ledger.eq("ref",receipt);
+  const {data: receipts} = await ledger.throwOnError();
 
   const [{ data: pending }, { data: trades }, { data: reports }, { data: creators }, { data: commissions }, { data: apps }] = await Promise.all([
-    db.from("profiles").select("id, display_name, gender, city, state, trade, bio, photos, created_at").eq("status", "pending").order("created_at").limit(50),
-    db.from("trade_verifications").select("id, user_id, document_path, doc_type, priority, created_at, profiles(display_name, trade)").eq("status", "pending").order("priority", { ascending: false }).order("created_at").limit(50),
-    db.from("reports").select("id, reported, reason, details, created_at").eq("status", "open").order("created_at").limit(50),
+    db.from("profiles").select("id, display_name, gender, id_verified, trade_verified, city, state, trade, bio, photos, created_at").eq("status", "pending").order("created_at").limit(50),
+    db.from("trade_verifications").select("id, user_id, document_path, doc_type, priority, created_at, profiles!user_id(display_name, trade)").eq("status", "pending").order("priority", { ascending: false }).order("created_at").limit(50),
+    db.from("reports").select("id, reported, reason, details, created_at, reviewer, urgent").eq("status", "open").order("urgent",{ascending:false}).order("created_at").limit(50),
     db.from("creators").select("id, name, code, commission_rate, active").order("created_at"),
     db.from("commissions").select("creator_id, commission_cents, status, available_at").in("status", ["pending", "payable"]),
     db.from("creator_applications").select("*").eq("status", "new").order("created_at").limit(30),
   ]);
 
-  const docUrls = new Map<string, string>();
-  for (const t of trades ?? []) {
-    const { data } = await db.storage.from("verifications").createSignedUrl(t.document_path, 60 * 30);
-    if (data) docUrls.set(t.id, data.signedUrl);
-  }
   const now = nowMs();
   const owed = new Map<string, { ready: number; held: number }>();
   for (const c of commissions ?? []) {
@@ -42,6 +56,28 @@ export default async function AdminPage() {
       <div className="mx-auto max-w-5xl space-y-8 px-5 py-6">
         <div className="flex items-center justify-between"><Logo /><span className="rounded-full bg-navy px-3 py-1 text-xs font-bold text-white">Admin</span></div>
 
+        <Section title="Member directory">
+          <form className="flex gap-2"><input className={inputCls} name="q" defaultValue={term} placeholder="Name or member ID" /><button className={btn.primary}>Search</button></form>
+          {members.map(m => <div key={m.id} className="rounded-2xl bg-white p-4 text-sm">
+            <b>{m.display_name}</b> · {m.status} · {m.tier}
+            <p className="break-all text-steel">{m.id}</p>
+            {finance && <p>{m.coins} coins · {m.stripe_customer_id && <a className="text-blue underline" href={`https://dashboard.stripe.com/${process.env.STRIPE_SECRET_KEY?.includes("_test_") ? "test/" : ""}customers/${m.stripe_customer_id}`} target="_blank" rel="noreferrer">Payments and refunds in Stripe</a>}</p>}
+            {moderate && <form action={reviewProfile}>
+              <input type="hidden" name="id" value={m.id}/>
+              <button className="font-bold text-blue" name="decision" value={m.status==="approved"?"banned":"approved"}>{m.status==="approved"?"Suspend":"Approve or reinstate after verification"}</button>
+            </form>}
+          </div>)}
+        </Section>
+        {support && <Section title="Open support cases">
+          {cases.map(c => <form key={c.id} action={handleCase} className="space-y-2 rounded-2xl bg-white p-4">
+            <input type="hidden" name="id" value={c.id}/>
+            <b>{c.topic} · {c.member}</b><p>{c.details}</p>
+            <p>{c.assigned ? "Assigned to "+c.assigned : "Unassigned"}</p>
+            <textarea className={inputCls} name="response" placeholder="Reply to member and close, or leave blank to claim" />
+            <button className={btn.primary}>Save case</button>
+          </form>)}
+        </Section>}
+        {moderate && <>
         <Section title={`Applications to review (${pending?.length ?? 0})`}>
           {(pending ?? []).map((p) => (
             <div key={p.id} className="flex flex-col gap-4 rounded-3xl bg-white p-4 shadow-soft sm:flex-row">
@@ -55,8 +91,8 @@ export default async function AdminPage() {
               </div>
               <form action={reviewProfile} className="flex flex-col gap-2">
                 <input type="hidden" name="id" value={p.id} />
-                <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" name="id_verified" /> ID checked</label>
-                <button name="decision" value="approved" className={`${btn.primary} !py-2 text-sm`}>Approve</button>
+                <span className="text-xs">{p.id_verified ? "ID verified" : "Waiting for ID"} · {p.trade_verified ? "Trade verified" : "Trade unchecked"}</span>
+                <button disabled={!p.id_verified || (p.gender === "man" && !p.trade_verified)} name="decision" value="approved" className={`${btn.primary} !py-2 text-sm`}>Approve</button>
                 <button name="decision" value="rejected" className={`${btn.outline} !py-2 text-sm`}>Reject</button>
               </form>
             </div>
@@ -70,7 +106,7 @@ export default async function AdminPage() {
               <div key={t.id} className="flex items-center justify-between gap-3 rounded-3xl bg-white p-4 text-sm shadow-soft">
                 <div>
                   <p className="font-extrabold">{who?.display_name} · {who?.trade} {t.priority && <span className="ml-1 rounded-full bg-amber px-2 py-0.5 text-[10px]">Priority</span>}</p>
-                  <a href={docUrls.get(t.id)} target="_blank" rel="noreferrer" className="font-semibold text-blue underline">Open {t.doc_type.replace("_", " ")}</a>
+                  <form action={viewProof} target="_blank"><input type="hidden" name="id" value={t.id} /><button className="font-bold text-blue">Open {t.doc_type.replace("_", " ")}</button></form>
                 </div>
                 <form action={reviewTrade} className="flex gap-2">
                   <input type="hidden" name="id" value={t.id} />
@@ -89,11 +125,12 @@ export default async function AdminPage() {
               <div>
                 <p className="font-extrabold capitalize">{r.reason}</p>
                 <p className="text-steel">{r.details}</p>
-                <p className="text-xs text-steel">Member {r.reported.slice(0, 8)}</p>
+                <p className="text-xs text-steel">{r.created_at.slice(0,10)} · Member {r.reported} · {r.reviewer ? "Assigned to " + r.reviewer : "Unassigned"}</p>
               </div>
               <form action={resolveReport} className="flex gap-2">
                 <input type="hidden" name="id" value={r.id} />
                 <input type="hidden" name="reported" value={r.reported} />
+                {!r.reviewer && <button name="action" value="claim" className={btn.outline}>Claim</button>}
                 <button name="action" value="ban" className={`${btn.primary} !bg-red-600 !px-4 !py-2 text-sm`}>Ban</button>
                 <button name="action" value="dismiss" className={`${btn.outline} !px-4 !py-2 text-sm`}>Dismiss</button>
               </form>
@@ -101,6 +138,12 @@ export default async function AdminPage() {
           ))}
         </Section>
 
+        </>}
+        {finance && <>
+        <Section title="Recent coin receipts">
+          <form className="flex gap-2"><input className={inputCls} name="receipt" defaultValue={receipt} placeholder="Invoice or Checkout session ID"/><button className={btn.primary}>Find receipt</button></form>
+          {receipts.map(r => <p key={r.id} className="break-all rounded-xl bg-white p-3 text-sm">{r.ref} · {r.user_id} · {r.delta} coins</p>)}
+        </Section>
         <Section title="Creators">
           <div className="overflow-hidden rounded-3xl bg-white shadow-soft">
             <table className="w-full text-left text-sm">
@@ -142,6 +185,24 @@ export default async function AdminPage() {
             </div>
           )}
         </Section>
+        </>}
+        {owner && <Section title="Staff access">
+          {staff.map(person => <p className="break-all text-sm" key={person.id}>{person.display_name} · {person.staff_role} · {person.id}</p>)}
+          <form action={changeRole} className="grid gap-3 rounded-2xl bg-white p-4">
+            <label>Approved member ID<input required className={inputCls} name="id"/></label>
+            <label>Staff permissions<select required name="decision" className={inputCls}>
+              <option value="">Choose role</option>
+              <option value="moderator">Moderation and verification</option>
+              <option value="finance">Billing and creators</option>
+              <option value="support">Support cases</option>
+              <option value="remove">Remove staff access</option>
+            </select></label>
+            <button className={btn.primary}>Update permissions</button>
+          </form>
+        </Section>}
+        {owner && <Section title="Recent staff actions requested">
+          {history.map(h => <p key={h.id} className="break-all text-sm">{h.created_at} · {h.actor} · {h.operation} · {h.target} {h.note}</p>)}
+        </Section>}
       </div>
     </div>
   );

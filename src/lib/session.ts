@@ -25,11 +25,12 @@ export type Profile = {
   tier: "free" | "deluxe" | "vip";
   coins: number;
   last_free_reveal: string | null;
-  chat_pass_until: string | null;
+  availability: string[];
   incognito_until: string | null;
   boost_until: string | null;
   stripe_customer_id: string | null;
   is_admin: boolean;
+  staff_role: string;
 };
 
 export type PublicProfile = {

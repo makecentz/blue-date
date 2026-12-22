@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/ui";
 import { getSession } from "@/lib/session";
@@ -24,7 +25,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
           <Logo light />
         </div>
         <div className="pop-in rounded-[2rem] bg-white p-7 shadow-card">
-          <LoginForm next={next} />
+          <LoginForm next={next} /> <span className="block text-sm [&_a]:underline">By joining you agree to the <Link href="/terms">Terms</Link> and <Link href="/guidelines">Community Guidelines</Link>. Read our <Link href="/privacy">Privacy Policy</Link>.</span>
         </div>
       </div>
     </div>

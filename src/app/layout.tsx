@@ -7,7 +7,7 @@ const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin
 export const metadata: Metadata = {
   title: { default: "Blue Date: Dating for blue collar pros", template: "%s · Blue Date" },
   description:
-    "A members-only dating community for hardworking, verified blue collar singles and the people who value them. No scammers. No fast-money hustlers.",
+    "A members-only dating community for hardworking, verified blue collar singles and the people who value them. Find someone whose free time fits yours.",
   applicationName: "Blue Date",
   appleWebApp: { capable: true, title: "Blue Date", statusBarStyle: "default" },
 };

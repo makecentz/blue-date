@@ -25,18 +25,15 @@ export const FREE_FEATURES = [
   "Browse and like up to 10 profiles a day",
   "Get matches",
   "1 free \"Viewed you\" reveal every day",
-  "Reply when a Deluxe or VIP member messages you first",
-  "Every safety tool: report, block, date check-in",
+  "Message your matches for free and find shared date times",
+  "Every safety tool: report, block",
 ];
 
 export const DELUXE_FEATURES = [
-  "Unlimited chat with your matches",
   "See everyone who viewed you, no blur",
   "See who likes you",
   "Unlimited likes and rewind",
-  "Second Chance on profiles you passed",
-  "Filter by trade, schedule and values",
-  "Change your location",
+  "Filter by trade and schedule",
   "No ads",
   "10 coins every month",
 ];
@@ -44,9 +41,8 @@ export const DELUXE_FEATURES = [
 export const VIP_FEATURES = [
   "Everything in Deluxe",
   "Incognito: browse without showing up in \"Viewed you\"",
-  "Priority in matching and a weekly boost",
+  "Priority in matching",
   "VIP badge on your profile",
-  "The members' Lounge: community, events, dating tips",
   "25 coins every month",
 ];
 
@@ -57,7 +53,6 @@ export const COIN_ACTIONS = [
   { key: "rewind", label: "Undo a pass", cost: 1 },
   { key: "direct_hello", label: "Direct Hello: message someone before you match", cost: 2 },
   { key: "incognito_24h", label: "24 hours of incognito browsing", cost: 2 },
-  { key: "chat_pass_24h", label: "24-hour chat pass with all your matches", cost: 3 },
   { key: "boost_30m", label: "30-minute boost in your area", cost: 3 },
   { key: "priority_verification", label: "Same-day trade verification review", cost: 3 },
   { key: "spotlight_1h", label: "Spotlight at the top of Discover for 1 hour", cost: 5 },

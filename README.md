@@ -14,7 +14,7 @@ A members-only dating website for hardworking, verified blue collar singles and 
 - Full profiles with Direct Hello (2 coins), report and block
 - **Viewed you:** faces blurred; 1 free reveal a day, then 1 coin each; Deluxe and VIP see everyone
 - **Likes you:** blurred for free members, 1 coin to reveal
-- Real-time chat. Free members can reply when a paid member writes first, after a Direct Hello, or with a 24-hour chat pass (3 coins). Gifts cost 1 to 3 coins. Scam warnings for money and off-app contact requests
+- Real-time chat. Mutual matches chat free. Members can choose availability in Account, filter Discover and suggest coffee in chat. Gifts cost 1 to 3 coins. Scam warnings for money and off-app contact requests
 - Account: coin balance and history, boost, spotlight, incognito, billing portal
 - Stripe Checkout for Deluxe ($14.99/mo or $59.99/6 mo), VIP ($29.99/mo) and coin packs (5/$2.99, 10/$4.99, 20/$8.99); monthly coin allowance for paid plans
 - Creator revenue share: `/r/<code>` links, 20% of referred members' payments for 12 months, 30-day refund hold, creator dashboard, admin payout tracking
@@ -25,11 +25,11 @@ All money and coin logic runs in Postgres functions (`supabase/migrations`), so 
 
 ## Setup
 
-1. **Supabase:** create a project, then run `supabase/migrations/20261218000000_init.sql` in the SQL editor (or `supabase db push`). In Auth settings, enable Email OTP and set the site URL.
-2. **Stripe:** run `STRIPE_SECRET_KEY=sk_test_... node scripts/stripe-setup.mjs` and copy the printed price IDs. Add a webhook to `https://<your-domain>/api/stripe/webhook` for `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `charge.refunded` and `identity.verification_session.verified`. Turn on Stripe Identity in your Stripe dashboard.
+1. **Supabase:** create a project, enable Cron and apply all migrations in order with `supabase db push`. Enable TOTP MFA. Set SUPPORT_EMAIL for visitors. In Auth settings, enable Email OTP and set the site URL.
+2. **Stripe:** run `STRIPE_SECRET_KEY=sk_test_... node scripts/stripe-setup.mjs` and copy the printed price IDs. Add a webhook to `https://<your-domain>/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `charge.refunded` and `identity.verification_session.verified`. Turn on Stripe Identity in your Stripe dashboard.
 3. **Env:** copy `.env.example` to `.env.local` and fill it in. Add the same variables in Vercel.
 4. **Run:** `npm install && npm run dev`.
-5. **Make yourself admin:** after you apply, run `update profiles set is_admin = true, status = 'approved' where id = '<your user id>';`.
+5. **Make yourself admin:** Existing admins default to owner. For additional staff explicitly set staff_role to moderator, finance or support alongside is_admin. Enroll an authenticator at /admin. For the first owner, after you apply, run `update profiles set is_admin = true, status = 'approved' where id = '<your user id>';`.
 
 ## Not built yet
 

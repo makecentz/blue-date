@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { CoinIcon, Photo, VerifiedBadge, btn } from "@/components/ui";
 import { nowMs } from "@/lib/plans";
@@ -7,6 +8,13 @@ import { CoinShop } from "./AccountActions";
 import { VerifyIdButton } from "@/components/VerifyIdButton";
 
 export const metadata = { title: "My account" };
+
+async function saveTimes(form: FormData) {
+  "use server";
+  const { supabase, profile } = await requireMember();
+  await supabase.from("profiles").update({ availability: form.getAll("slot") }).eq("id", profile.id).throwOnError();
+  redirect("/account?saved=times");
+}
 
 export default async function AccountPage(props: PageProps<"/account">) {
   const sp = await props.searchParams;
@@ -20,11 +28,22 @@ export default async function AccountPage(props: PageProps<"/account">) {
   const timers = [
     ["Boost", active(me.boost_until)],
     ["Incognito", active(me.incognito_until)],
-    ["Chat pass", active(me.chat_pass_until)],
+
   ].filter(([, d]) => d) as [string, Date][];
 
   return (
     <div className="space-y-5">
+      <Link className="font-bold text-blue" href="/support">Support, refunds and account deletion</Link>
+      <form action={saveTimes} className="space-y-3 rounded-3xl bg-white p-5 shadow-soft">
+        <h2 className="text-lg font-extrabold">When are you free for a date?</h2>
+        <p className="text-sm text-steel">Other members can see times you have in common. Clear all choices to opt out.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {["Weekday mornings","Weekday afternoons","Weekday evenings","Weekend mornings","Weekend afternoons","Weekend evenings"].map(slot =>
+            <label key={slot}><input type="checkbox" name="slot" value={slot} defaultChecked={me.availability?.includes(slot)} /> {slot}</label>)}
+        </div>
+        <button className={btn.primary}>Save availability</button>
+        {sp.saved === "times" && <p role="status">Availability saved</p>}
+      </form>
       {sp.checkout === "success" && (
         <p className="pop-in rounded-2xl bg-ice p-4 text-sm font-bold text-blue">Payment received. Your purchase will show up in a few seconds.</p>
       )}

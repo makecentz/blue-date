@@ -37,7 +37,7 @@ export default async function PendingPage() {
             </p>
             {!profile.id_verified && (
               <div className="mt-8 rounded-3xl bg-white/10 p-5 text-left ring-1 ring-white/20 backdrop-blur">
-                <p className="font-extrabold">Speed up your review</p>
+                <p className="font-extrabold">Complete your required ID check</p>
                 <p className="mt-1 text-sm text-white/80">Verify your ID with a photo of your license or ID card and a quick selfie. It takes about 2 minutes.</p>
                 <VerifyIdButton variant="white" className="mt-4" />
               </div>
@@ -45,6 +45,7 @@ export default async function PendingPage() {
             <Link href="/pricing" className={`${btn.glass} mt-4`}>See plans while you wait</Link>
           </>
         )}
+        <Link className="mt-5 block underline" href="/support">Support and appeals</Link>
         <form action="/auth/signout" method="post" className="mt-4">
           <button className="text-sm font-semibold text-white/70 hover:text-white">Sign out</button>
         </form>

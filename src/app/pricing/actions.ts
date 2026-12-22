@@ -8,8 +8,8 @@ import { createServiceClient } from "@/lib/supabase/server";
 async function ensureCustomer(userId: string, email: string | undefined, existing: string | null) {
   if (existing) return existing;
   const stripe = getStripe();
-  const customer = await stripe.customers.create({ email, metadata: { user_id: userId } });
-  await createServiceClient().from("profiles").update({ stripe_customer_id: customer.id }).eq("id", userId);
+  const customer = await stripe.customers.create({ email, metadata: { user_id: userId } }, { idempotencyKey: `blue-customer-${userId}` });
+  await createServiceClient().from("profiles").update({ stripe_customer_id: customer.id }).eq("id", userId).select("id").single().throwOnError();
   return customer.id;
 }
 
@@ -19,8 +19,10 @@ export async function startCheckout(formData: FormData) {
   if (!user) redirect(`/login?next=/pricing`);
   if (!profile) redirect("/onboarding");
 
-  const isPlan = item in PLANS;
-  const isCoins = item in COIN_PACKS;
+  if (profile.status !== "approved") redirect("/pending");
+  const isPlan = Object.hasOwn(PLANS, item);
+  if (isPlan && profile.tier !== "free") return openBillingPortal();
+  const isCoins = Object.hasOwn(COIN_PACKS, item);
   if (!isPlan && !isCoins) redirect("/pricing");
   const priceEnv = isPlan ? PLANS[item as PlanKey].envPrice : COIN_PACKS[item as CoinPackKey].envPrice;
   const price = process.env[priceEnv];

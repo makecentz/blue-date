@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { CheckIcon, CoinIcon, btn } from "@/components/ui";
 import { COIN_ACTIONS, COIN_PACKS, DELUXE_FEATURES, FREE_FEATURES, LAUNCH_BADGE, PLANS, VIP_FEATURES } from "@/lib/plans";
@@ -80,7 +81,7 @@ export default function PricingPage() {
           </ul>
         </div>
         <p className="mt-6 text-center text-xs text-steel">
-          Subscriptions renew automatically and are billed in US dollars. Cancel anytime in your account. Coins are one-time purchases, don&apos;t expire, and have no cash value.
+          Subscriptions renew automatically and are billed in US dollars. Cancel anytime in your account. Coins are one-time purchases, don&apos;t expire, and have no cash value. <span className="block text-sm [&_a]:underline"><Link href="/refunds">Billing and refunds</Link></span>
         </p>
       </section>
       <SiteFooter />

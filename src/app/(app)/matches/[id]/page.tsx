@@ -14,6 +14,7 @@ export default async function ChatPage(props: PageProps<"/matches/[id]">) {
     supabase.rpc("can_message", { mid: id }),
   ]);
   if (!other) notFound();
+  const { data: overlap } = await supabase.rpc("shared_times").eq("member", otherId).maybeSingle<{ slots: string[] }>();
   return (
     <Chat
       matchId={id}
@@ -21,7 +22,7 @@ export default async function ChatPage(props: PageProps<"/matches/[id]">) {
       other={other as PublicProfile}
       initial={(messages ?? []) as Msg[]}
       canMessage={Boolean(canMessage)}
-      coins={me.coins}
+      slots={overlap?.slots ?? []}
     />
   );
 }

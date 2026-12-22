@@ -40,6 +40,9 @@ export function SiteFooter() {
         </ul>
         <ul className="space-y-2 text-sm">
           <li><Link href="/terms" className="hover:text-white">Terms</Link></li>
+          <li><Link href="/guidelines" className="hover:text-white">Community guidelines</Link></li>
+          <li><Link href="/refunds" className="hover:text-white">Billing and refunds</Link></li>
+          <li><Link href="/support" className="hover:text-white">Support</Link></li>
           <li><Link href="/privacy" className="hover:text-white">Privacy</Link></li>
           <li><Link href="/login" className="hover:text-white">Sign in</Link></li>
         </ul>

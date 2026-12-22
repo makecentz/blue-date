@@ -6,13 +6,13 @@ import { createClient } from "@/lib/supabase/client";
 import { GIFTS } from "@/lib/plans";
 import { scamSignal } from "@/lib/scam";
 import type { PublicProfile } from "@/lib/session";
-import { ChevronLeft, CoinIcon, Photo, SendIcon, ShieldIcon, btn } from "@/components/ui";
-import { buyTimedAction, sendGiftAction, sendMessageAction } from "../../actions";
+import { ChevronLeft, CoinIcon, Photo, SendIcon, ShieldIcon } from "@/components/ui";
+import { sendGiftAction, sendMessageAction } from "../../actions";
 
 export type Msg = { id: number; sender: string; body: string; gift: string | null; created_at: string };
 
-export function Chat({ matchId, meId, other, initial, canMessage, coins }: {
-  matchId: string; meId: string; other: PublicProfile; initial: Msg[]; canMessage: boolean; coins: number;
+export function Chat({ matchId, meId, other, initial, canMessage, slots }: {
+  matchId: string; meId: string; other: PublicProfile; initial: Msg[]; canMessage: boolean; slots: string[];
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState<Msg[]>(initial);
@@ -71,15 +71,6 @@ export function Chat({ matchId, meId, other, initial, canMessage, coins }: {
     });
   }
 
-  function chatPass() {
-    start(async () => {
-      const res = await buyTimedAction("chat_pass_24h");
-      if (!res.ok) return setError(res.error);
-      setLocked(false);
-      router.refresh();
-    });
-  }
-
   return (
     <div className="-mx-5 -mt-3 flex min-h-[calc(100dvh-9rem)] flex-col">
       <div className="sticky top-[60px] z-20 flex items-center gap-3 border-b border-line bg-white/95 px-4 py-3 backdrop-blur">
@@ -127,18 +118,15 @@ export function Chat({ matchId, meId, other, initial, canMessage, coins }: {
       </div>
 
       <div className="sticky bottom-24 px-4 pb-2">
-        {locked ? (
-          <div className="rounded-3xl bg-white p-5 text-center shadow-card">
-            <p className="font-extrabold">Chat is a Deluxe feature</p>
-            <p className="mt-1 text-sm text-steel">Upgrade for unlimited chat, or unlock all your chats for 24 hours with coins. You can always reply when a Deluxe or VIP member writes first.</p>
-            <div className="mt-4 flex flex-col gap-2">
-              <Link href="/pricing" className={btn.primary}>Get Deluxe</Link>
-              <button onClick={chatPass} disabled={pending || coins < 3} className={btn.outline}>
-                24-hour chat pass · <CoinIcon className="size-4" /> 3
-              </button>
-            </div>
-            {error && <p className="mt-2 text-sm font-semibold text-red-600">{error}</p>}
+        {!locked && slots.length > 0 && (
+          <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+            Suggest coffee when you’re both free
+            {slots.map(slot => <button key={slot} className="rounded-full bg-ice px-3 py-2 font-bold text-blue"
+              disabled={!!text} onClick={() => setText(`Would you like to meet for coffee? ${slot} work for me.`)}>{slot}</button>)}
           </div>
+        )}
+        {locked ? (
+          <p className="p-3 text-center text-steel">Messaging is unavailable for this conversation.</p>
         ) : (
           <>
             {typingWarning && (

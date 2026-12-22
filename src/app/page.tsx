@@ -36,7 +36,7 @@ export default function Home() {
               Date the ones who <span className="text-gradient">show up.</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-white/85">
-              Blue Date is where hardworking, verified blue collar singles meet the people who value a hard day&apos;s work. No scammers. No fast-money hustlers.
+              Blue Date is where hardworking, verified blue collar singles meet the people who value a hard day&apos;s work. Find someone whose free time fits yours.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/login?mode=signup" className={btn.white}>Apply free</Link>
@@ -81,7 +81,7 @@ export default function Home() {
         <div className="mt-12 grid gap-5 sm:grid-cols-3">
           {[
             { Icon: HardHatIcon, title: "Real work, verified", text: "Licenses, union cards and work badges earn a Trade Verified badge. Men's profiles must work a trade." },
-            { Icon: ShieldIcon, title: "No scammers", text: "ID checks for everyone, a membership team reviewing profiles, and chat that warns on money requests." },
+            { Icon: ShieldIcon, title: "Safer conversations", text: "ID checks for everyone, a membership team reviewing profiles, and chat that warns on money requests." },
             { Icon: ClockIcon, title: "Built for shift life", text: "Match by schedule: early days, nights, rotating or 24 on, 48 off. Plan dates that actually fit." },
           ].map(({ Icon, title, text }) => (
             <div key={title} className="rounded-[var(--radius-card)] bg-white p-7 shadow-card transition hover:-translate-y-1">
@@ -150,9 +150,9 @@ export default function Home() {
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">Free to join. Upgrade when you&apos;re ready.</h2>
           <div className="mt-10 grid gap-4 text-left sm:grid-cols-3">
             {[
-              { name: "Free", price: "$0", text: "Profile, verification, likes, matches and 1 free reveal a day." },
-              { name: "Deluxe", price: "$14.99/mo", text: "Unlimited chat, see who viewed and liked you, unlimited likes." },
-              { name: "VIP", price: "$29.99/mo", text: "Everything in Deluxe, plus incognito, priority and the Lounge." },
+              { name: "Free", price: "$0", text: "Profile, verification, likes, free match chat and 1 free reveal a day." },
+              { name: "Deluxe", price: "$14.99/mo", text: "See who viewed and liked you, unlimited likes." },
+              { name: "VIP", price: "$29.99/mo", text: "Everything in Deluxe, plus incognito, priority and 25 monthly coins." },
             ].map((p) => (
               <div key={p.name} className="rounded-3xl bg-white/10 p-6 ring-1 ring-white/20 backdrop-blur transition hover:bg-white/15">
                 <p className="text-sm font-bold text-sky">{p.name}</p>

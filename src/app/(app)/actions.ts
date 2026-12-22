@@ -42,7 +42,7 @@ export async function revealLikerAction(at: string) {
   return res;
 }
 
-export async function buyTimedAction(action: "boost_30m" | "spotlight_1h" | "incognito_24h" | "chat_pass_24h") {
+export async function buyTimedAction(action: "boost_30m" | "spotlight_1h" | "incognito_24h") {
   const res = await rpc<number>("buy_timed", { action });
   revalidatePath("/", "layout");
   return res;

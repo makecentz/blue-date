@@ -30,11 +30,22 @@ export default async function DiscoverPage(props: PageProps<"/discover">) {
     .limit(60);
   if (trade) q = q.eq("trade", trade);
   if (schedule) q = q.eq("schedule", schedule);
+  if (sp.overlap === "yes") {
+    const { data: shared } = await supabase.rpc("shared_times").throwOnError();
+    const ids = (shared as { member: string }[]).map(row => row.member);
+    q = ids.length ? q.in("id", ids) : q.limit(0);
+  }
   const { data } = await q;
   const profiles = ((data ?? []) as PublicProfile[]).filter((p) => !exclude.has(p.id)).slice(0, 30);
 
   return (
     <div>
+      <div className="mb-3 flex gap-4 text-sm font-bold text-blue">
+        <Link href={sp.overlap === "yes" ? "/discover" : "/discover?overlap=yes"}>
+          {sp.overlap === "yes" ? "Show everyone" : "Free at the same time"}
+        </Link>
+        <Link href="/account">Set availability</Link>
+      </div>
       <div className="mb-4 flex items-end justify-between">
         <div>
           <p className="text-sm text-steel">Near {me.city}, {me.state}</p>
