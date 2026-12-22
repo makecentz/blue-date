@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { prepareProfilePhoto } from "@/lib/prepare-profile-photo";
+import { PhotoConsent } from "@/components/PhotoConsent";
 import { slots } from "@/lib/profile-details";
 import { UserCircleIcon, ImagesIcon, BriefcaseIcon, HeartIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
@@ -15,7 +16,8 @@ const GENDERS = [
   { v: "nonbinary", l: "Nonbinary" },
 ] as const;
 
-export function OnboardingForm({ userId }: { userId: string }) {
+export function OnboardingForm({ userId, screening }: { userId: string; screening: boolean }) {
+  const [screenPhotos, setScreenPhotos] = useState(false);
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -63,6 +65,7 @@ export function OnboardingForm({ userId }: { userId: string }) {
       if (files.current.size >= 9) return;
       const url = URL.createObjectURL(clean);
       files.current.set(url, clean);
+      setScreenPhotos(false);
       setF((previous) => ({ ...previous, photos: [...previous.photos, url] }));
     } catch {
       setError("Choose a valid JPG, PNG or WebP image up to 5 MB.");
@@ -73,6 +76,7 @@ export function OnboardingForm({ userId }: { userId: string }) {
 
   function discardPhoto(url: string) {
     files.current.delete(url);
+    setScreenPhotos(false);
     URL.revokeObjectURL(url);
     set(
       "photos",
@@ -154,10 +158,12 @@ export function OnboardingForm({ userId }: { userId: string }) {
       const res = await createProfile({
         ...f,
         photos,
+        screenPhotos: screening && screenPhotos,
         works_trade: worksTrade,
         proof_path: worksTrade ? f.proof_path : null,
       });
       if (res?.error) {
+        setScreenPhotos(false);
         setError(res.error);
         await discardSignupPhotos(photos);
       }
@@ -491,6 +497,9 @@ export function OnboardingForm({ userId }: { userId: string }) {
                   />
                 </Field>
               ))}
+              {screening && (
+                <PhotoConsent application checked={screenPhotos} disabled={pending} onChange={setScreenPhotos} />
+              )}
               <p className="rounded-2xl bg-ice p-4 text-sm text-navy">
                 Our community values <b>work ethic, respect, loyalty and family</b>. You can add more details and
                 conversation starters after approval.

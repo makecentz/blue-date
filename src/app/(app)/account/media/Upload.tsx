@@ -6,8 +6,14 @@ import { mediaLabels, mediaTypes, type MediaKind } from "@/lib/profile-details";
 import { Field, inputCls } from "@/components/ui";
 import { discardUpload, submitMedia } from "../profile-actions";
 import { prepareProfilePhoto } from "@/lib/prepare-profile-photo";
+import { PhotoConsent } from "@/components/PhotoConsent";
 
-export default function Upload({ member, used }: { member: string; used: Record<MediaKind, number> }) {
+export default function Upload({ member, used, screening }: {
+  member: string;
+  used: Record<MediaKind, number>;
+  screening: boolean;
+}) {
+  const [consent, setConsent] = useState(false);
   const [kind, setKind] = useState<MediaKind>("photo");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -15,6 +21,8 @@ export default function Upload({ member, used }: { member: string; used: Record<
   const size = kind === "video" ? 25 : 5;
   const full = used[kind] >= { photo: 9, private: 6, video: 1, voice: 1 }[kind];
   async function upload(file: File) {
+    const share = screening && kind === "photo" && consent;
+    setConsent(false);
     if (!mediaTypes[kind].includes(file.type) || file.size > size * 1024 ** 2)
       return setStatus("Check the file format and size.");
     setBusy(true);
@@ -30,7 +38,7 @@ export default function Upload({ member, used }: { member: string; used: Record<
         .upload(path, clean, { contentType: clean.type });
       if (error) throw error;
       unlinked = path;
-      const result = await submitMedia(kind, path);
+      const result = await submitMedia(kind, path, share);
       if (!result) unlinked = "";
       setStatus(result || "Added to the review queue.");
       router.refresh();
@@ -50,6 +58,7 @@ export default function Upload({ member, used }: { member: string; used: Record<
           disabled={busy}
           onChange={(e) => {
             setKind(e.target.value as MediaKind);
+            setConsent(false);
             setStatus("");
           }}
         >
@@ -60,6 +69,9 @@ export default function Upload({ member, used }: { member: string; used: Record<
           ))}
         </select>
       </Field>
+      {screening && kind === "photo" && !full && (
+        <PhotoConsent checked={consent} onChange={setConsent} disabled={busy} />
+      )}
       {full ? (
         <p className="text-sm font-semibold">
           You’ve reached the limit for this upload type. Remove a file to make room.

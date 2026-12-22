@@ -181,7 +181,7 @@ export function AlertsSettings({
           {silence && (
             <>
               <p className="mb-3 text-sm leading-6 text-steel">
-                Pause browser alerts and email summaries. Saving uses {zone.replaceAll("_", " ")}
+                Pause browser alerts, background push and email summaries. Saving uses {zone.replaceAll("_", " ")}
                 {preferences?.time_zone && preferences.time_zone !== zone
                   ? " instead of the saved zone " + preferences.time_zone.replaceAll("_", " ")
                   : ""}
@@ -216,7 +216,7 @@ export function AlertsSettings({
           )}
         </div>
         {(digestReady || (preferences && preferences.digest !== "off")) && (
-          <Field label="Email summary" hint="Only when you have unread updates. Sign-in emails are separate.">
+          <Field label="Email summary" hint={digestReady ? "Only for unread updates. Sign-in emails are separate." : "Email summaries are paused. Select Off to save other changes."}>
             <select
               className={inputCls}
               value={digest}

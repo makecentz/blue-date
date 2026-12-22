@@ -1,5 +1,6 @@
 "use server";
 import { cookies } from "next/headers";
+import { scheduleChecks } from "@/lib/photo-screening";
 import { redirect } from "next/navigation";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { slots } from "@/lib/profile-details";
@@ -17,6 +18,7 @@ export type OnboardingInput = {
   state: string;
   bio: string;
   photos: string[];
+  screenPhotos?: boolean;
   works_trade: boolean;
   trade: string | null;
   years_in_trade: number | null;
@@ -154,5 +156,6 @@ export async function createProfile(input: OnboardingInput): Promise<{ error: st
     }
   }
 
+  scheduleChecks(input.screenPhotos, { member: user.id, stage: "signup", paths: photos });
   redirect("/pending");
 }

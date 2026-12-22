@@ -1,5 +1,8 @@
 import { createServiceClient } from "@/lib/supabase/server";
-import { digestEnabled } from "@/app/(app)/notifications/config";
+import { authorizedJob, canReceiveDigest, digestEnabled } from "@/app/(app)/notifications/config";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
 
 type Recipient = { member_id: string; frequency: string; total: number; previous: string | null };
 
@@ -7,23 +10,26 @@ type Recipient = { member_id: string; frequency: string; total: number; previous
 // per run, and pause during each recipient’s quiet hours. Never put profile
 // names, locations, or message bodies into an external notification.
 export async function GET(request: Request) {
-  if (!digestEnabled() || request.headers.get("authorization") !== "Bearer " + process.env.CRON_SECRET) {
+  if (!digestEnabled() || !authorizedJob(request)) {
     return new Response(null, { status: 404 });
   }
+  const deadline = Date.now() + 40_000;
   const db = createServiceClient();
   const { data, error } = await db.rpc("blue_date_digest_queue");
-  if (error) return new Response(null, { status: 503 });
+  if (error || !Array.isArray(data)) return new Response(null, { status: 503 });
   const from = process.env.RESEND_FROM_EMAIL!;
   const origin = new URL(process.env.NEXT_PUBLIC_SITE_URL!).origin;
   let sent = 0,
     failed = 0;
   for (const r of data as Recipient[]) {
+    if (Date.now() >= deadline) break;
     const result = await db.auth.admin.getUserById(r.member_id);
-    const user = result.data.user;
-    if (!user?.email_confirmed_at || !user.email) continue;
-    if (process.env.RESEND_TEST_RECIPIENT || from.endsWith("@resend.dev")) {
-      if (user.email !== process.env.RESEND_TEST_RECIPIENT) continue;
+    if (result.error) {
+      failed++;
+      continue;
     }
+    const user = result.data.user;
+    if (!user?.email_confirmed_at || !canReceiveDigest(user.email)) continue;
     const claimTime = new Date().toISOString();
     // Compare-and-set prevents overlapping jobs from sending the same summary.
     const claim = db
@@ -41,6 +47,7 @@ export async function GET(request: Request) {
     if (!lock.data) continue;
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      redirect: "error",
       headers: {
         "Content-Type": "application/json",
         Authorization: "Bearer " + process.env.RESEND_API_KEY,
@@ -71,7 +78,7 @@ export async function GET(request: Request) {
         .update({ last_digest: r.previous })
         .eq("member_id", r.member_id)
         .eq("last_digest", claimTime);
-      if (!response || response.status === 429 || response.status >= 500) break;
+      if (!response || [401, 403, 429].includes(response.status) || response.status >= 500) break;
     }
     await new Promise<void>((resolve) => setTimeout(resolve, 600));
   }

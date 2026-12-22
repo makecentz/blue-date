@@ -1,11 +1,13 @@
 import "server-only";
+import { createECDH } from "node:crypto";
+import { cronConfigured } from "../notifications/config";
 
 export function publicPushKey() {
   const pub = process.env.BLUE_DATE_VAPID_PUBLIC_KEY;
   const priv = process.env.BLUE_DATE_VAPID_PRIVATE_KEY;
   const subject = process.env.BLUE_DATE_VAPID_SUBJECT;
   if (
-    !process.env.CRON_SECRET ||
+    !cronConfigured() ||
     !pub ||
     !priv ||
     !subject ||
@@ -14,7 +16,13 @@ export function publicPushKey() {
     !/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/.test(subject)
   )
     return null;
-  return pub;
+  try {
+    const key = createECDH("prime256v1");
+    key.setPrivateKey(Buffer.from(priv, "base64url"));
+    return key.getPublicKey().toString("base64url") === pub ? pub : null;
+  } catch {
+    return null;
+  }
 }
 
 export type Device = { endpoint: string; keys: { p256dh: string; auth: string } };

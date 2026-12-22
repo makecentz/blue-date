@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Logo } from "@/components/ui";
 import { getSession, isStaffOwner } from "@/lib/session";
 import { OnboardingForm } from "./OnboardingForm";
+import { enabled } from "@/lib/ai-controls";
 
 export const metadata = { title: "Apply" };
 
@@ -20,7 +21,7 @@ export default async function OnboardingPage() {
           </form>
         </header>
         <div>
-          <OnboardingForm userId={user.id} />
+          <OnboardingForm userId={user.id} screening={await enabled("photo")} />
         </div>
       </div>
     </div>

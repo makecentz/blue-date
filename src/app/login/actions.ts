@@ -49,6 +49,8 @@ export async function requestEmail(input: string) {
     if (link.origin !== new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin ||
         link.searchParams.get("redirect_to") !== redirectTo.href) return unavailable;
     const safeLink = link.href.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
+    // Unique subjects keep Gmail from hiding a fresh link in an older thread.
+    const requested = new Date().toISOString().replace("T", " ").slice(0,19) + " UTC";
     const note = "Use the latest link only. Never forward this email. If you didn't request it, you can ignore it.";
     stage = "delivery";
     const response = await fetch("https://api.resend.com/emails", {
@@ -56,10 +58,10 @@ export async function requestEmail(input: string) {
       headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
       signal: AbortSignal.timeout(10000),
       body: JSON.stringify({
-        from: "Blue Date <" + from + ">", to: [email], subject: "Your Blue Date sign-in link",
-        text: "Continue to Blue Date: " + link.href + "\n\n" + note,
+        from: "Blue Date <" + from + ">", to: [email], subject: "Your Blue Date sign-in link · " + requested,
+        text: "Sign-in requested " + requested + "\n\nContinue to Blue Date: " + link.href + "\n\n" + note,
         html: '<main style="font:16px Arial;color:#102344;max-width:480px;margin:auto;padding:28px">' +
-          '<h1>Blue Date</h1><p>Confirm your email to join or sign in.</p>' +
+          '<h1>Blue Date</h1><p>Confirm your email to join or sign in.</p><p>Requested ' + requested + '</p>' +
           '<p><a style="display:inline-block;padding:16px 24px;background:#1756df;color:white;border-radius:24px" href="' +
           safeLink + '">Continue to Blue Date</a></p><p>' + note + '</p></main>',
       }),

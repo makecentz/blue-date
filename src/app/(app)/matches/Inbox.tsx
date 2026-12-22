@@ -2,7 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireMember } from "@/lib/session";
 import { btn } from "@/components/ui";
-import { ChatCircleDotsIcon, CompassIcon, ShieldCheckIcon, CalendarBlankIcon } from "@phosphor-icons/react/ssr";
+import {
+  ChatCircleDotsIcon,
+  CompassIcon,
+  ShieldCheckIcon,
+  CalendarBlankIcon,
+} from "@phosphor-icons/react/ssr";
+import { configuredRelay } from "./turn";
 import { ThreadList } from "./ThreadList";
 import { Chat } from "./[id]/Chat";
 import type { Contact, Conversation, Msg, Presence, Reaction, Thread } from "./types";
@@ -76,7 +82,7 @@ export async function Inbox({ selected }: { selected?: string }) {
             presence={detail[1].data as Presence[]}
             reactions={detail[2].data as Reaction[]}
             slots={detail[3].data?.slots ?? []}
-            callsEnabled={Boolean(process.env.BLUE_DATE_TURN_URL && process.env.BLUE_DATE_TURN_SECRET)}
+            callsEnabled={Boolean(configuredRelay())}
           />
         ) : (
           <div className="relative hidden min-w-0 flex-1 flex-col items-center justify-center overflow-auto bg-linear-to-tr from-ice/60 via-white to-ice/60 p-8 text-center @2xl:flex">

@@ -1,5 +1,7 @@
 import { requireMember } from "@/lib/session";
 import { MemberShell } from "@/components/MemberShell";
+import { configuredRelay } from "./matches/turn";
+import { IncomingCall } from "./matches/IncomingCall";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { profile: p, supabase } = await requireMember();
@@ -20,6 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       }}
       share={!!data?.show_activity}
     >
+      {configuredRelay() && <IncomingCall me={p.id} />}
       {children}
     </MemberShell>
   );

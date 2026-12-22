@@ -4,6 +4,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { mediaLabels, publicPhoto } from "@/lib/profile-details";
 import { isStagedPhoto, publishPhotos, signedMedia } from "@/lib/profile-media";
 import { ProfileMedia } from "./ProfileMedia";
+import { reviewHints } from "@/lib/photo-screening";
 
 async function review(form: FormData) {
   "use server";
@@ -54,16 +55,29 @@ export async function ProfileMediaReview() {
     .order("created_at")
     .limit(32);
   if (error) return <p>Media review is currently unavailable.</p>;
-  const media = await Promise.all(items.map(signedMedia));
+  const [media, hints] = await Promise.all([
+    Promise.all(items.map(signedMedia)),
+    reviewHints(items.filter((item) => item.kind === "photo").map((item) => item.path)),
+  ]);
   return (
     <section>
       <h2 className="mb-3 text-lg font-extrabold">Profile media for review ({items.length})</h2>
+      <p className="mb-4 text-sm text-steel">
+        Review every image, including application photos. Optional AI checks can miss content or flag it in error.
+        A missing flag can also mean a photo was never checked.
+      </p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {media.map((item, i) => (
           <form action={review} key={item.id} className="min-w-0 space-y-2 rounded-2xl bg-white p-4 text-sm">
             <input type="hidden" name="id" value={item.id} />
             <b>{mediaLabels[item.kind]}</b>
             <p className="break-all text-xs">{items[i].member}</p>
+            {hints.get(items[i].path) === "flag" && (
+              <p className="font-bold text-amber">Automated flag. Review closely.</p>
+            )}
+            {hints.get(items[i].path) === "manual" && (
+              <p className="text-xs text-steel">Photo check unavailable. Complete a manual review.</p>
+            )}
             <ProfileMedia item={item} />
             <button disabled={!item.url} name="decision" value="approve" className="mr-4 font-bold text-blue">
               Approve

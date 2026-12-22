@@ -2,8 +2,9 @@ import { publicPushKey } from "./push-config";
 import { BackgroundPush } from "./BackgroundPush";
 import Link from "next/link";
 import { ArrowRightIcon, LifebuoyIcon, ShieldCheckIcon, SignOutIcon } from "@phosphor-icons/react/ssr";
+import { createServiceClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/session";
-import { digestEnabled } from "../notifications/config";
+import { canReceiveDigest } from "../notifications/config";
 import { type Preferences } from "../notifications/model";
 import { AlertsSettings, PrivacyControls, DeleteRequest } from "./Settings";
 
@@ -12,7 +13,7 @@ export const metadata = { title: "Settings" };
 export default async function Settings() {
   const pushKey = publicPushKey();
   const { supabase, profile, user } = await requireMember();
-  const [prefs, presence, blocks, request, feature] = await Promise.all([
+  const [prefs, presence, blocks, request, feature, devices] = await Promise.all([
     supabase
       .from("blue_date_alert_settings")
       .select("channels,quiet,quiet_from,quiet_until,time_zone,digest")
@@ -31,6 +32,12 @@ export default async function Settings() {
       .is("response", null)
       .limit(1),
     supabase.from("blue_date_feature_optins").select("member_id").eq("member_id", profile.id).maybeSingle(),
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+      ? createServiceClient()
+          .from("blue_date_push_devices")
+          .select("id", { count: "exact", head: true })
+          .eq("member_id", profile.id)
+      : null,
   ]);
   return (
     <div className="space-y-6">
@@ -47,9 +54,15 @@ export default async function Settings() {
           {prefs.error ? (
             <p role="alert">Notification settings are unavailable. Refresh to try again.</p>
           ) : (
-            <AlertsSettings preferences={prefs.data} id={profile.id} digestReady={digestEnabled()} />
+            <AlertsSettings
+              preferences={prefs.data}
+              id={profile.id}
+              digestReady={!!user.email_confirmed_at && canReceiveDigest(user.email)}
+            />
           )}
-          {pushKey && <BackgroundPush publicKey={pushKey} member={profile.id} />}
+          {pushKey || devices?.count ? (
+            <BackgroundPush publicKey={pushKey} member={profile.id} initialCount={devices?.count ?? null} />
+          ) : null}
           {!presence.error && !blocks.error ? (
             <PrivacyControls
               activity={presence.data?.show_activity ?? false}

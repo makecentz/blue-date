@@ -35,7 +35,17 @@ export default function Policy() {
       <p>
         Resend delivers sign-in links and enabled email alerts. If optional AI drafting is available and you choose
         it, the text you submit goes to OpenAI. Do not include contact details, other people’s messages or
-        sensitive information. Local suggestions do not require sending text to OpenAI.
+        sensitive information. Local suggestions stay on your device. We count AI requests for daily limits.
+        OpenAI may retain submitted drafts for abuse monitoring.
+      </p>
+      <p>
+        Our team reviews new profile photos in private storage before publishing them. If you opt in for a
+        particular application or upload, we may send those profile photos to OpenAI for a content safety check.
+        We record your choice and a brief screening result for review. Moderators make all decisions. You can
+        skip this check. Private albums, trade documents, identity evidence, chat attachments and introductions
+        are excluded. Read more about{" "}
+        <a className="underline" href="https://developers.openai.com/api/docs/guides/your-data" rel="noreferrer"
+           target="_blank">OpenAI data handling</a>.
       </p>
       <h2>Providers and storage</h2>
       <p>

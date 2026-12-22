@@ -3,6 +3,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/session";
 import { mediaLabels } from "@/lib/profile-details";
 import { signedMedia } from "@/lib/profile-media";
+import { enabled } from "@/lib/ai-controls";
 import { ProfileMedia } from "@/components/ProfileMedia";
 import { shareAlbum, removeMedia } from "../profile-actions";
 import Upload from "./Upload";
@@ -45,6 +46,7 @@ export default async function MediaPage() {
             links. Approved introductions appear on your profile.
           </p>
           <Upload
+            screening={await enabled("photo")}
             member={profile.id}
             used={{
               photo: profile.photos.length + media.filter((m) => m.kind === "photo").length,

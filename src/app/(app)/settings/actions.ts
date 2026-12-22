@@ -2,12 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { requireMember } from "@/lib/session";
-import { digestEnabled } from "../notifications/config";
+import { canReceiveDigest } from "../notifications/config";
 import type { Preferences } from "../notifications/model";
 
 export async function savePreferences(p: Preferences) {
-  const { supabase } = await requireMember();
-  if (p.digest !== "off" && !digestEnabled()) return "Email summaries are unavailable.";
+  const { supabase, user } = await requireMember();
+  if (p.digest !== "off" && (!user.email_confirmed_at || !canReceiveDigest(user.email)))
+    return "Email summaries are unavailable. Select Off to save your other preferences.";
   const { error } = await supabase.rpc("blue_date_save_alerts", {
     chosen: p.channels,
     silence: p.quiet,

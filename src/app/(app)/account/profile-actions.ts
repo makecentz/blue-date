@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireMember } from "@/lib/session";
+import { scheduleChecks } from "@/lib/photo-screening";
 import { isStagedPhoto, mediaBucket } from "@/lib/profile-media";
 import { createServiceClient } from "@/lib/supabase/server";
 import { GOALS, KIDS, SCHEDULES, US_STATES } from "@/lib/plans";
@@ -86,7 +87,7 @@ export async function discardUpload(path: string) {
   if (!data && !error) await db.storage.from("blue-date-profiles").remove([path]);
 }
 
-export async function submitMedia(kind: MediaKind, path: string) {
+export async function submitMedia(kind: MediaKind, path: string, consent = false) {
   const { profile } = await requireMember();
   if (
     !Object.hasOwn(mediaTypes, kind) ||
@@ -117,6 +118,7 @@ export async function submitMedia(kind: MediaKind, path: string) {
     return "Remove a file first or wait for a review.";
   const { error } = await db.from("blue_date_profile_media").insert({ member: profile.id, kind, path });
   if (error) return "Couldn’t add your upload to the review queue.";
+  if (kind === "photo") scheduleChecks(consent, { member: profile.id, stage: "review", paths: [path] });
   revalidatePath("/account/media");
   return "";
 }

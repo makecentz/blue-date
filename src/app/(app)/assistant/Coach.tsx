@@ -312,8 +312,8 @@ function Assisted({ topic, limit }: { topic: Topic; limit: number }) {
         {busy ? "Writing…" : "Get AI suggestion"}
       </button>
       <p className="text-xs text-steel">
-        Up to {limit} requests daily, subject to site limits. Review suggestions before using them. Nothing is
-        posted automatically.
+        Up to {limit} attempts per day (UTC), subject to site limits. Failed requests count. Review suggestions
+        before using them. Nothing is posted automatically.
       </p>
       {error && (
         <p role="alert" className="text-sm text-red-600">

@@ -1,8 +1,10 @@
+import { authorizedJob } from "@/app/(app)/notifications/config";
 import { sendNotification } from "web-push";
 import { createServiceClient } from "@/lib/supabase/server";
 import { publicPushKey, validDevice } from "@/app/(app)/settings/push-config";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 type Delivery = {
   id: string;
@@ -14,17 +16,20 @@ type Delivery = {
 };
 
 export async function GET(request: Request) {
+  const deadline = Date.now() + 40_000;
   const key = publicPushKey();
-  if (!key || request.headers.get("authorization") !== "Bearer " + process.env.CRON_SECRET)
+  if (!key || !authorizedJob(request))
     return new Response(null, { status: 404 });
   const db = createServiceClient();
   const { data, error } = await db.rpc("blue_date_push_queue");
-  if (error) return new Response(null, { status: 503 });
+  if (error || !Array.isArray(data)) return new Response(null, { status: 503 });
   let sent = 0,
     failed = 0,
     expired = 0;
   const queue = data as Delivery[];
   for (let offset = 0; offset < queue.length; offset += 6) {
+    // Leave time for outstanding requests and rollback before the scheduler timeout.
+    if (Date.now() >= deadline) break;
     await Promise.all(
       queue.slice(offset, offset + 6).map(async (item) => {
         const device = { endpoint: item.endpoint, keys: { auth: item.auth_key, p256dh: item.p256dh } };
@@ -58,8 +63,9 @@ export async function GET(request: Request) {
         } catch (error) {
           const code = (error as { statusCode?: number })?.statusCode;
           if (code === 404 || code === 410) {
-            await db.from("blue_date_push_devices").delete().eq("id", item.id);
-            expired++;
+            const removed = await db.from("blue_date_push_devices").delete().eq("id", item.id);
+            if (removed.error) failed++;
+            else expired++;
           } else {
             await db
               .from("blue_date_push_devices")

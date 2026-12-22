@@ -1,7 +1,7 @@
 "use server";
 
 import { requireMember } from "@/lib/session";
-import { createServiceClient } from "@/lib/supabase/server";
+import { coachConfig, enabled, reserveCoach } from "@/lib/ai-controls";
 import { sensitiveText, type Topic } from "./tools";
 
 const tasks: Partial<Record<Topic, string>> = {
@@ -22,9 +22,10 @@ export async function requestSuggestion(
   consent: boolean,
 ): Promise<{ text?: string; error?: string }> {
   const { profile } = await requireMember();
-  const key = process.env.OPENAI_API_KEY;
+  const key = process.env.OPENAI_API_KEY?.trim();
+  const config = coachConfig();
   const failed = { error: "AI suggestions are unavailable right now. You can still use the local tools." };
-  if (!key) return failed;
+  if (!key || !config) return failed;
   if (
     consent !== true ||
     typeof task !== "string" ||
@@ -38,11 +39,8 @@ export async function requestSuggestion(
   }
   if (sensitiveText(draft)) return { error: "Remove any contact details, financial information or links first." };
   try {
-    const { data, error } = await createServiceClient().rpc("blue_date_assistant_reserve", {
-      uid: profile.id,
-    });
-    if (error) return failed;
-    if (data !== true)
+    if (!(await enabled("coach"))) return failed;
+    if (!(await reserveCoach(profile.id, config.allowance)))
       return {
         error:
           "Please wait 12 seconds between suggestions. If you’ve reached a daily limit, try again tomorrow (UTC).",
@@ -50,10 +48,12 @@ export async function requestSuggestion(
     const res = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(18000),
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
       body: JSON.stringify({
-        model: "gpt-4.1-mini",
+        model: config.model,
+        ...(config.model === "gpt-5.4-mini" ? { reasoning: { effort: "none" } } : {}),
         store: false,
         max_output_tokens: 320,
         instructions:

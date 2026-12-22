@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ProfileMediaReview } from "@/components/ProfileMediaReview";
+import { ProviderControls } from "@/components/ProviderControls";
+import { reviewHints } from "@/lib/photo-screening";
 import { applicationPreviews } from "@/lib/profile-media";
 import { notFound } from "next/navigation";
 import { Logo, Photo, btn, inputCls } from "@/components/ui";
@@ -56,6 +58,8 @@ export default async function AdminPage(props: PageProps<"/admin">) {
   const { data: history } = await db
     .from("staff_log")
     .select("*")
+    .neq("operation", "photoCheckRequest")
+    .neq("operation", "photoCheckResult")
     .order("id", { ascending: false })
     .limit(30)
     .throwOnError();
@@ -105,11 +109,13 @@ export default async function AdminPage(props: PageProps<"/admin">) {
     db.from("creator_applications").select("*").eq("status", "new").order("created_at").limit(30),
   ]);
 
+  const screening = moderate ? await reviewHints((pending ?? []).flatMap((p) => p.photos)) : null;
   const applications = moderate
     ? await Promise.all(
         (pending ?? []).map(async (p) => ({
           ...p,
           photos: await applicationPreviews(p.id, p.photos),
+          flagged: (p.photos as string[]).flatMap((path, i) => screening?.get(path) === "flag" ? [i + 1] : []),
         })),
       )
     : [];
@@ -142,6 +148,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
             {owner && <Link href="/admin/business">Business controls</Link>}
           </nav>
         )}
+        {owner && <ProviderControls />}
         <Section title="Member directory">
           <form className="flex gap-2">
             <input className={inputCls} name="q" defaultValue={term} placeholder="Name or member ID" />
@@ -216,6 +223,11 @@ export default async function AdminPage(props: PageProps<"/admin">) {
                     <p className="font-extrabold">
                       {p.display_name} · {p.gender} · {p.city}, {p.state}
                     </p>
+                    {p.flagged.length > 0 && (
+                      <p className="mt-1 font-bold text-amber">
+                        Automated flag on {p.flagged.length === 1 ? "photo" : "photos"} {p.flagged.join(", ")}. Review closely.
+                      </p>
+                    )}
                     {p.trade && <p className="text-blue">{p.trade}</p>}
                     <p className="mt-1 line-clamp-3 text-steel">{p.bio}</p>
                   </div>

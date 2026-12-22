@@ -35,3 +35,13 @@ export async function manageDevice(device: Device, action: "status" | "add" | "r
     .maybeSingle();
   return error ? "unavailable" : data ? "enabled" : "off";
 }
+
+// Members may need to stop alerts on a lost device or after permissions change.
+export async function removeAllPushDevices() {
+  const { profile } = await requireMember();
+  const { error } = await createServiceClient()
+    .from("blue_date_push_devices")
+    .delete()
+    .eq("member_id", profile.id);
+  return !error;
+}
