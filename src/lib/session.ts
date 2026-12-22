@@ -74,10 +74,15 @@ export function isStaffOwner(user: { id: string; email_confirmed_at?: string } |
 
 export async function getStaffSession() {
   const { user, profile, supabase } = await getSession();
-  const staff = user && isStaffOwner(user)
-    ? { id: user.id, staff_role: "owner" }
-    : profile?.is_admin && profile.status === "approved" ? profile : null;
-  return { staff, supabase };
+  // Only the configured, email-confirmed owner can use single-factor admin access.
+  if (user && isStaffOwner(user)) {
+    return { staff: { id: user.id, staff_role: "owner" }, needsMfa: false };
+  }
+  if (!profile?.is_admin || profile.status !== "approved") {
+    return { staff: null, needsMfa: false };
+  }
+  const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  return { staff: profile, needsMfa: data?.currentLevel !== "aal2" };
 }
 
 /** For member pages: must be signed in, onboarded and approved. */

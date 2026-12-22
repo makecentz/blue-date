@@ -11,10 +11,9 @@ export const metadata = { title: "Admin" };
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
 
 export default async function AdminPage(props: PageProps<"/admin">) {
-  const { staff: profile, supabase } = await getStaffSession();
+  const { staff: profile, needsMfa } = await getStaffSession();
   if (!profile) notFound();
-  const {data: assurance} = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (assurance?.currentLevel !== "aal2") return <Mfa />;
+  if (needsMfa) return <Mfa />;
   const db = createServiceClient();
   const owner = profile.staff_role === "owner";
   const moderate = owner || profile.staff_role === "moderator";

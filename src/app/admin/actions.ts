@@ -5,10 +5,9 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { getStaffSession } from "@/lib/session";
 
 async function admin(role: string, operation: string, form: FormData) {
-  const { staff: profile, supabase } = await getStaffSession();
+  const { staff: profile, needsMfa } = await getStaffSession();
   if (!profile) throw new Error("Not allowed");
-  const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (data?.currentLevel !== "aal2" || !["owner",role].includes(profile.staff_role)) throw new Error("Access denied");
+  if (needsMfa || !["owner",role].includes(profile.staff_role)) throw new Error("Access denied");
   const db = createServiceClient();
   await db.from("staff_log").insert({
     actor: profile.id, operation, target: String(form.get("id") ?? form.get("creator_id") ?? form.get("code")),

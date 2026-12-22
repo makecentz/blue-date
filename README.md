@@ -29,7 +29,7 @@ All money and coin logic runs in Postgres functions (`supabase/migrations`), so 
 2. **Stripe:** run `STRIPE_SECRET_KEY=sk_test_... node scripts/stripe-setup.mjs` and copy the printed price IDs. Add a webhook to `https://<your-domain>/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `charge.refunded` and `identity.verification_session.verified`. Turn on Stripe Identity in your Stripe dashboard.
 3. **Env:** copy `.env.example` to `.env.local` and fill it in. Add the same variables in Vercel.
 4. **Run:** `npm install && npm run dev`.
-5. **Make yourself admin:** Existing admins default to owner. For additional staff explicitly set staff_role to moderator, finance or support alongside is_admin. Enroll an authenticator at /admin. For the first owner, after you apply, run `update profiles set is_admin = true, status = 'approved' where id = '<your user id>';`.
+5. **Admin access** — Set BLUE_DATE_OWNER_ID to the trusted owner's Supabase Auth user ID. This email-confirmed account can access /admin with its email sign-in link alone. All other approved admins, including profile-based owners, need an authenticator at /admin. For additional staff explicitly set staff_role to moderator, finance or support alongside is_admin.
 
 ## Not built yet
 
