@@ -2,11 +2,11 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/session";
+import { getStaffSession } from "@/lib/session";
 
 async function admin(role: string, operation: string, form: FormData) {
-  const { profile, supabase } = await getSession();
-  if (!profile?.is_admin || profile.status !== "approved") throw new Error("Not allowed");
+  const { staff: profile, supabase } = await getStaffSession();
+  if (!profile) throw new Error("Not allowed");
   const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (data?.currentLevel !== "aal2" || !["owner",role].includes(profile.staff_role)) throw new Error("Access denied");
   const db = createServiceClient();

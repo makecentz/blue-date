@@ -1,3 +1,4 @@
+import { isStaffOwner } from "@/lib/session";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
@@ -8,7 +9,8 @@ export async function GET(request: NextRequest) {
   const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/discover";
   if (code) {
     const supabase = await createClient();
-    await supabase.auth.exchangeCodeForSession(code);
+    const { data } = await supabase.auth.exchangeCodeForSession(code);
+    if (isStaffOwner(data.user)) return NextResponse.redirect(new URL("/admin", url.origin));
   }
   return NextResponse.redirect(new URL(next, url.origin));
 }

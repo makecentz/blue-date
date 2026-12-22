@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Logo, Photo, btn, inputCls } from "@/components/ui";
 import { nowMs } from "@/lib/plans";
-import { getSession } from "@/lib/session";
+import { getStaffSession } from "@/lib/session";
 import { createServiceClient } from "@/lib/supabase/server";
 import { Mfa } from "./Mfa";
 import { changeRole, handleCase, viewProof, createCreator, markCommissionsPaid, resolveReport, reviewProfile, reviewTrade } from "./actions";
@@ -11,8 +11,8 @@ export const metadata = { title: "Admin" };
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
 
 export default async function AdminPage(props: PageProps<"/admin">) {
-  const { profile, supabase } = await getSession();
-  if (!profile?.is_admin || profile.status !== "approved") notFound();
+  const { staff: profile, supabase } = await getStaffSession();
+  if (!profile) notFound();
   const {data: assurance} = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (assurance?.currentLevel !== "aal2") return <Mfa />;
   const db = createServiceClient();
@@ -54,7 +54,9 @@ export default async function AdminPage(props: PageProps<"/admin">) {
   return (
     <div className="min-h-dvh bg-mist">
       <div className="mx-auto max-w-5xl space-y-8 px-5 py-6">
-        <div className="flex items-center justify-between"><Logo /><span className="rounded-full bg-navy px-3 py-1 text-xs font-bold text-white">Admin</span></div>
+        <div className="flex items-center justify-between"><Logo /><span className="rounded-full bg-navy px-3 py-1 text-xs font-bold text-white">Admin · {profile.staff_role}</span>
+          <form action="/auth/signout" method="post"><button className="text-sm font-bold text-blue">Sign out</button></form>
+        </div>
 
         <Section title="Member directory">
           <form className="flex gap-2"><input className={inputCls} name="q" defaultValue={term} placeholder="Name or member ID" /><button className={btn.primary}>Search</button></form>
