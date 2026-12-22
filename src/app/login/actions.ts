@@ -19,12 +19,14 @@ export async function requestEmail(input: string) {
   if ((testRecipient || from.endsWith("@resend.dev")) && email !== testRecipient)
     return "Sign-in is limited to the beta owner while we set up email delivery.";
 
+  let stage = "configuration";
   try {
     const redirectTo = new URL("/auth/confirm", process.env.NEXT_PUBLIC_SITE_URL);
     if (redirectTo.protocol !== "https:") return unavailable;
     const ip = (await headers()).get("x-vercel-forwarded-for") || "unknown";
     const hash = (value: string) => createHmac("sha256", apiKey).update(value).digest("hex");
     const db = createServiceClient();
+    stage = "reservation";
     const reservation = await db.rpc("reserve_blue_date_email", {
       recipient_key: hash(email), network_key: hash(ip),
     });
@@ -33,6 +35,7 @@ export async function requestEmail(input: string) {
       return unavailable;
     }
     if (!reservation.data) return "Too many requests. Wait at least a minute before trying again.";
+    stage = "generation";
     const { data, error } = await db.auth.admin.generateLink({
       type: "magiclink", email,
       options: { data: { signup_source: "blue-date" }, redirectTo: redirectTo.href },
@@ -41,11 +44,13 @@ export async function requestEmail(input: string) {
       console.error("Email link generation failed", error?.status);
       return unavailable;
     }
+    stage = "validation";
     const link = new URL(data.properties.action_link);
     if (link.origin !== new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin ||
         link.searchParams.get("redirect_to") !== redirectTo.href) return unavailable;
     const safeLink = link.href.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
     const note = "Use the latest link only. Never forward this email. If you didn't request it, you can ignore it.";
+    stage = "delivery";
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
@@ -64,8 +69,8 @@ export async function requestEmail(input: string) {
       return unavailable;
     }
     return null;
-  } catch {
-    console.error("Email request failed");
+  } catch (error) {
+    console.error("Email request failed", stage, error instanceof Error ? error.name : "unknown");
     return unavailable;
   }
 }
