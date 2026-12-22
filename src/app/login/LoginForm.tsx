@@ -1,6 +1,7 @@
 "use client";
 import { createClient } from "@supabase/supabase-js";
 import { useState } from "react";
+import { requestEmail } from "./actions";
 import { Button, inputCls } from "@/components/ui";
 
 export function LoginForm() {
@@ -15,6 +16,12 @@ export function LoginForm() {
     setBusy(true);
     setError(null);
     try {
+      const result = await requestEmail(email);
+      if (result !== "default") {
+        if (result) setError(result);
+        else setSent(true);
+        return;
+      }
       // Email may open in another browser. Only the confirmation page stores the session.
       const sender = createClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,

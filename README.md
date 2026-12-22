@@ -7,7 +7,7 @@ A members-only dating website for hardworking, verified blue collar singles and 
 ## What's built
 
 - Landing page with an interactive swipe demo, pricing page with limited-time launch pricing, safety, creator partner page, terms and privacy drafts
-- Email code sign-in (no passwords)
+- Email link sign-in (no passwords)
 - 4-step application: about you, photos, your work (men must work a trade and upload proof), values and prompts
 - Membership review: profiles stay pending until an admin approves them
 - Discover: swipe or tap to like, pass, super like (1 coin), undo (1 coin for free members), boost (3 coins); trade and schedule filters for Deluxe and VIP
@@ -33,7 +33,11 @@ All money and coin logic runs in Postgres functions (`supabase/migrations`), so 
 
 ## Not built yet
 
-- Photo moderation API, email notifications (Resend), push notifications
+- Photo moderation API, push notifications
+
+### Blue Date signup email
+
+Apply the email migration before setting server variables. Set RESEND_API_KEY to a sending-only key, RESEND_FROM_EMAIL to onboarding@resend.dev and RESEND_TEST_RECIPIENT to the Resend account email. Set NEXT_PUBLIC_SITE_URL to the public HTTPS origin. Redeploy. For public signup, verify a dedicated domain, disable click tracking, replace the sender with an address on that domain and remove RESEND_TEST_RECIPIENT. Leave shared Supabase SMTP unchanged. With all three Resend variables unset the app uses Supabase delivery.
 - Automatic creator payouts through Stripe Connect (tracked and marked paid by hand for now)
 - The members' Lounge for VIP
 - Phone apps (React Native / Expo on the same Supabase backend)
