@@ -65,7 +65,8 @@ export async function Inbox({ selected }: { selected?: string }) {
   return (
     <section
       aria-label="Messages"
-      className="@container overflow-hidden rounded-3xl border border-line bg-white shadow-soft"
+      className="member-inbox @container overflow-hidden rounded-3xl border border-line bg-white shadow-soft"
+      data-thread={active ? "open" : undefined}
     >
       <div className="flex h-[calc(100dvh-12rem)] min-h-[26rem] md:h-[calc(100dvh-9rem)]">
         <aside

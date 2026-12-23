@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRightIcon, EnvelopeOpenIcon, EnvelopeSimpleIcon } from "@phosphor-icons/react";
 import { requestEmail } from "./actions";
+import { createClient as createSessionClient } from "@/lib/supabase/client";
 import { Button, inputCls } from "@/components/ui";
 
 export function LoginForm({ signup = false, expired = false }: { signup?: boolean; expired?: boolean }) {
@@ -12,10 +13,33 @@ export function LoginForm({ signup = false, expired = false }: { signup?: boolea
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [codeLength, setCodeLength] = useState(0);
+  const [code, setCode] = useState("");
+  const [verifying, setVerifying] = useState(false);
+
+  async function verifyCode(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy || verifying || !codeLength || code.length !== codeLength) return;
+    setVerifying(true);
+    setError(null);
+    try {
+      const { data, error } = await createSessionClient().auth.verifyOtp({
+        type: "email", email: email.trim().toLowerCase(), token: code,
+      });
+      if (!error && data.session) {
+        window.location.replace("/discover");
+        return;
+      }
+      setError("That code didn’t work. Use the newest email or request a new one.");
+    } catch {
+      setError("Couldn’t confirm the code. Check your connection and try again.");
+    }
+    setVerifying(false);
+  }
 
   async function sendLink(event?: React.FormEvent<HTMLFormElement>) {
     event?.preventDefault();
-    if (busy) return;
+    if (busy || verifying) return;
     // Autofill and pre-hydration edits can happen before React has seen an input event.
     const address = event ? String(new FormData(event.currentTarget).get("email") ?? "").trim() : email;
     setEmail(address);
@@ -24,8 +48,10 @@ export function LoginForm({ signup = false, expired = false }: { signup?: boolea
     try {
       const result = await requestEmail(address);
       if (result !== "default") {
-        if (result) setError(result);
+        if (typeof result === "string") setError(result);
         else {
+          setCode("");
+          setCodeLength(result.codeLength);
           setResent(sent);
           setSent(true);
         }
@@ -54,6 +80,7 @@ export function LoginForm({ signup = false, expired = false }: { signup?: boolea
       });
       if (error) setError(error.message);
       else {
+        setCodeLength(0);
         setResent(sent);
         setSent(true);
       }
@@ -73,9 +100,28 @@ export function LoginForm({ signup = false, expired = false }: { signup?: boolea
         <h1 className="text-4xl font-extrabold tracking-[-.045em]">Check your email</h1>
         <p className="leading-relaxed text-ink/75" role="status">
           {resent ? "We sent another link to " : "We sent a sign-in link to "}
-          <b className="break-all text-ink">{email.trim()}</b>. Open the newest email and choose{" "}
-          <b>Continue to Blue Date</b>.
+          <b className="break-all text-ink">{email.trim()}</b>.{" "}
+          {codeLength ? "Enter the code here or open the link in the email. Use just one." : "Choose Continue to Blue Date in the newest email."}
         </p>
+        {codeLength > 0 && (
+          <form method="post" className="space-y-3" onSubmit={verifyCode}>
+            <label className="block text-sm font-bold">
+              {codeLength}-digit email code
+              <input
+                className={inputCls + " mt-2 h-14 text-center text-xl! font-bold tracking-[.17em]"}
+                autoComplete="one-time-code"
+                inputMode="numeric"
+                required
+                disabled={busy || verifying}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, codeLength))}
+              />
+            </label>
+            <Button className="h-12 w-full" disabled={busy || verifying || code.length !== codeLength}>
+              {verifying ? "Verifying…" : "Continue with code"}
+            </Button>
+          </form>
+        )}
         <p className="text-sm leading-relaxed text-ink/70">
           Can’t find it? Check your spam folder or wait a minute before requesting a new link.
         </p>
@@ -84,14 +130,16 @@ export function LoginForm({ signup = false, expired = false }: { signup?: boolea
             {error}
           </p>
         )}
-        <Button className="w-full" disabled={busy} onClick={() => sendLink()}>
+        <Button className={codeLength ? "w-full bg-ice! text-blue!" : "w-full"} disabled={busy || verifying} onClick={() => sendLink()}>
           {busy ? "Sending…" : "Resend sign-in link"}
         </Button>
         <button
           className="min-h-11 w-full text-sm font-bold text-blue hover:underline"
-          disabled={busy}
+          disabled={busy || verifying}
           onClick={() => {
             setSent(false);
+            setCode("");
+            setCodeLength(0);
             setResent(false);
             setError(null);
           }}

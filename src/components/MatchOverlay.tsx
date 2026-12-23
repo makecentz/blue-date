@@ -13,8 +13,8 @@ export function MatchOverlay({
 }) {
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-ink/60 p-5 backdrop-blur-sm" role="dialog" aria-modal>
-      <div className="pop-in w-full max-w-sm overflow-hidden rounded-[2rem] bg-white p-7 text-center shadow-card">
-        <div className="relative mx-auto h-44 w-64">
+      <div className="pop-in max-h-full w-full max-w-sm overflow-x-hidden overflow-y-auto overscroll-contain rounded-[2rem] bg-white p-7 text-center shadow-card">
+        <div className="relative mx-auto h-44 w-full max-w-64">
           <span className="ring-pulse absolute inset-6 rounded-full border-2 border-blue/30" />
           <span className="ring-pulse-delay absolute inset-6 rounded-full border-2 border-blue/30" />
           <Photo src={me.photo} name={me.name} className="absolute top-4 left-4 size-32 -rotate-6 rounded-full ring-4 ring-white shadow-card" />

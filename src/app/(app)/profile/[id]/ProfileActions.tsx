@@ -121,7 +121,7 @@ export function ProfileActions({
           onClick={() => setSheet(null)}
         >
           <div
-            className="pop-in mx-auto w-full max-w-md rounded-t-[2rem] sm:rounded-3xl bg-white p-6 pb-10"
+            className="pop-in mx-auto max-h-[calc(100dvh-env(safe-area-inset-top))] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[2rem] bg-white p-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:rounded-3xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button

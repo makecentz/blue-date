@@ -95,7 +95,7 @@ export function MemberShell({
             onClick={() => menu.current?.close()}
             aria-current={active(href) ? "page" : undefined}
             className={
-              "flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-[14px] font-semibold transition " +
+              "flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-[14px] font-semibold transition max-lg:min-h-12 " +
               (active(href) ? "bg-ice font-extrabold text-blue" : "text-steel hover:bg-mist hover:text-ink")
             }
           >
@@ -105,7 +105,7 @@ export function MemberShell({
         </div>
       ))}
       <form action="/auth/signout" method="post">
-        <button className="flex w-full items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-steel hover:bg-mist">
+        <button className="flex w-full items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-steel hover:bg-mist max-lg:min-h-12">
           <SignOutIcon size={21} />
           Sign out
         </button>
@@ -114,12 +114,12 @@ export function MemberShell({
   );
   return (
     <div className="member min-h-dvh bg-mist text-ink" data-theme={dark ? "dark" : "light"}>
-      <header className="sticky top-0 z-30 border-b border-line bg-white">
-        <div className="mx-auto flex h-16 max-w-[1480px] items-center gap-3 px-4 max-[370px]:gap-1.5 max-[370px]:px-2 sm:gap-6 sm:px-7 lg:h-[72px]">
-          <button className="lg:hidden" aria-label="Open navigation" onClick={() => menu.current?.showModal()}>
+      <header className="sticky top-0 z-30 border-b border-line bg-white max-lg:pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-16 max-w-[1480px] items-center gap-1 px-2 sm:gap-6 sm:px-7 lg:h-[72px]">
+          <button className="grid size-11 shrink-0 place-items-center lg:hidden" aria-label="Open navigation" onClick={() => menu.current?.showModal()}>
             <ListIcon size={24} />
           </button>
-          <div className="mr-auto max-[370px]:[&>a>span:last-child]:text-base lg:mr-0 lg:w-[214px]">
+          <div className="mr-auto max-[380px]:[&>a>span:last-child]:text-base max-[350px]:[&>a>span:last-child]:sr-only lg:mr-0 lg:w-[214px]">
             <Logo />
           </div>
           <Link
@@ -139,13 +139,13 @@ export function MemberShell({
           <Link
             href="/pricing#coins"
             aria-label={m.coins + " coins, shop"}
-            className="flex items-center gap-1.5 text-sm font-bold"
+            className="flex items-center justify-center gap-1.5 text-sm font-bold max-lg:min-h-11 max-lg:min-w-11"
           >
             <CoinIcon />
             {m.coins}
           </Link>
           <button
-            className="grid size-8 place-items-center rounded-full hover:bg-ice"
+            className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-ice max-lg:size-11"
             aria-label={dark ? "Day mode" : "Night mode"}
             onClick={() => {
               setDark(!dark);
@@ -160,7 +160,7 @@ export function MemberShell({
           </Link>
         </div>
       </header>
-      <div className="mx-auto grid max-w-[1480px] grid-cols-[minmax(0,1fr)] lg:grid-cols-[250px_minmax(0,1fr)]">
+      <div className="member-page mx-auto grid max-w-[1480px] grid-cols-[minmax(0,1fr)] lg:grid-cols-[250px_minmax(0,1fr)]">
         <aside className="sticky top-[73px] hidden h-[calc(100dvh-73px)] overflow-y-auto border-r border-line bg-white px-5 py-7 lg:block">
           <nav aria-label="Member pages">{links}</nav>
         </aside>
@@ -168,11 +168,11 @@ export function MemberShell({
       </div>
       <dialog
         ref={menu}
-        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-dvh w-72 overflow-y-auto bg-white p-5 text-ink backdrop:bg-black/40"
+        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-dvh w-72 overflow-y-auto overscroll-contain bg-white p-5 pt-[max(20px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] pl-[max(20px,env(safe-area-inset-left))] text-ink backdrop:bg-black/40"
       >
         <div className="mb-7 flex items-center justify-between">
           <Logo />
-          <button aria-label="Close navigation" onClick={() => menu.current?.close()}>
+          <button className="grid size-11 place-items-center" aria-label="Close navigation" onClick={() => menu.current?.close()}>
             <XIcon size={22} />
           </button>
         </div>

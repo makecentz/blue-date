@@ -34,7 +34,7 @@ import { messagePreview, type Conversation, type Msg, type Presence, type Reacti
 
 const reactions = { heart: HeartIcon, laugh: SmileyIcon, like: ThumbsUpIcon, star: StarIcon };
 const icon =
-  "inline-grid size-9 shrink-0 place-items-center rounded-full text-steel transition hover:bg-ice hover:text-blue focus-visible:ring-2 focus-visible:ring-blue disabled:opacity-40";
+  "inline-grid size-9 shrink-0 place-items-center rounded-full text-steel transition hover:bg-ice hover:text-blue focus-visible:ring-2 focus-visible:ring-blue disabled:opacity-40 max-lg:size-11";
 const messageFields = "id,match_id,sender,body,gift,created_at,reply_to,media_type";
 const panel = "max-h-[36dvh] overflow-y-auto border-b border-line px-4 py-3";
 type Props = {
@@ -124,7 +124,8 @@ export function Chat({
             if (data) setMessages((prev) => merge(prev, data));
           });
       });
-    const check = setInterval(async () => {
+    async function catchUp() {
+      if (document.hidden) return;
       const { data, error } = await client.rpc("can_message", { mid: id });
       if (!error && !data) {
         router.replace("/matches");
@@ -138,8 +139,11 @@ export function Chat({
         .order("id", { ascending: false })
         .limit(80);
       if (missed?.length) setMessages((prev) => (prev.at(-1)?.id === missed[0].id ? prev : merge(prev, missed)));
-    }, 30000);
+    }
+    const check = setInterval(catchUp, 30000);
+    document.addEventListener("visibilitychange", catchUp);
     return () => {
+      document.removeEventListener("visibilitychange", catchUp);
       clearInterval(check);
       void client.removeChannel(channel);
     };
@@ -179,6 +183,20 @@ export function Chat({
     document.addEventListener("visibilitychange", seen);
     return () => document.removeEventListener("visibilitychange", seen);
   }, [latest, id, meId, receiptEnabled, results]);
+
+  // Keep the newest message in view when the keyboard opens, unless the
+  // reader has scrolled up to an older message.
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box || results) return;
+    let height = box.clientHeight;
+    const observer = new ResizeObserver(() => {
+      if (box.scrollHeight - height - box.scrollTop <= 8) box.scrollTop = box.scrollHeight;
+      height = box.clientHeight;
+    });
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [results]);
 
   function close() {
     setTool(null);
@@ -312,12 +330,16 @@ export function Chat({
   return (
     <>
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-1 border-b border-line px-2 py-3 @2xl:px-4">
-          <Link href="/matches" aria-label="Back to conversations" className={icon + " @2xl:hidden"}>
+        <div className="flex items-center gap-1 border-b border-line px-2 py-3 max-lg:gap-0 max-lg:py-2 lg:@2xl:px-4">
+          <Link href="/matches" aria-label="Back to conversations" className={icon + " lg:@2xl:hidden"}>
             <ArrowLeftIcon size={20} />
           </Link>
           <Link href={"/profile/" + other.id} className="flex min-w-0 flex-1 items-center gap-2">
-            <Photo src={other.photos[0]} name={other.display_name} className="size-10 shrink-0 rounded-full" />
+            <Photo
+              src={other.photos[0]}
+              name={other.display_name}
+              className={"size-10 shrink-0 rounded-full" + (callsEnabled ? " @max-[370px]:hidden" : "")}
+            />
             <div className="min-w-0">
               <p className="truncate font-extrabold">{other.display_name}</p>
               <p className="truncate text-xs text-steel" aria-live="polite">
@@ -582,7 +604,7 @@ export function Chat({
             );
           })}
         </div>
-        <div className="border-t border-line p-3">
+        <div className="overflow-y-auto overscroll-contain border-t border-line p-3 max-lg:max-h-[55dvh] max-lg:p-2">
           {error && (
             <p role="alert" className="mb-2 text-sm text-red-600">
               {error}
@@ -659,7 +681,9 @@ export function Chat({
             </button>
             <input
               ref={input}
-              disabled={pending}
+              readOnly={pending}
+              enterKeyHint="send"
+              autoComplete="off"
               className="min-w-0 flex-1 bg-transparent pl-1 text-base outline-none"
               aria-label="Message"
               maxLength={2000}
@@ -670,7 +694,8 @@ export function Chat({
             <button
               aria-label="Send"
               disabled={pending || !text.trim()}
-              className="grid size-10 shrink-0 place-items-center rounded-xl bg-blue text-white disabled:opacity-40"
+              onMouseDown={(event) => event.preventDefault()}
+              className="grid size-10 shrink-0 place-items-center rounded-xl bg-blue text-white disabled:opacity-40 max-lg:size-11"
             >
               <PaperPlaneRightIcon weight="fill" size={18} />
             </button>

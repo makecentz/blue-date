@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Only this private beta signing identity is associated with the beta hostname.
+def keyDir = new File(System.getProperty("user.home"), ".android/blue-date-beta")
+def keyFile = new File(keyDir, "beta.p12")
+def settingsFile = new File(keyDir, "signing.properties")
+def signing = new Properties()
+if (settingsFile.isFile()) settingsFile.withInputStream { signing.load(it) }
+
+android {
+    namespace = 'app.bluedate.beta'
+    compileSdk = 36
+    defaultConfig {
+        applicationId = 'app.bluedate.beta'
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = '0.1.0-beta.1'
+    }
+
+    signingConfigs {
+        if (signing.password && keyFile.isFile()) {
+            beta {
+                storeFile = keyFile
+                storeType = 'PKCS12'
+                storePassword = signing.password
+                keyAlias = 'blue-date-beta'
+                keyPassword = signing.password
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.findByName('beta')
+        }
+        debug {
+            applicationIdSuffix = '.debug'
+            versionNameSuffix = '-debug'
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

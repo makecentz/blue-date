@@ -93,7 +93,7 @@ export function Media({ id, sent, error }: { id: string; sent: (m: Msg) => void;
   }
 
   return (
-    <div className="my-2 flex flex-wrap items-center gap-3 text-sm font-bold text-blue">
+    <div className="my-2 flex flex-wrap items-center gap-3 text-sm font-bold text-blue max-lg:[&>button]:min-h-11 max-lg:[&>button]:min-w-11">
       <input
         hidden
         ref={input}

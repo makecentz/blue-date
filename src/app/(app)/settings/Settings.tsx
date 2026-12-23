@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { BellIcon, EyeIcon, MoonIcon } from "@phosphor-icons/react";
 import { Field, inputCls } from "@/components/ui";
+import { showBrowserAlert } from "../notifications/browser-alert";
 import { categories, browserKey, type Category, type Preferences } from "../notifications/model";
 import { useChange, useZone, primary, quiet, panel } from "../plans/Schedule";
 import { toggleActivity } from "../preferences";
@@ -59,6 +60,7 @@ function Switch({
 
 function BrowserAlerts({ id }: { id: string }) {
   const [feedback, setFeedback] = useState("");
+  const [busy, setBusy] = useState(false);
   const on = useSyncExternalStore(
     observe,
     () => {
@@ -75,30 +77,32 @@ function BrowserAlerts({ id }: { id: string }) {
     () => false,
   );
   async function toggle(enable: boolean) {
+    setBusy(true);
     try {
       if (enable) {
         if (!("Notification" in window)) return setFeedback("Browser alerts aren’t supported on this device.");
         if ((await Notification.requestPermission()) !== "granted")
           return setFeedback("Browser permission is off. Allow notifications in your browser’s site settings.");
-        const check = new Notification("Blue Date", { body: "Browser alerts are on." });
-        setTimeout(() => check.close(), 2500);
+        await showBrowserAlert("test");
       }
       localStorage.setItem(browserKey(id), enable ? "on" : "off");
       changed();
       setFeedback(enable ? "Enabled on this browser." : "Off on this browser.");
     } catch {
-      setFeedback("Alerts aren’t available in this browser. Try a desktop browser with local storage enabled.");
+      setFeedback("Couldn’t change alerts. Check notification permissions and site storage, then try again.");
+    } finally {
+      setBusy(false);
     }
   }
   return (
     <div className="border-t border-line pt-3">
       <div className="flex items-center justify-between gap-3 font-bold">
         Browser alerts
-        <Switch label="Browser alerts" value={on} onChange={toggle} />
+        <Switch label="Browser alerts" value={on} onChange={toggle} disabled={busy} />
       </div>
       <p className="text-sm leading-6 text-steel">
-        This device only. While Blue Date is open in a background tab, alerts show the app name without private
-        details. Turning this on displays a test notification.
+        While Blue Date is open in the background, alerts show the app name without private details.
+        Turning this on displays a test notification. For alerts after closing the app, use Background push.
       </p>
       {feedback && (
         <p role="status" className="mt-2 text-sm font-semibold">

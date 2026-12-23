@@ -285,7 +285,7 @@ export function Calls({ id, me, name }: { id: string; me: string; name: string }
         aria-label="Audio call"
         title="Audio call"
         onClick={() => begin(false)}
-        className="p-1 text-blue"
+        className="p-1 text-blue max-lg:grid max-lg:size-11 max-lg:shrink-0 max-lg:place-items-center"
       >
         <PhoneIcon size={20} />
       </button>
@@ -294,7 +294,7 @@ export function Calls({ id, me, name }: { id: string; me: string; name: string }
         aria-label="Video call"
         title="Video call"
         onClick={() => begin(true)}
-        className="p-1 text-blue"
+        className="p-1 text-blue max-lg:grid max-lg:size-11 max-lg:shrink-0 max-lg:place-items-center"
       >
         <VideoCameraIcon size={20} />
       </button>
@@ -335,7 +335,7 @@ export function Calls({ id, me, name }: { id: string; me: string; name: string }
           </>
         )}
         {status && (
-          <div className="mb-2 flex items-center gap-2">
+          <div className="mb-2 flex items-center gap-2 max-lg:[&>button]:p-3">
             <span role="status" className="mr-auto min-w-0 truncate">
               {status}
             </span>

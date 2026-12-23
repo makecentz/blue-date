@@ -54,7 +54,7 @@ export function ThreadList({ initial, me, selected }: { initial: Conversation[];
           <button
             title={archived ? "Back to inbox" : "View archive"}
             aria-label={archived ? "Back to inbox" : "View archive"}
-            className="rounded-full bg-ice p-2.5 text-blue hover:bg-blue hover:text-white"
+            className="rounded-full bg-ice p-2.5 text-blue hover:bg-blue hover:text-white max-lg:p-3"
             onClick={() => setArchived(!archived)}
           >
             {archived ? <ChatCircleDotsIcon size={20} /> : <ArchiveIcon size={20} />}
@@ -115,7 +115,7 @@ export function ThreadList({ initial, me, selected }: { initial: Conversation[];
         })}
       </ul>
       {!visible.length && (
-        <div className="mx-5 border-t border-line py-6 text-sm leading-relaxed text-steel">
+        <div className="mx-5 overflow-y-auto border-t border-line py-6 text-sm leading-relaxed text-steel">
           {search
             ? "No conversations found."
             : archived

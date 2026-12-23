@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Blue Date Beta</string>
+    <string name="messages">Messages</string>
+    <string name="likes">Likes</string>
+    <string name="plans">Plans</string>
+    <string name="site" translatable="false">https://blue-date-git-beta-ecomexperts.vercel.app</string>
+    <string name="launch_url" translatable="false">https://blue-date-git-beta-ecomexperts.vercel.app/discover</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://blue-date-git-beta-ecomexperts.vercel.app\"}}]</string>
+    <color name="blue">#1E5EFF</color>
+    <color name="navy">#0B2A66</color>
+</resources>

@@ -16,6 +16,7 @@ import {
   TicketIcon,
 } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
+import { showBrowserAlert } from "@/app/(app)/notifications/browser-alert";
 import { categories, type Activity, type Feed, browserKey } from "@/app/(app)/notifications/model";
 
 const icons = {
@@ -38,7 +39,7 @@ async function fetchFeed(): Promise<Feed | null> {
   return data;
 }
 
-function maybeAlert(feed: Feed, previous: Feed | null, openFeed: () => void) {
+async function maybeAlert(feed: Feed, previous: Feed | null, openFeed: () => void) {
   if (
     !previous ||
     previous.member !== feed.member ||
@@ -53,17 +54,8 @@ function maybeAlert(feed: Feed, previous: Feed | null, openFeed: () => void) {
   try {
     const key = browserKey(feed.member);
     if (localStorage.getItem(key) !== "on" || localStorage.getItem(key + ":latest") === latest.happened_at) return;
-    const notice = new Notification("Blue Date", {
-      body: "You have new activity. Open Blue Date to catch up.",
-      tag: "blue-date",
-      icon: "/icon-192.png",
-    });
+    await showBrowserAlert("activity", openFeed);
     localStorage.setItem(key + ":latest", latest.happened_at);
-    notice.onclick = () => {
-      window.focus();
-      notice.close();
-      openFeed();
-    };
   } catch {
     // Browser policy may disable notifications or local storage for this device.
   }
@@ -214,7 +206,7 @@ export function NotificationsBell() {
       if (cancelled) return;
       setFailed(!next);
       if (next) {
-        maybeAlert(next, previous.current, () => router.push("/notifications"));
+        void maybeAlert(next, previous.current, () => router.push("/notifications"));
         previous.current = next;
         setFeed(next);
       } else {
@@ -257,7 +249,7 @@ export function NotificationsBell() {
       <button
         type="button"
         ref={trigger}
-        className="relative grid size-10 place-items-center rounded-full border border-line bg-white text-ink transition hover:bg-ice"
+        className="relative grid size-10 place-items-center rounded-full border border-line bg-white text-ink transition hover:bg-ice max-lg:size-11"
         aria-label={"Notifications, " + count + " unread"}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
@@ -272,7 +264,7 @@ export function NotificationsBell() {
       {open && (
         <section
           aria-label="Recent notifications"
-          className="fixed inset-x-3 top-16 z-50 max-h-[75dvh] overflow-y-auto overscroll-contain rounded-3xl border border-line bg-white text-left text-ink shadow-card sm:absolute sm:inset-x-auto sm:top-12 sm:right-0 sm:w-[23rem]"
+          className="fixed inset-x-3 top-[calc(4rem+env(safe-area-inset-top))] z-50 max-h-[75dvh] overflow-y-auto overscroll-contain rounded-3xl border border-line bg-white text-left text-ink shadow-card sm:absolute sm:inset-x-auto sm:top-12 sm:right-0 sm:w-[23rem]"
         >
           {feed ? (
             <ActivityList compact data={feed} onClose={() => setOpen(false)} />

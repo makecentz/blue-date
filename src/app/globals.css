@@ -177,6 +177,60 @@ body {
 .member[data-theme="dark"] textarea {
   color-scheme: dark;
 }
+
+@media (width < 64rem) {
+  .member {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+  .member > nav {
+    padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
+  }
+  .member .member-page > main {
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+  }
+
+  /* Let the inbox share the available height with the app bars, including
+     when Android resizes the viewport to show the keyboard. */
+  .member:has(.member-inbox) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+  .member:has(.member-inbox) > :is(header, nav) {
+    position: relative;
+  }
+  .member:has(.member-inbox) > .member-page {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .member-page > main:has(.member-inbox) {
+    min-height: 0;
+    padding: 0;
+  }
+  /* The list needs room for its search field and at least one result.
+     Let the bars scroll away on especially short landscape screens. */
+  .member:has(.member-inbox:not([data-thread])) > .member-page {
+    min-height: 15rem;
+  }
+  .member-inbox {
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+  .member-inbox > div {
+    height: 100%;
+    min-height: 0;
+  }
+  .member:has(.member-inbox[data-thread]) > :is(header, nav) {
+    display: none;
+  }
+  .member-inbox[data-thread] {
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
