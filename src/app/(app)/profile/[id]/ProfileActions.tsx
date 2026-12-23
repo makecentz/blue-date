@@ -28,21 +28,21 @@ export function ProfileActions({
   const [hello, setHello] = useState("");
   const [reason, setReason] = useState("scam");
   const [details, setDetails] = useState("");
-  const [matched, setMatched] = useState(false);
 
   useEffect(() => {
     recordViewAction(id);
   }, [id]);
 
   const like = (kind: "like" | "super" | "pass") => {
+    if (kind === "super" && !window.confirm("Send a Super Like for 1 coin?")) return;
     if (!interest.begin(kind === "pass" ? "pass" : "like")) return;
     setMsg(null);
     start(async () => {
       try {
         const res = await likeAction(id, kind);
-        interest.finish(res.ok);
+        interest.finish(res.ok, res.ok && res.data === true);
         if (!res.ok) return setMsg(res.error);
-        if (res.data) return setMatched(true);
+        if (kind !== "pass" && res.data === true) return;
         router.push("/discover");
       } catch {
         interest.finish(false);
@@ -69,7 +69,7 @@ export function ProfileActions({
                 disabled={pending || sending}
                 aria-label="Pass"
                 onClick={() => like("pass")}
-                className="grid size-14 place-items-center rounded-full bg-white text-steel shadow-card active:scale-90"
+                className="grid size-14 place-items-center rounded-full bg-white text-rose-500 shadow-card active:scale-90"
               >
                 <XIcon />
               </button>
@@ -214,7 +214,7 @@ export function ProfileActions({
           </div>
         </div>
       )}
-      {matched && <MatchOverlay me={me} them={{ name, photo }} onClose={() => router.push("/discover")} />}
+      {interest.matched && <MatchOverlay me={me} them={{ id, name, photo }} onClose={() => router.push("/discover")} />}
     </>
   );
 }

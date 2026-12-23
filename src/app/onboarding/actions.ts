@@ -157,5 +157,5 @@ export async function createProfile(input: OnboardingInput): Promise<{ error: st
   }
 
   scheduleChecks(input.screenPhotos, { member: user.id, stage: "signup", paths: photos });
-  redirect("/pending");
+  redirect("/verify");
 }

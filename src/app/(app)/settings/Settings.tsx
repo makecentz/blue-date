@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { MemberTheme } from "@/components/MemberShell";
+import { useContext, useState, useSyncExternalStore } from "react";
 import { BellIcon, EyeIcon, MoonIcon } from "@phosphor-icons/react";
 import { Field, inputCls } from "@/components/ui";
 import { showBrowserAlert } from "../notifications/browser-alert";
@@ -19,6 +20,11 @@ const observe = (refresh: () => void) => {
   };
 };
 const changed = () => window.dispatchEvent(new Event("blue-date:alerts"));
+
+export function ThemeSwitch() {
+  const { dark, toggle } = useContext(MemberTheme);
+  return <Switch label="Dark mode" value={dark} onChange={toggle} />;
+}
 
 function Switch({
   label,
@@ -50,7 +56,7 @@ function Switch({
       >
         <span
           className={
-            "size-4 rounded-full bg-white shadow-sm transition-transform " + (value ? "translate-x-5" : "")
+            "size-4 rounded-full bg-[#fff] shadow-sm transition-transform " + (value ? "translate-x-5" : "")
           }
         />
       </span>
@@ -277,6 +283,28 @@ function BlockEntry({ entry }: { entry: Block }) {
   );
 }
 
+export function ActivitySwitch({ activity }: { activity: boolean }) {
+  const { save, pending, status } = useChange();
+  const [visible, setVisible] = useState(activity);
+  return (
+    <div className="text-right text-xs">
+      <Switch
+        label="Show recent activity"
+        value={visible}
+        disabled={pending}
+        onChange={(next) =>
+          save(
+            async () => ((await toggleActivity(next)) ? null : "Couldn’t update activity status."),
+            "Activity preference updated.",
+            () => setVisible(next),
+          )
+        }
+      />
+      {status}
+    </div>
+  );
+}
+
 export function PrivacyControls({
   activity,
   blocked,
@@ -286,36 +314,22 @@ export function PrivacyControls({
   blocked: Block[];
   feature: boolean | null;
 }) {
-  const { save, pending, status } = useChange();
-  const [visible, setVisible] = useState(activity);
   const [opted, setOpted] = useState(feature);
   const placement = useChange();
   return (
-    <section className={panel + " space-y-4"} id="privacy">
+    <section className={panel + " scroll-mt-24 space-y-4"} id="privacy">
       <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight">
         <EyeIcon size={22} className="text-blue" /> Privacy
       </h2>
       <div>
         <div className="flex items-center justify-between gap-2 text-sm font-bold">
           Show recent activity
-          <Switch
-            label="Show recent activity"
-            value={visible}
-            disabled={pending}
-            onChange={(next) =>
-              save(
-                async () => ((await toggleActivity(next)) ? null : "Couldn’t update activity status."),
-                "Activity preference updated.",
-                () => setVisible(next),
-              )
-            }
-          />
+          <ActivitySwitch activity={activity} />
         </div>
         <p className="text-sm leading-6 text-steel">
           Share online and recently active indicators when visible in Discover. Off the Clock availability is
           separate.
         </p>
-        {status}
       </div>
       {opted !== null && (
         <div>
@@ -341,7 +355,7 @@ export function PrivacyControls({
           {placement.status}
         </div>
       )}
-      <details>
+      <details id="blocked" className="scroll-mt-24">
         <summary className="cursor-pointer py-2 text-sm font-bold">Blocked members ({blocked.length})</summary>
         {blocked.length ? (
           blocked.map((entry) => <BlockEntry key={entry.blocked} entry={entry} />)

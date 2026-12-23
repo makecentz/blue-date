@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { btn, Field, inputCls } from "@/components/ui";
 import { changeExclusions } from "./actions";
 
-export function ContactList({ items }: { items: { id: string; label: string; created_at: string }[] }) {
+export function ContactList({ items, unavailable }: { unavailable: boolean; items: { id: string; label: string; created_at: string }[] }) {
   const [state, action, pending] = useActionState(changeExclusions, { done: false, message: "" });
   return (
     <>
@@ -17,8 +17,8 @@ export function ContactList({ items }: { items: { id: string; label: string; cre
         </p>
       )}
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <form action={action} className="space-y-4 rounded-3xl border border-line bg-white p-5 sm:p-6">
-          <h2 className="text-xl font-extrabold">Add a contact</h2>
+        <form action={action} className="space-y-4 sm:rounded-3xl sm:border sm:border-line sm:bg-white sm:p-6">
+          <h2 className="sr-only">Add a contact</h2>
           <input type="hidden" name="operation" value="add" />
           <Field label="Their email address">
             <input
@@ -45,12 +45,15 @@ export function ContactList({ items }: { items: { id: string; label: string; cre
               placeholder="Old coworker"
             />
           </Field>
-          <button disabled={pending || items.length >= 100} className={btn.primary}>
-            Hide contact
+          <button disabled={pending || unavailable || items.length >= 100} className={btn.primary + " w-full"}>
+            Hide contact ＋
           </button>
+          <p className="rounded-2xl bg-ice p-4 text-sm text-navy">
+            {unavailable ? "Contact hiding and your private list are available in the hosted beta." : "We won’t notify anyone or confirm if they have an account."}
+          </p>
           {items.length >= 100 && <p className="text-sm">Remove a contact to add another.</p>}
         </form>
-        <section className="min-w-0 space-y-3 rounded-3xl border border-line bg-white p-5 sm:p-6">
+        {!unavailable && <section className="min-w-0 space-y-3 rounded-3xl border border-line bg-white p-5 sm:p-6">
           <h2 className="text-xl font-extrabold">
             Your private list <span className="text-sm text-steel">{items.length} / 100</span>
           </h2>
@@ -98,7 +101,7 @@ export function ContactList({ items }: { items: { id: string; label: string; cre
               </details>
             </>
           )}
-        </section>
+        </section>}
       </div>
     </>
   );

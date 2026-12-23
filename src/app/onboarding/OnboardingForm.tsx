@@ -2,19 +2,32 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { prepareProfilePhoto } from "@/lib/prepare-profile-photo";
 import { PhotoConsent } from "@/components/PhotoConsent";
-import { slots } from "@/lib/profile-details";
-import { UserCircleIcon, ImagesIcon, BriefcaseIcon, HeartIcon, ShieldCheckIcon } from "@phosphor-icons/react";
+import Link from "next/link";
+import { ProfilePhotos } from "./ProfilePhotos";
+import { Availability } from "./Availability";
+import { ArrowRightIcon, CalendarBlankIcon, CaretDownIcon, IdentificationCardIcon, LockKeyIcon, MapPinIcon, SunIcon, UserCircleIcon, UserIcon, ImagesIcon, BriefcaseIcon, HeartIcon, ShieldCheckIcon, WrenchIcon } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
-import { Button, CheckIcon, ChevronLeft, Field, Photo, XIcon, inputCls } from "@/components/ui";
+import { Button, CheckIcon, ChevronLeft, Field, inputCls } from "@/components/ui";
 import { GOALS, KIDS, PROMPTS, SCHEDULES, TRADES, US_STATES } from "@/lib/plans";
 import { createProfile, discardSignupPhotos, signupPhotoTickets, type OnboardingInput } from "./actions";
 
 const STEPS = ["About you", "Photos", "Your work", "What matters"] as const;
+const TITLES = ["Let’s start with you", "Show your personality", "When are you free?", "What matters to you?"];
+const LEADS = [
+  "This is how you’ll appear to other members.",
+  "Start with a clear portrait. Add up to nine photos that show what you love.",
+  "We’ll highlight people with time off that overlaps yours.",
+  "Share your goals and give a match something to ask you about.",
+];
+const iconInput = inputCls + " h-[52px] pl-12! text-base! font-medium";
+const fieldIcon = "pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-steel";
 const GENDERS = [
   { v: "man", l: "Man" },
   { v: "woman", l: "Woman" },
   { v: "nonbinary", l: "Nonbinary" },
 ] as const;
+
+const MATCH_GENDERS = GENDERS.map(({ v, l }) => ({ v, l: v === "man" ? "Men" : v === "woman" ? "Women" : l }));
 
 export function OnboardingForm({ userId, screening }: { userId: string; screening: boolean }) {
   const [screenPhotos, setScreenPhotos] = useState(false);
@@ -57,16 +70,22 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
     };
   }, []);
 
-  async function preparePhoto(file: File) {
+  async function preparePhotos(selection: File[]) {
+    if (uploading) return;
     setUploading(true);
     setError(null);
     try {
-      const clean = await prepareProfilePhoto(file);
-      if (files.current.size >= 9) return;
-      const url = URL.createObjectURL(clean);
-      files.current.set(url, clean);
-      setScreenPhotos(false);
-      setF((previous) => ({ ...previous, photos: [...previous.photos, url] }));
+      for (const file of selection) {
+        if (files.current.size >= 9) {
+          setError("Your profile has room for nine photos. Remove a photo to add another.");
+          break;
+        }
+        const clean = await prepareProfilePhoto(file);
+        const url = URL.createObjectURL(clean);
+        files.current.set(url, clean);
+        setScreenPhotos(false);
+        setF((previous) => ({ ...previous, photos: [...previous.photos, url] }));
+      }
     } catch {
       setError("Choose a valid JPG, PNG or WebP image up to 5 MB.");
     } finally {
@@ -87,7 +106,6 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
   async function uploadProof(file: File) {
     setUploading(true);
     setError(null);
-    const supabase = createClient();
     if (
       !["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type) ||
       file.size > 10 * 1024 ** 2
@@ -95,12 +113,16 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
       setUploading(false);
       return setError("Choose a photo or PDF under 10 MB.");
     }
-    const ext = file.type.split("/")[1];
-    const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage.from("verifications").upload(path, file, { contentType: file.type });
-    setUploading(false);
-    if (error) return setError("That file didn't upload. Try a photo or PDF under 10 MB.");
-    set("proof_path", path);
+    try {
+      const path = userId + "/" + crypto.randomUUID() + "." + file.type.split("/")[1];
+      const { error } = await createClient().storage.from("verifications").upload(path, file, { contentType: file.type });
+      if (error) throw error;
+      set("proof_path", path);
+    } catch {
+      setError("That file didn’t upload. Try a photo or PDF under 10 MB.");
+    } finally {
+      setUploading(false);
+    }
   }
 
   function validate(): string | null {
@@ -197,152 +219,140 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
           Our team reviews each application before members can appear in Discover.
         </div>
       </aside>
-      <div className="min-w-0 rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-8">
-        <div className="flex items-center gap-3">
+      <div className="flex min-w-0 flex-col max-lg:mx-auto max-lg:min-h-[calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-lg:w-full max-lg:max-w-lg lg:rounded-3xl lg:border lg:border-line lg:bg-white lg:p-8 lg:shadow-soft">
+        <div className="flex min-h-[62px] items-center justify-between lg:mb-3 lg:min-h-11">
           {step > 0 ? (
             <button
               disabled={pending || uploading}
-              onClick={() => setStep(step - 1)}
+              onClick={() => {
+                setError(null);
+                window.scrollTo({ top: 0 });
+                setStep(step - 1);
+              }}
               aria-label="Back"
-              className="grid size-10 place-items-center rounded-full bg-white shadow-soft"
+              className="grid size-11 place-items-center rounded-full border border-line bg-white"
             >
               <ChevronLeft className="size-5" />
             </button>
-          ) : null}
-          <div className="flex flex-1 gap-1.5">
-            {STEPS.map((s, i) => (
-              <span
-                key={s}
-                className={`h-1.5 flex-1 rounded-full transition ${i <= step ? "bg-blue" : "bg-line"}`}
-              />
-            ))}
-          </div>
+          ) : (
+            <Link href="/" aria-label="Back to welcome" className="grid size-11 place-items-center rounded-full border border-line bg-white">
+              <ChevronLeft className="size-5" />
+            </Link>
+          )}
+          <span className="text-xl font-extrabold tracking-tight">Your profile</span>
+          <span className="text-sm font-extrabold text-blue" aria-label={"Step " + (step + 1) + " of " + STEPS.length}>
+            {step + 1} / {STEPS.length}
+          </span>
         </div>
-        <p className="mt-6 text-sm font-bold text-blue">
-          Step {step + 1} of {STEPS.length}
-        </p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{STEPS[step]}</h1>
-
-        <div key={step} className="pop-in mt-6 space-y-5">
+        <div className="flex gap-1.5" aria-hidden>
+          {STEPS.map((s, i) => (
+            <span key={s} className={"h-[5px] flex-1 rounded-full transition " + (i <= step ? "bg-blue" : "bg-line")} />
+          ))}
+        </div>
+        <div aria-live="polite">
+          <h1 className="mt-7 text-[clamp(1.7rem,8.1vw,2.0625rem)] leading-[1.12] font-extrabold tracking-[-.045em]">{TITLES[step]}</h1>
+          <p className="mt-2.5 text-[15px] leading-relaxed text-steel">{LEADS[step]}</p>
+        </div>
+        <div key={step} className="pop-in mt-6 space-y-4">
           {step === 0 && (
             <>
-              <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+              <div className="grid min-w-0 gap-4 lg:grid-cols-2">
                 <Field label="First name">
-                  <input
-                    className={inputCls}
-                    value={f.display_name}
-                    onChange={(e) => set("display_name", e.target.value)}
-                    maxLength={40}
-                  />
+                  <span className="relative block">
+                    <UserIcon className={fieldIcon} size={20} />
+                    <input
+                      className={iconInput}
+                      value={f.display_name}
+                      autoComplete="given-name"
+                      onChange={(e) => set("display_name", e.target.value)}
+                      maxLength={40}
+                      placeholder="Your first name"
+                    />
+                  </span>
                 </Field>
-                <Field label="Birthday" hint="You must be 18 or older. Only your age is shown.">
-                  <input
-                    type="date"
-                    className={inputCls}
-                    value={f.birthdate}
-                    onChange={(e) => set("birthdate", e.target.value)}
-                  />
+                <Field label="Birthday">
+                  <span className="relative block">
+                    <CalendarBlankIcon className={fieldIcon} size={20} />
+                    <input
+                      type="date"
+                      className={iconInput + " min-w-0"}
+                      autoComplete="bday"
+                      value={f.birthdate}
+                      onChange={(e) => set("birthdate", e.target.value)}
+                    />
+                  </span>
                 </Field>
               </div>
-              <Field label="I am a">
-                <Choice
-                  options={GENDERS}
-                  value={[f.gender]}
-                  onToggle={(v) => set("gender", v as OnboardingInput["gender"])}
-                />
+              <Field label="I am">
+                <span className="relative block">
+                  <IdentificationCardIcon className={fieldIcon} size={20} />
+                  <select className={iconInput} value={f.gender} onChange={(e) => set("gender", e.target.value as OnboardingInput["gender"])}>
+                    {GENDERS.map(({ v, l }) => <option key={v} value={v}>{l}</option>)}
+                  </select>
+                </span>
               </Field>
               {isMan && (
                 <p className="rounded-2xl bg-ice p-3 text-xs font-medium text-navy">
-                  Men on Blue Date work a trade or blue collar job, and verify it. You&apos;ll add proof in step 3.
+                  Men on Blue Date work in the trades or a blue-collar job. You’ll add proof in step 3.
                 </p>
               )}
-              <Field label="I want to meet">
-                <Choice
-                  options={GENDERS}
-                  value={f.interested_in}
-                  onToggle={(v) =>
-                    set(
-                      "interested_in",
-                      f.interested_in.includes(v)
-                        ? f.interested_in.filter((x) => x !== v)
-                        : [...f.interested_in, v],
-                    )
-                  }
-                />
-              </Field>
-              <div className="grid grid-cols-[1fr_96px] gap-3">
+              <div>
+                <div className="mb-1.5 text-sm font-semibold text-navy">Interested in</div>
+                <details className="group">
+                  <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-3 rounded-2xl border border-line bg-white px-4 [&::-webkit-details-marker]:hidden">
+                    <HeartIcon size={20} className="shrink-0 text-steel" />
+                    <span className="flex-1">{MATCH_GENDERS.filter(({ v }) => f.interested_in.includes(v)).map(({ l }) => l).join(", ") || "Choose who to meet"}</span>
+                    <CaretDownIcon size={17} className="text-steel group-open:rotate-180" />
+                  </summary>
+                  <div className="pt-3">
+                    <Choice
+                      options={MATCH_GENDERS}
+                      value={f.interested_in}
+                      onToggle={(v) =>
+                        set("interested_in", f.interested_in.includes(v) ? f.interested_in.filter((x) => x !== v) : [...f.interested_in, v])
+                      }
+                    />
+                  </div>
+                </details>
+              </div>
+              <div className="grid grid-cols-[minmax(0,1fr)_96px] gap-3">
                 <Field label="City">
-                  <input className={inputCls} value={f.city} onChange={(e) => set("city", e.target.value)} />
+                  <span className="relative block">
+                    <MapPinIcon className={fieldIcon} size={20} />
+                    <input className={iconInput} value={f.city} maxLength={60} placeholder="Your city" autoComplete="address-level2" onChange={(e) => set("city", e.target.value)} />
+                  </span>
                 </Field>
                 <Field label="State">
-                  <select className={inputCls} value={f.state} onChange={(e) => set("state", e.target.value)}>
-                    <option value="">--</option>
-                    {US_STATES.map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
+                  <select className={inputCls + " h-[52px]"} value={f.state} autoComplete="address-level1" onChange={(e) => set("state", e.target.value)}>
+                    <option value="">–</option>
+                    {US_STATES.map((s) => <option key={s}>{s}</option>)}
                   </select>
                 </Field>
               </div>
+              <p className="flex items-start gap-2 text-[13px] leading-relaxed text-steel">
+                <LockKeyIcon size={17} className="mt-0.5 shrink-0" />
+                You must be 18 or older. Your profile shows your age and city, never your birthday.
+              </p>
             </>
           )}
-
           {step === 1 && (
             <>
-              <p className="text-sm text-steel">
-                Add up to nine photos. Choose a clear portrait first. Your photos stay on this device until you
-                submit. Once our team approves your profile, your photos have public links.
-              </p>
-              <div className="grid grid-cols-3 gap-3">
-                {Array.from({ length: Math.min(9, Math.max(f.photos.length + 1, 3)) }).map((_, i) => {
-                  const src = f.photos[i];
-                  return src ? (
-                    <div key={i} className="relative">
-                      <Photo src={src} className="aspect-[4/5] rounded-2xl" />
-                      <button
-                        onClick={() => discardPhoto(src)}
-                        aria-label="Remove photo"
-                        className="absolute -top-2 -right-2 grid size-7 place-items-center rounded-full bg-ink text-white"
-                      >
-                        <XIcon className="size-4" />
-                      </button>
-                      {i === 0 && (
-                        <span className="absolute bottom-2 left-2 rounded-full bg-blue px-2 py-0.5 text-[10px] font-bold text-white">
-                          Main
-                        </span>
-                      )}
-                    </div>
-                  ) : (
-                    <label
-                      key={i}
-                      className="grid aspect-[4/5] cursor-pointer place-items-center rounded-2xl border-2 border-dashed border-line bg-white text-3xl text-blue transition hover:border-blue hover:bg-ice"
-                    >
-                      +
-                      <input
-                        type="file"
-                        aria-label="Add a profile photo"
-                        accept="image/jpeg,image/png,image/webp"
-                        className="sr-only"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          e.target.value = "";
-                          if (file) void preparePhoto(file);
-                        }}
-                        disabled={uploading}
-                      />
-                    </label>
-                  );
-                })}
-              </div>
-              {uploading && <p className="text-sm font-semibold text-blue">Preparing photo…</p>}
-              <Field label="About me" hint={`${f.bio.length}/600`}>
-                <textarea
-                  className={`${inputCls} min-h-28`}
-                  maxLength={600}
-                  value={f.bio}
-                  onChange={(e) => set("bio", e.target.value)}
-                  placeholder="What should people know about you?"
-                />
-              </Field>
+              <ProfilePhotos photos={f.photos} busy={uploading} add={preparePhotos} remove={discardPhoto} reorder={(photos) => set("photos", photos)} />
+              {uploading && <p role="status" className="text-sm font-semibold text-blue">Preparing photos…</p>}
+              <details open={!!f.bio}>
+                <summary className="cursor-pointer text-sm font-bold text-blue">Add a bio (optional)</summary>
+                <div className="mt-2">
+                  <Field label="About me" hint={f.bio.length + "/600"}>
+                    <textarea
+                      className={inputCls + " min-h-28"}
+                      maxLength={600}
+                      value={f.bio}
+                      onChange={(e) => set("bio", e.target.value)}
+                      placeholder="What should people know about you?"
+                    />
+                  </Field>
+                </div>
+              </details>
             </>
           )}
 
@@ -363,44 +373,32 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
               {worksTrade && (
                 <>
                   <Field label="Your trade">
-                    <select
-                      className={inputCls}
-                      value={f.trade ?? ""}
-                      onChange={(e) => set("trade", e.target.value || null)}
-                    >
-                      <option value="">Choose your trade</option>
-                      {TRADES.map((t) => (
-                        <option key={t}>{t}</option>
-                      ))}
-                    </select>
-                  </Field>
-                  <div className="grid grid-cols-2 gap-3">
-                    <Field label="Years in the trade">
-                      <input
-                        type="number"
-                        min={0}
-                        max={60}
-                        className={inputCls}
-                        value={f.years_in_trade ?? ""}
-                        onChange={(e) =>
-                          set("years_in_trade", e.target.value === "" ? null : Number(e.target.value))
-                        }
-                      />
-                    </Field>
-                    <Field label="Union member?">
+                    <span className="relative block">
+                      <WrenchIcon className={fieldIcon} size={20} />
                       <select
-                        className={inputCls}
-                        value={f.union_member == null ? "" : f.union_member ? "yes" : "no"}
-                        onChange={(e) =>
-                          set("union_member", e.target.value === "" ? null : e.target.value === "yes")
-                        }
+                        className={iconInput}
+                        value={f.trade ?? ""}
+                        onChange={(e) => set("trade", e.target.value || null)}
                       >
-                        <option value="">Prefer not to say</option>
-                        <option value="yes">Yes</option>
-                        <option value="no">No</option>
+                        <option value="">Choose your trade</option>
+                        {TRADES.map((t) => <option key={t}>{t}</option>)}
                       </select>
-                    </Field>
-                  </div>
+                    </span>
+                  </Field>
+                </>
+              )}
+              <Field label="Typical shift">
+                <span className="relative block">
+                  <SunIcon className={fieldIcon} size={20} />
+                  <select className={iconInput} value={f.schedule ?? ""} onChange={(e) => set("schedule", e.target.value || null)}>
+                    <option value="">Choose a shift (optional)</option>
+                    {Object.entries(SCHEDULES).map(([v,l]) => <option key={v} value={v}>{l}</option>)}
+                  </select>
+                </span>
+              </Field>
+              <Availability value={f.availability} change={(v) => set("availability", v)} />
+              {worksTrade && (
+                <>
                   <Field
                     label={
                       isMan
@@ -409,9 +407,9 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
                     }
                     hint="A license, union card, certification, work badge or recent pay stub. Only our membership team sees it."
                   >
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <select
-                        className={`${inputCls} !w-40`}
+                        className={inputCls + " w-36!"}
                         value={f.proof_type ?? "license"}
                         onChange={(e) => set("proof_type", e.target.value)}
                       >
@@ -423,7 +421,7 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
                         <option value="other">Other</option>
                       </select>
                       <label
-                        className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-3 text-sm font-bold transition ${f.proof_path ? "border-blue bg-ice text-blue" : "border-line bg-white text-navy hover:border-blue"}`}
+                        className={`flex min-h-12 min-w-28 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-3 text-sm font-bold transition ${f.proof_path ? "border-blue bg-ice text-blue" : "border-line bg-white text-navy hover:border-blue"}`}
                       >
                         {f.proof_path ? (
                           <>
@@ -439,21 +437,48 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
                           aria-label="Add proof of trade"
                           accept="image/jpeg,image/png,image/webp,application/pdf"
                           className="sr-only"
-                          onChange={(e) => e.target.files?.[0] && uploadProof(e.target.files[0])}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            if (file) void uploadProof(file);
+                          }}
                           disabled={uploading}
                         />
                       </label>
                     </div>
                   </Field>
+                  <details>
+                    <summary className="mb-3 cursor-pointer text-sm font-bold text-blue">Trade experience &amp; union membership (optional)</summary>
+                      <div className="grid grid-cols-2 gap-3">
+                        <Field label="Years in the trade">
+                          <input
+                            type="number"
+                            min={0}
+                            max={60}
+                            className={inputCls}
+                            value={f.years_in_trade ?? ""}
+                            onChange={(e) =>
+                              set("years_in_trade", e.target.value === "" ? null : Number(e.target.value))
+                            }
+                          />
+                        </Field>
+                        <Field label="Union member?">
+                          <select
+                            className={inputCls}
+                            value={f.union_member == null ? "" : f.union_member ? "yes" : "no"}
+                            onChange={(e) =>
+                              set("union_member", e.target.value === "" ? null : e.target.value === "yes")
+                            }
+                          >
+                            <option value="">Prefer not to say</option>
+                            <option value="yes">Yes</option>
+                            <option value="no">No</option>
+                          </select>
+                        </Field>
+                      </div>
+                  </details>
                 </>
               )}
-              <Field label="Your schedule">
-                <Choice
-                  options={Object.entries(SCHEDULES).map(([v, l]) => ({ v, l }))}
-                  value={f.schedule ? [f.schedule] : []}
-                  onToggle={(v) => set("schedule", v)}
-                />
-              </Field>
             </>
           )}
 
@@ -473,20 +498,6 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
                   onToggle={(v) => set("wants_kids", v)}
                 />
               </Field>
-              <fieldset>
-                <legend className="mb-1 text-sm font-bold">When are you free for dates?</legend>
-                <p className="mb-3 text-sm text-steel">Optional. Other members see times you have in common.</p>
-                <Choice
-                  options={slots.map((v) => ({ v, l: v }))}
-                  value={f.availability}
-                  onToggle={(v) =>
-                    set(
-                      "availability",
-                      f.availability.includes(v) ? f.availability.filter((k) => k !== v) : [...f.availability, v],
-                    )
-                  }
-                />
-              </fieldset>
               {PROMPTS.slice(0, 3).map((p) => (
                 <Field key={p} label={p}>
                   <textarea
@@ -513,9 +524,15 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
             {error}
           </p>
         )}
-        <Button className="mt-6 w-full" onClick={nextStep} disabled={pending || uploading}>
-          {pending ? "Submitting…" : step === STEPS.length - 1 ? "Submit my application" : "Continue"}
-        </Button>
+        <div className="mt-auto pt-6">
+          <Button className="min-h-[54px] w-full bg-linear-to-br from-[#4084ff] via-blue to-[#104ad9] text-base! font-extrabold!" onClick={nextStep} disabled={pending || uploading}>
+            {pending ? "Submitting…" : step === STEPS.length - 1 ? "Submit my application" : "Continue"}
+            {!pending && <ArrowRightIcon size={19} weight="bold" />}
+          </Button>
+          <form className="mt-1 text-center lg:hidden" method="post" action="/auth/signout">
+            <button disabled={pending || uploading} className="min-h-11 text-sm font-bold text-steel">Sign out</button>
+          </form>
+        </div>
       </div>
     </div>
   );

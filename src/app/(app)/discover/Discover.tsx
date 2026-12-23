@@ -125,17 +125,17 @@ export async function Discover({
   const busy = !!(me.incognito_until && Date.parse(me.incognito_until) > now) || me.tier === "vip";
   return (
     <div className="@container">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2 sm:mb-6 sm:gap-4">
+        <div className="max-sm:flex max-sm:w-full max-sm:flex-wrap max-sm:items-center max-sm:justify-between max-sm:gap-1.5">
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">
             {saved ? "Favorites" : "Discover"}
           </h1>
-          <p className="mt-2 text-sm text-steel">
+          <p className="text-xs font-medium text-steel sm:mt-2 sm:text-sm">
             {saved
               ? "Only you can see who you save."
               : travel
                 ? "Exploring from " + from
-                : "Meet people around " + from}
+                : <><span className="hidden sm:inline">Meet people around </span>{from}</>}
           </p>
         </div>
         {travel && (

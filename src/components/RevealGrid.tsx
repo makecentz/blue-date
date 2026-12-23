@@ -62,12 +62,12 @@ export function RevealGrid({
           </Link>
         </p>
       )}
-      <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         {items.map((v) => {
           const hidden = !v.revealed;
           const card = (
             <div
-              className={`relative aspect-[3/4] overflow-hidden rounded-3xl shadow-card ${justRevealed === v.key ? "pop-in" : ""}`}
+              className={`relative aspect-[.72] overflow-hidden rounded-3xl shadow-card ${justRevealed === v.key ? "pop-in" : ""}`}
             >
               <Photo src={hidden ? null : v.photo} name={v.name} blur={hidden} className="size-full" />
               {v.super && (
@@ -75,14 +75,14 @@ export function RevealGrid({
                   <StarIcon className="size-3" /> Super like
                 </span>
               )}
-              <div className="bg-photo-fade absolute inset-x-0 bottom-0 p-3 pt-12 text-white">
-                <p className="font-extrabold">{hidden ? "Private profile" : v.name + ", " + v.age}</p>
-                {v.trade && (
+              <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[#031232] via-[#041432]/70 to-transparent p-3 pt-14 text-white">
+                <p className="text-lg leading-tight font-extrabold tracking-tight [overflow-wrap:anywhere]">{hidden ? "Private profile" : v.name + ", " + v.age}</p>
+                {!hidden && v.trade && (
                   <p className="flex items-center gap-1 text-xs font-semibold text-sky">
                     <HardHatIcon className="size-3" /> {v.trade}
                   </p>
                 )}
-                <p className="text-[11px] text-white/70">
+                <p className="mt-1 text-xs text-white/90">
                   {!hidden && v.city + ", " + v.state + " · "}
                   {v.when}
                 </p>
@@ -113,9 +113,10 @@ export function RevealGrid({
               onClick={() => {
                 setError(null);
                 if (!freeAvailable && coins < 1) return setError("You're out of coins.");
+                if (!freeAvailable && !window.confirm("Reveal this profile for 1 coin?")) return;
                 setBusy(v.key);
                 start(async () => {
-                  const res = await reveal(v.key);
+                  const res = await reveal(v.key).catch(() => ({ ok: false, error: "Couldn’t confirm the reveal. Refresh before trying again." }));
                   setBusy(null);
                   if (!res.ok) return setError(res.error ?? "Something went wrong.");
                   setJustRevealed(v.key);

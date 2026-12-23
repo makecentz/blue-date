@@ -32,6 +32,7 @@ export async function saveFilters(name: string, filters: Record<string, string> 
 
 async function presence(change: { show_activity?: boolean; available_until?: string | null }) {
   const { profile } = await requireMember();
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return false;
   const { error } = await createServiceClient()
     .from("blue_date_presence")
     .upsert({ member_id: profile.id, last_seen: new Date().toISOString(), ...change });
@@ -46,6 +47,7 @@ export async function toggleActivity(value: boolean) {
 
 export async function checkIn() {
   const { profile } = await requireMember();
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return;
   await createServiceClient()
     .from("blue_date_presence")
     .update({ last_seen: new Date().toISOString() })

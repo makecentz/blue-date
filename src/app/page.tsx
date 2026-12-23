@@ -9,7 +9,9 @@ import {
   SealCheckIcon,
 } from "@phosphor-icons/react/ssr";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { Logo } from "@/components/ui";
 import { homepageCopy } from "@/lib/homepage-copy";
+import dateIdeas from "./(app)/home/date-ideas.png";
 
 // Keep staff-published copy fresh. The public fallback works without a database.
 export const dynamic = "force-dynamic";
@@ -75,14 +77,43 @@ export default async function Home() {
           {announcement}
         </p>
       )}
-      <div className="border-b border-line">
+      <div className="hidden border-b border-line md:block">
         <SiteHeader />
       </div>
       <main id="main">
+        <section className="relative isolate flex min-h-svh flex-col justify-between overflow-hidden bg-[#061743] px-5 pt-[max(1.375rem,env(safe-area-inset-top))] pb-[max(1.875rem,env(safe-area-inset-bottom))] text-white md:hidden">
+          <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[62%] overflow-hidden">
+            {/* The couple occupies the upper left of the shared 2×2 lifestyle artwork. */}
+            <div className="absolute top-0 left-1/2 aspect-square h-full min-w-full -translate-x-1/2">
+              <Image src={dateIdeas} alt="" loading="eager" sizes="(max-width: 767px) max(202vw, 126vh), 1px" className="absolute top-0 left-0 w-[201%] max-w-none" />
+            </div>
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,#031634aa,transparent_35%,#06174312_58%,#061743_99%)]" />
+          </div>
+          <Logo className="self-start [&>span:last-child]:text-white [&>span:last-child>span]:text-[#83c7ff]" />
+          <div className="mx-auto mt-[32svh] w-full max-w-md">
+            <h1 className="text-[clamp(2.35rem,11.5vw,3.45rem)] leading-[1.045] font-extrabold tracking-[-.055em] [overflow-wrap:anywhere]">
+              {headline || <>Find love on <span className="block text-[#78c3ff]">your schedule.</span></>}
+            </h1>
+            <p className="mt-4 text-base leading-relaxed break-words text-[#e1edff]">
+              {intro || "Meet people who get your hours, your trade and your time off."}
+            </p>
+            <div className="mt-6 grid gap-3">
+              <Link className={primary + " bg-linear-to-br from-[#4084ff] via-blue to-[#104ad9]"} href="/login?mode=signup">
+                Join Blue Date <ArrowRightIcon size={19} weight="bold" />
+              </Link>
+              <Link className="inline-flex min-h-14 items-center justify-center rounded-full border border-white/30 bg-white/15 font-extrabold transition hover:bg-white/25" href="/login">
+                Sign in
+              </Link>
+            </div>
+            <p className="mt-4 text-center text-xs text-[#c5d6f7]">
+              For adults 18+ &nbsp; · &nbsp; <Link className="py-3" href="/terms">Terms</Link> &amp; <Link className="py-3" href="/privacy">privacy</Link>
+            </p>
+          </div>
+        </section>
         <section
           className={
             frame +
-            " grid items-center gap-9 py-10 sm:py-14 md:grid-cols-[1fr_1.06fr] md:gap-8 lg:gap-12 lg:py-[clamp(3rem,5vw,5.25rem)]"
+            " hidden items-center gap-9 py-10 sm:py-14 md:grid md:grid-cols-[1fr_1.06fr] md:gap-8 lg:gap-12 lg:py-[clamp(3rem,5vw,5.25rem)]"
           }
         >
           <div className="min-w-0">

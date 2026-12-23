@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { type ReactNode, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CaretLeftIcon, CaretRightIcon, HeartIcon } from "@phosphor-icons/react";
 import { Photo, btn, inputCls } from "@/components/ui";
@@ -52,10 +52,10 @@ export function ContentLike({ id, subject }: { id: string; subject: string }) {
                 try {
                   const text = note.trim().slice(0, limit);
                   const result = await likeAction(id, "like", prefix + (text ? " · " + text : ""));
-                  interest.finish(result.ok);
+                  interest.finish(result.ok, result.ok && result.data === true);
                   if (!result.ok) return setMessage(result.error);
                   setOpen(false);
-                  router.refresh();
+                  if (result.data !== true) router.refresh();
                 } catch {
                   interest.finish(false);
                   setMessage("Couldn’t confirm your like. Refresh to check before trying again.");
@@ -81,7 +81,9 @@ export default function ProfileGallery({
   photos,
   captions,
   likeId,
+  cover,
 }: {
+  cover: ReactNode;
   name: string;
   photos: string[];
   captions: Record<string, string>;
@@ -91,11 +93,12 @@ export default function ProfileGallery({
   const current = photos[index];
   return (
     <div>
-      <div className="relative overflow-hidden rounded-3xl">
-        <Photo src={current} name={name} className="aspect-[4/5] max-h-[65dvh] w-full" />
+      <div className="relative overflow-hidden rounded-3xl max-sm:-mx-4 max-sm:-mt-5 max-sm:rounded-t-none">
+        <Photo src={current} name={name} className="aspect-[4/5] max-h-[65dvh] w-full max-lg:aspect-square max-lg:max-h-[51dvh]" />
+        {cover}
         {photos.length > 1 && (
           <>
-            <div className="absolute top-4 right-4 rounded-full bg-slate-950/60 px-3 py-1.5 text-xs font-bold text-white">
+            <div className="absolute top-4 right-4 max-lg:right-1/2 max-lg:translate-x-1/2 rounded-full bg-slate-950/60 px-3 py-1.5 text-xs font-bold text-white">
               {index + 1} / {photos.length}
             </div>
             {[-1, 1].map((direction) => (

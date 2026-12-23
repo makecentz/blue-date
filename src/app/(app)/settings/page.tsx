@@ -1,12 +1,14 @@
 import { publicPushKey } from "./push-config";
 import { BackgroundPush } from "./BackgroundPush";
 import Link from "next/link";
-import { ArrowRightIcon, LifebuoyIcon, ShieldCheckIcon, SignOutIcon } from "@phosphor-icons/react/ssr";
+import { BellIcon, CaretRightIcon, CrownSimpleIcon, EyeSlashIcon, LifebuoyIcon, MoonIcon, ShieldCheckIcon, SignOutIcon, SlidersHorizontalIcon } from "@phosphor-icons/react/ssr";
 import { createServiceClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/session";
 import { canReceiveDigest } from "../notifications/config";
 import { type Preferences } from "../notifications/model";
-import { AlertsSettings, PrivacyControls, DeleteRequest } from "./Settings";
+import { Photo } from "@/components/ui";
+import { list, Row } from "./Rows";
+import { ThemeSwitch, AlertsSettings, PrivacyControls, DeleteRequest } from "./Settings";
 
 export const metadata = { title: "Settings" };
 
@@ -40,7 +42,7 @@ export default async function Settings() {
       : null,
   ]);
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Settings</h1>
         <form action="/auth/signout" method="post">
@@ -49,7 +51,34 @@ export default async function Settings() {
           </button>
         </form>
       </header>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(18rem,0.9fr)_minmax(0,1.25fr)]">
+        <div className="min-w-0 space-y-5">
+          <Link href="/account" className={list + " flex items-center gap-3 divide-none py-4"}>
+            <Photo name={profile.display_name} src={profile.photos[0]} className="size-12 shrink-0 rounded-full" />
+            <div className="min-w-0 grow">
+              <p className="truncate font-extrabold">{profile.display_name}</p>
+              <p className="mt-0.5 text-sm text-steel">My profile · {profile.tier === "vip" ? "VIP" : profile.tier === "deluxe" ? "Deluxe" : "Free"}</p>
+            </div>
+            <CaretRightIcon className="text-steel" />
+          </Link>
+          <section>
+            <h2 className="mb-2.5 text-lg font-extrabold tracking-tight">Preferences</h2>
+            <div className={list}>
+              <Row icon={<SlidersHorizontalIcon />} label="Discovery filters" href="/discover?filters=open" />
+              <Row icon={<BellIcon />} label="Notifications" href="#alerts" />
+              <Row icon={<MoonIcon />} label="Dark mode"><ThemeSwitch /></Row>
+            </div>
+          </section>
+          <section>
+            <h2 className="mb-2.5 text-lg font-extrabold tracking-tight">Account</h2>
+            <div className={list}>
+              <Row icon={<EyeSlashIcon />} label="Hidden contacts" href="/settings/contacts" />
+              <Row icon={<ShieldCheckIcon />} label="Privacy & security" href="/settings/security" />
+              <Row icon={<CrownSimpleIcon />} label="Membership & billing" href="/pricing" />
+              <Row icon={<LifebuoyIcon />} label="Help & safety" href="#help" />
+            </div>
+          </section>
+        </div>
         <div className="min-w-0 space-y-5">
           {prefs.error ? (
             <p role="alert">Notification settings are unavailable. Refresh to try again.</p>
@@ -72,30 +101,7 @@ export default async function Settings() {
           ) : (
             <p role="alert">Privacy settings couldn’t load. Refresh to try again.</p>
           )}
-        </div>
-        <div className="min-w-0 space-y-5">
-          <section className="rounded-3xl border border-line bg-white p-5 sm:p-6">
-            <h2 className="text-xl font-extrabold tracking-tight">Your account</h2>
-            <p className="mt-1 text-sm text-steel [overflow-wrap:anywhere]">{user.email}</p>
-            <nav className="mt-4 divide-y divide-line">
-              {[
-                ["Edit profile & schedule", "/account/edit"],
-                ["Account security & calls", "/settings/security"],
-                ["Hide contacts", "/settings/contacts"],
-                ["Membership and billing", "/account"],
-                ["Notification center", "/notifications"],
-              ].map(([label, url]) => (
-                <Link
-                  className="flex items-center justify-between gap-3 py-3 text-sm font-bold hover:text-blue"
-                  href={url}
-                  key={url}
-                >
-                  {label} <ArrowRightIcon size={16} />
-                </Link>
-              ))}
-            </nav>
-          </section>
-          <section className="rounded-3xl bg-ice p-5 sm:p-6">
+          <section id="help" className="scroll-mt-24 rounded-3xl bg-ice p-5 sm:p-6">
             <h2 className="flex items-center gap-2 font-extrabold">
               <ShieldCheckIcon size={22} className="text-blue" /> Safety &amp; support
             </h2>
@@ -109,6 +115,8 @@ export default async function Settings() {
               <Link className="hover:underline" href="/privacy">
                 Privacy policy
               </Link>
+              <Link href="/terms">Terms of service</Link>
+              <Link href="/refunds">Billing and refunds</Link>
               <Link className="inline-flex items-center gap-2 text-blue hover:underline" href="/support">
                 <LifebuoyIcon size={18} /> Get help or file an appeal
               </Link>

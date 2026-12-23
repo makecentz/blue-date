@@ -4,23 +4,28 @@ import {
   CaretRightIcon,
   GearIcon,
   ImagesIcon,
-  MapPinIcon,
+  ArrowRightIcon,
+  BookmarkSimpleIcon,
+  CalendarHeartIcon,
+  EyeIcon,
+  LightningIcon,
+  SealCheckIcon,
   PencilSimpleIcon,
   ShieldCheckIcon,
   SignOutIcon,
   SparkleIcon,
 } from "@phosphor-icons/react/ssr";
+import { BlueBanner, primaryLink, roundLink, softPanel } from "./MemberUI";
 import { CoinIcon, Photo, VerifiedBadge, btn } from "@/components/ui";
 import { nowMs } from "@/lib/plans";
 import { requireMember } from "@/lib/session";
 import { completion, type Details } from "@/lib/profile-details";
 import { openBillingPortal } from "@/app/pricing/actions";
 import { CoinShop } from "./AccountActions";
-import { VerifyIdButton } from "@/components/VerifyIdButton";
 
-export const metadata = { title: "My account" };
+export const metadata = { title: "My profile" };
 
-const panel = "min-w-0 rounded-3xl border border-line bg-white p-5 sm:p-6";
+const panel = softPanel + " min-w-0 p-5 sm:p-6";
 const heading = "text-lg font-extrabold tracking-tight";
 
 export default async function AccountPage(props: PageProps<"/account">) {
@@ -37,20 +42,19 @@ export default async function AccountPage(props: PageProps<"/account">) {
     supabase.from("blue_date_profile_details").select("*").eq("user_id", me.id).maybeSingle<Details>(),
   ]);
   const now = nowMs();
+  const today = new Date(now).toISOString().slice(0, 10);
+  const age = Number(today.slice(0, 4)) - Number(me.birthdate.slice(0, 4)) - Number(today.slice(5) < me.birthdate.slice(5));
   const { score, next } = completion(me, details);
   const timers = [
     ["Boost", me.boost_until],
     ["Incognito", me.incognito_until],
   ].filter(([, iso]) => iso && new Date(iso).getTime() > now) as [string, string][];
   return (
-    <div className="@container space-y-6">
+    <div className="@container space-y-3 sm:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold tracking-tight">My account</h1>
-        <Link
-          className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2.5 text-sm font-bold"
-          href="/settings"
-        >
-          <GearIcon size={18} /> Settings
+        <h1 className="text-[27px] font-extrabold tracking-tight sm:text-3xl">My profile</h1>
+        <Link href="/settings" className={roundLink} aria-label="Settings">
+          <GearIcon size={21} />
         </Link>
       </div>
       {sp.saved === "profile" && (
@@ -64,67 +68,71 @@ export default async function AccountPage(props: PageProps<"/account">) {
         </p>
       )}
       <div className="grid items-start gap-5 @3xl:grid-cols-[minmax(260px,.88fr)_1.4fr]">
-        <div className="min-w-0 space-y-5">
-          <section className="overflow-hidden rounded-3xl border border-line bg-white">
-            <div className="relative">
-              <Photo src={me.photos[0]} name={me.display_name} className="aspect-[5/4] w-full" />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 to-transparent p-5 pt-20 text-white">
-                <div className="mb-2 flex flex-wrap gap-2">
-                  {me.id_verified && <VerifiedBadge />}
-                  {me.trade_verified && <VerifiedBadge trade />}
-                </div>
-                <h2 className="break-words text-2xl font-extrabold tracking-tight">{me.display_name}</h2>
-                <p className="mt-1 inline-flex items-center gap-1 text-sm">
-                  <MapPinIcon className="shrink-0" size={16} />
-                  {me.city}, {me.state}
-                </p>
-              </div>
+        <div className="min-w-0 space-y-4">
+          <section className="text-center">
+            <div className="mx-auto size-[114px] rounded-full bg-linear-to-br from-sky via-blue to-blue-600 p-[3px] sm:size-36">
+              <Photo src={me.photos[0]} name={me.display_name} className="size-full rounded-full border-[3px] border-white" />
             </div>
-            <div className="space-y-4 p-5">
-              <div className="flex flex-wrap justify-between gap-2 text-sm font-bold">
-                <span>Profile completion</span>
-                <span className="text-blue">{score}%</span>
-              </div>
-              <div className="h-2 overflow-hidden rounded-full bg-ice">
-                <div style={{ width: score + "%" }} className="h-full rounded-full bg-blue" />
-              </div>
-              <p className="text-sm text-steel">{next || "Your profile covers all the basics."}</p>
-              <div className="flex flex-wrap items-center gap-2">
-                <Link href="/account/edit" className={btn.primary + " flex-1 whitespace-nowrap !px-4"}>
-                  <PencilSimpleIcon size={18} /> Edit profile
-                </Link>
-                <Link href={"/profile/" + me.id} className={btn.ghost + " flex-1 !px-3"}>
-                  Preview
-                </Link>
-              </div>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight [overflow-wrap:anywhere]">
+              {me.display_name}, {age}{" "}
+              {me.id_verified && <SealCheckIcon aria-label="ID verified" weight="fill" size={23} className="inline align-[-3px] text-blue" />}
+            </h2>
+            <p className="mt-1 text-sm font-medium text-steel">
+              {[details?.occupation || me.trade, [me.city, me.state].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}
+            </p>
+            {me.trade_verified && <div className="mt-1"><VerifiedBadge trade /></div>}
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <Link href="/account/edit" className={primaryLink}>
+                Edit profile <PencilSimpleIcon size={17} weight="bold" />
+              </Link>
+              <Link href={"/profile/" + me.id} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-white text-sm font-extrabold hover:bg-ice">
+                Preview <EyeIcon size={18} weight="bold" />
+              </Link>
             </div>
           </section>
-          <section className={panel}>
-            <h2 className={heading}>Profile tools</h2>
-            <div className="mt-2 divide-y divide-line">
-              {(
-                [
-                  ["/account/media", "Media library", ImagesIcon],
-                  ["/assistant", "Profile coach", SparkleIcon],
-                  ["/safety", "Safety center", ShieldCheckIcon],
-                ] as const
-              ).map(([href, label, Icon]) => (
-                <Link
-                  key={String(href)}
-                  href={String(href)}
-                  className="flex items-center gap-3 py-3 font-semibold hover:text-blue"
-                >
-                  <Icon size={21} className="text-blue" /> {String(label)}
-                  <CaretRightIcon className="ml-auto" size={16} />
-                </Link>
-              ))}
+          <section className={softPanel + " space-y-2.5 p-4 text-sm"}>
+            <div className="flex justify-between gap-2 font-extrabold">
+              <h3>Profile strength</h3>
+              <span className="text-blue">{score}%</span>
             </div>
+            <div role="progressbar" aria-label="Profile strength" aria-valuenow={score} className="h-2 overflow-hidden rounded-full bg-ice">
+              <div style={{ width: score + "%" }} className="h-full rounded-full bg-linear-to-r from-[#438bff] to-[#164ee5]" />
+            </div>
+            <p className="text-steel">{next || "Your profile covers all the basics."}</p>
+          </section>
+          <BlueBanner className="flex items-center justify-between gap-2 p-4">
+            <div>
+              <p className="text-[11px] font-extrabold tracking-widest uppercase">Blue Date {me.tier}</p>
+              <Link href="/pricing#coins" className="mt-1 inline-block text-lg font-extrabold tracking-tight">
+                {me.coins} {me.coins === 1 ? "coin" : "coins"} available
+              </Link>
+            </div>
+            <Link href="/pricing" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#fff] px-4 text-sm font-extrabold text-[#174ad1]">
+              Manage <ArrowRightIcon size={17} weight="bold" />
+            </Link>
+          </BlueBanner>
+          <section aria-label="Profile tools" className={softPanel + " divide-y divide-line px-4 py-1"}>
+            {([
+              ["/account/media", "Media library", ImagesIcon],
+              ["/account/edit#Schedule", "Work & availability", CalendarHeartIcon],
+              ["/favorites", "Favorites", BookmarkSimpleIcon],
+              ["/viewed", "Profile visitors", EyeIcon],
+              ["/account/boost", "Boost my profile", LightningIcon],
+              ["/assistant", "Profile coach", SparkleIcon],
+              ["/safety", "Safety center", ShieldCheckIcon],
+            ] as const).map(([href, label, Icon]) => (
+              <Link key={href} href={href} className="flex min-h-[60px] items-center gap-3 py-2 text-[15px] font-extrabold tracking-tight hover:text-blue">
+                <span className="grid size-9 place-items-center rounded-full bg-ice text-blue"><Icon size={20} weight="duotone" /></span>
+                {label}
+                <CaretRightIcon className="ml-auto text-steel" size={16} />
+              </Link>
+            ))}
           </section>
           {!me.id_verified && (
             <section className={panel}>
               <h2 className={heading}>Verify your identity</h2>
               <p className="mt-2 text-sm text-steel">Use your ID and a selfie to earn a verification badge.</p>
-              <VerifyIdButton className="mt-4" />
+              <Link href="/verify" className={primaryLink + " mt-4"}>Verify identity</Link>
             </section>
           )}
         </div>
@@ -206,6 +214,8 @@ export default async function AccountPage(props: PageProps<"/account">) {
                   Compare plans
                 </Link>
               </>
+            ) : process.env.NODE_ENV === "development" && !process.env.STRIPE_SECRET_KEY ? (
+              <p className="mt-2 text-sm text-steel">Open Blue Date Beta to manage billing.</p>
             ) : (
               <form action={openBillingPortal} className="mt-4">
                 <button className={btn.outline}>Manage billing</button>

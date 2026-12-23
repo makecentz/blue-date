@@ -2,8 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { nowMs } from "@/lib/plans";
+import { primary, quiet } from "../plans/Schedule";
 import {
   CalendarDotsIcon,
+  ArrowsClockwiseIcon,
+  CaretLeftIcon,
+  InfoIcon,
   ChatTeardropTextIcon,
   CopyIcon,
   HeartHalfIcon,
@@ -15,7 +21,7 @@ import {
   TranslateIcon,
   UsersIcon,
 } from "@phosphor-icons/react";
-import { btn, inputCls } from "@/components/ui";
+import { Photo, btn, inputCls } from "@/components/ui";
 import { scamSignal } from "@/lib/scam";
 import { requestSuggestion } from "./actions";
 import { PhotoCheck } from "./PhotoCheck";
@@ -106,7 +112,7 @@ function Choice({
   );
 }
 
-function LocalTools({ topic }: { topic: Topic }) {
+function LocalTools({ topic }: { topic: Exclude<Topic, "icebreaker"> }) {
   const [first, a] = useState(""),
     [second, b] = useState(""),
     [third, c] = useState("");
@@ -170,16 +176,6 @@ function LocalTools({ topic }: { topic: Topic }) {
     result = bio(first, second, third);
     note =
       "Edit any line until it sounds like you. Copy the draft and paste it into your profile when you’re ready.";
-  } else if (topic === "icebreaker") {
-    controls = (
-      <>
-        {field("Something you both enjoy", "live music", first, a)}
-        <button onClick={() => choose((index + 1) % 3)} className="text-sm font-bold text-blue">
-          Try another opener
-        </button>
-      </>
-    );
-    result = icebreakers(first)[index];
   } else if (topic === "translate") {
     controls = (
       <>
@@ -327,45 +323,125 @@ function Assisted({ topic, limit }: { topic: Topic; limit: number }) {
   );
 }
 
-export function Coach({ topic, ai, limit }: { topic: Topic; ai: boolean; limit: number }) {
+export type Recipient = { mid: string; display_name: string; photo: string | null; slots: string[] };
+type Recipients = { matches: Recipient[]; initial: string; me: string };
+
+function FirstMessage({ matches, initial, me }: Recipients) {
+  const router = useRouter();
+  const [mid, setMid] = useState(matches.some((m) => m.mid === initial) ? initial : matches[0]?.mid);
+  const [interest, setInterest] = useState("");
+  const [index, setIndex] = useState(0);
+  const [status, setStatus] = useState("");
+  const match = matches.find((m) => m.mid === mid);
+  const prompts = icebreakers(interest);
+  const draft = prompts[index];
+  async function useDraft() {
+    try {
+      if (match) {
+        sessionStorage.setItem("bd:draft:" + me + ":" + match.mid, JSON.stringify({ text: draft, created: nowMs() }));
+        router.push("/matches/" + match.mid);
+      } else {
+        await navigator.clipboard.writeText(draft);
+        setStatus("Draft copied.");
+      }
+    } catch {
+      setStatus("Select the draft above to copy it.");
+    }
+  }
+  return (
+    <div className="space-y-4">
+      {match && (
+        <div className="flex items-center gap-3 border-b border-line pb-4">
+          <Photo src={match.photo} name={match.display_name} className="size-12 shrink-0 rounded-full" />
+          <div className="min-w-0 flex-1">
+            {matches.length === 1 ? <p className="truncate font-extrabold">{match.display_name}</p> : (
+              <select value={mid} aria-label="Choose a conversation" className="w-full truncate bg-white py-2 font-extrabold"
+                onChange={(e) => { setMid(e.target.value); setInterest(""); setStatus(""); setIndex(0); }}>
+                {matches.map((m) => <option key={m.mid} value={m.mid}>{m.display_name}</option>)}
+              </select>
+            )}
+            <p className="text-[13px] text-steel">{match.slots[0] ? "Both free · " + match.slots[0] : "Start a conversation"}</p>
+          </div>
+        </div>
+      )}
+      <label className="block text-sm font-bold">
+        Something you both enjoy
+        <input value={interest} onChange={(e) => { setInterest(e.target.value); setStatus(""); }} maxLength={120}
+          className={inputCls + " mt-2 font-medium"} placeholder="Live music, hiking, coffee…" />
+      </label>
+      <p aria-live="polite" className="text-lg leading-relaxed font-medium tracking-tight [overflow-wrap:anywhere]">“{draft}”</p>
+      <div className="flex flex-wrap justify-between gap-2">
+        <button className={quiet} onClick={() => { setIndex((index + 1) % prompts.length); setStatus(""); }}>
+          <ArrowsClockwiseIcon size={17} /> Try another
+        </button>
+        <button className={primary} onClick={useDraft}>
+          {match ? <NotePencilIcon size={17} /> : <CopyIcon size={17} />} {match ? "Use draft" : "Copy draft"}
+        </button>
+      </div>
+      {status && <p role="status" className="text-sm text-steel">{status}</p>}
+    </div>
+  );
+}
+
+const main: Topic[] = ["icebreaker", "date", "bio"];
+const more = (Object.keys(topics) as Topic[]).filter((key) => !main.includes(key));
+const circle = "grid size-11 place-items-center rounded-full border border-line bg-white text-ink hover:border-blue";
+
+export function Coach({ topic, ai, limit, matches, initial, me }: { topic: Topic; ai: boolean; limit: number } & Recipients) {
   const [assisted, setAssisted] = useState(false);
+  const [expanded, setExpanded] = useState(!main.includes(topic));
+  const [info, setInfo] = useState(false);
   const content = topics[topic];
   const choices = ai && !!samples[topic];
+  const first = topic === "icebreaker";
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold tracking-tight">Dating coach</h1>
-        <span className="flex items-center gap-2 text-sm font-semibold text-steel">
-          <LockSimpleIcon size={17} />
-          {assisted ? "Share only what you type" : "Works on this device"}
-        </span>
+    <div className="mx-auto max-w-5xl space-y-5">
+      <header className="grid grid-cols-[44px_1fr_44px] items-center text-center">
+        <Link href={initial ? "/matches/" + initial : "/home"} className={circle} aria-label={initial ? "Back to chat" : "Back to home"}>
+          <CaretLeftIcon size={19} weight="bold" />
+        </Link>
+        <h1 className="text-xl font-extrabold tracking-tight sm:text-3xl">Dating assistant</h1>
+        <button className={circle} aria-label="About the assistant" aria-expanded={info} onClick={() => setInfo(!info)}><InfoIcon size={22} /></button>
       </header>
+      {info && (
+        <div className="space-y-2 rounded-2xl bg-ice p-4 text-sm leading-6">
+          <p>Local tools work on this device. They never read your private messages. When you choose Use draft, the text opens in your chat for editing.</p>
+          {ai && <p>AI suggestions only use a draft after you agree to share it.</p>}
+          <Link className="font-bold text-blue" href="/settings#privacy">Privacy settings</Link>
+        </div>
+      )}
+      <div className="relative isolate overflow-hidden rounded-3xl bg-[radial-gradient(circle_at_86%_28%,#428fff,#2164ff_38%,#1738c8)] px-5 py-6 text-white shadow-soft sm:px-8">
+        <div aria-hidden className="absolute -top-1 -right-5 -z-10 size-40 rounded-full bg-linear-to-b from-[#027bff35] to-[#071c8899] ring-[27px] ring-[#ffffff0d] outline outline-offset-[52px] outline-[#ffffff40]" />
+        <SparkleIcon weight="fill" size={18} className="absolute top-5 right-6" />
+        <SparkleIcon weight="fill" size={32} />
+        <h2 className="mt-3 max-w-60 text-[26px] leading-[1.18] font-extrabold tracking-tight sm:max-w-lg sm:text-3xl">
+          {first ? "A first message that sounds like you" : content.label}
+        </h2>
+      </div>
       <div className="grid items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <nav
-          aria-label="Dating tools"
-          className="grid grid-cols-2 gap-1 rounded-3xl border border-line bg-white p-2 sm:grid-cols-3 lg:grid-cols-1 lg:p-3"
-        >
-          {(Object.keys(topics) as Topic[]).map((key) => {
-            const Icon = icons[key];
-            return (
-              <Link
-                key={key}
-                aria-current={topic === key ? "page" : undefined}
-                href={"/assistant?task=" + key}
-                className={
-                  "flex items-center gap-2 rounded-2xl px-2 py-3 text-xs font-bold transition sm:gap-3 sm:px-3 sm:text-sm " +
-                  (topic === key ? "bg-ice text-blue" : "hover:bg-mist")
-                }
-              >
-                <Icon size={20} weight={topic === key ? "fill" : "regular"} className="shrink-0" />
-                {topics[key].label}
-              </Link>
-            );
-          })}
-        </nav>
-        <section className="min-w-0 rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-8">
-          <h2 className="text-2xl font-extrabold tracking-tight">{content.label}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-steel">{content.description}</p>
+        <section>
+          <h2 className="mb-3 font-extrabold tracking-tight">What would you like help with?</h2>
+          <nav aria-label="Dating tools" className="flex flex-wrap gap-1.5 lg:grid">
+            {[...main, ...more].map((key) => {
+              const Icon = icons[key];
+              const href = "/assistant?task=" + key + (initial ? "&match=" + initial : "");
+              return (
+                <Link key={key} aria-current={topic === key ? "page" : undefined} href={href}
+                  className={(!expanded && more.includes(key) ? "hidden lg:flex " : "flex ") +
+                    "min-h-10 items-center gap-2 rounded-full border border-line px-3 py-2 text-[13px] font-bold transition lg:px-4 lg:py-3 lg:text-sm " +
+                    (topic === key ? "bg-blue text-white shadow-soft" : "bg-white hover:border-blue")}>
+                  <Icon size={19} weight={topic === key ? "fill" : "regular"} className="hidden shrink-0 lg:block" />
+                  {key === "bio" ? "Bio" : topics[key].label}
+                </Link>
+              );
+            })}
+            <button className="min-h-10 px-2 text-[13px] font-bold text-blue lg:hidden" aria-expanded={expanded}
+              onClick={() => setExpanded(!expanded)}>{expanded ? "Less" : "More"}</button>
+          </nav>
+        </section>
+        <section className="min-w-0 space-y-4">
+          <div className="space-y-4 rounded-3xl border border-line bg-white p-4 shadow-card sm:p-6">
+            {(!first || assisted) && <p className="text-sm leading-relaxed text-steel">{content.description}</p>}
           {choices && (
             <div className="mt-5 flex flex-wrap gap-2 text-sm font-bold">
               {[false, true].map((useAI) => (
@@ -382,9 +458,15 @@ export function Coach({ topic, ai, limit }: { topic: Topic; ai: boolean; limit: 
               ))}
             </div>
           )}
-          <div className="mt-6 space-y-5">
-            {assisted && choices ? <Assisted topic={topic} limit={limit} /> : <LocalTools topic={topic} />}
+
+            {assisted && choices ? <Assisted topic={topic} limit={limit} /> :
+              topic === "icebreaker" ? <FirstMessage matches={matches} initial={initial} me={me} /> : <LocalTools topic={topic} />}
           </div>
+          <div className="flex items-start gap-3 rounded-2xl bg-ice p-4 text-sm leading-6">
+            <LockSimpleIcon className="shrink-0 text-blue" size={21} weight="duotone" />
+            {assisted ? "Share only what you type. Review each suggestion before using it." : "You choose what to send. Drafts are never sent automatically."}
+          </div>
+          <Link href="/settings#privacy" className="block py-3 text-center text-sm font-bold text-blue hover:underline">Privacy settings</Link>
         </section>
       </div>
     </div>

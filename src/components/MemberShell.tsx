@@ -1,8 +1,10 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  HouseIcon,
+  CardsIcon,
   CompassIcon,
   HeartIcon,
   EyeIcon,
@@ -28,6 +30,7 @@ import { NotificationsBell } from "./NotificationsBell";
 import { checkIn } from "@/app/(app)/preferences";
 
 const items = [
+  ["/home", "Home", HouseIcon],
   ["/discover", "Discover", CompassIcon],
   ["/likes", "Likes you", HeartIcon],
   ["/matches", "Messages", ChatsCircleIcon],
@@ -41,6 +44,16 @@ const items = [
   ["/safety", "Safety center", ShieldCheckIcon],
   ["/support", "Help & support", QuestionIcon],
 ] as const;
+
+const shortcuts = [
+  ["/home", "Home", HouseIcon],
+  ["/likes", "Likes", HeartIcon],
+  ["/discover", "Swipe", CardsIcon],
+  ["/matches", "Chats", ChatsCircleIcon],
+  ["/account", "Me", UserCircleIcon],
+] as const;
+
+export const MemberTheme = createContext({ dark: false, toggle: () => {} });
 
 type Member = { name: string; city: string; state: string; coins: number; tier: string; photo?: string };
 
@@ -76,7 +89,13 @@ export function MemberShell({
       document.removeEventListener("visibilitychange", tick);
     };
   }, [share]);
-  const active = (href: string) => path === href || path.startsWith(href + "/");
+  const toggle = () => {
+    setDark(!dark);
+    localStorage.setItem("blue-date-theme", dark ? "light" : "dark");
+  };
+  const active = (href: string) => path === href || path.startsWith(href + "/")
+    || (href === "/account" && path.startsWith("/settings"));
+  const detail = path.startsWith("/profile/") || path.startsWith("/settings/");
   const links = (
     <>
       <Link href="/account" className="mb-5 flex items-center gap-3 px-2">
@@ -88,8 +107,8 @@ export function MemberShell({
           </div>
         </div>
       </Link>
-      {items.map(([href, label, Icon], i) => (
-        <div key={href} className={i === 6 || i === 8 ? "mt-3 border-t border-line pt-3" : ""}>
+      {items.map(([href, label, Icon]) => (
+        <div key={href} className={href === "/events" || href === "/account" ? "mt-3 border-t border-line pt-3" : ""}>
           <Link
             href={href}
             onClick={() => menu.current?.close()}
@@ -113,8 +132,8 @@ export function MemberShell({
     </>
   );
   return (
-    <div className="member min-h-dvh bg-mist text-ink" data-theme={dark ? "dark" : "light"}>
-      <header className="sticky top-0 z-30 border-b border-line bg-white max-lg:pt-[env(safe-area-inset-top)]">
+    <div className="member min-h-dvh bg-mist text-ink" data-theme={dark ? "dark" : "light"} data-home={path === "/home" || undefined}>
+      <header className={"sticky top-0 z-30 border-b border-line bg-white max-lg:pt-[env(safe-area-inset-top)] " + (path === "/home" ? "" : "max-lg:hidden")}>
         <div className="mx-auto flex h-16 max-w-[1480px] items-center gap-1 px-2 sm:gap-6 sm:px-7 lg:h-[72px]">
           <button className="grid size-11 shrink-0 place-items-center lg:hidden" aria-label="Open navigation" onClick={() => menu.current?.showModal()}>
             <ListIcon size={24} />
@@ -147,10 +166,7 @@ export function MemberShell({
           <button
             className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-ice max-lg:size-11"
             aria-label={dark ? "Day mode" : "Night mode"}
-            onClick={() => {
-              setDark(!dark);
-              localStorage.setItem("blue-date-theme", dark ? "light" : "dark");
-            }}
+            onClick={toggle}
           >
             {dark ? <SunIcon size={21} /> : <MoonIcon size={21} />}
           </button>
@@ -164,7 +180,9 @@ export function MemberShell({
         <aside className="sticky top-[73px] hidden h-[calc(100dvh-73px)] overflow-y-auto border-r border-line bg-white px-5 py-7 lg:block">
           <nav aria-label="Member pages">{links}</nav>
         </aside>
-        <main className="min-w-0 px-4 pt-5 pb-28 sm:px-7 sm:pt-8 lg:pb-12 xl:px-10">{children}</main>
+        <main className="min-w-0 px-4 pt-5 pb-28 sm:px-7 sm:pt-8 lg:pb-12 xl:px-10">
+          <MemberTheme.Provider value={{ dark, toggle }}>{children}</MemberTheme.Provider>
+        </main>
       </div>
       <dialog
         ref={menu}
@@ -178,26 +196,31 @@ export function MemberShell({
         </div>
         <nav>{links}</nav>
       </dialog>
-      <nav
+      {!detail && <nav
         aria-label="Member shortcuts"
-        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-white px-1 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex shrink-0 border-t border-line bg-white px-1 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_rgb(15_47_117/0.06)] lg:hidden"
       >
-        {[...items.slice(0, 4), items[8]].map(([href, label, Icon], i) => (
+        {shortcuts.map(([href, label, Icon]) => (
           <Link
             key={href}
             href={href}
-            aria-label={label}
             aria-current={active(href) ? "page" : undefined}
             className={
-              "flex flex-1 flex-col items-center gap-1 py-1 text-[11px] font-bold " +
-              (active(href) ? "text-blue" : "text-steel")
+              "flex min-h-12 flex-1 flex-col items-center gap-1 rounded-xl py-1 text-[11px] leading-4 transition-colors active:text-blue " +
+              (active(href) ? "font-extrabold text-blue" : "font-semibold text-steel")
             }
           >
-            <Icon size={24} weight={active(href) ? "fill" : "regular"} />
-            {["Discover", "Likes", "Chats", "Plans", "Me"][i]}
+            {href === "/discover" ? (
+              <span className="bg-blue-gradient -mt-7 grid size-[54px] place-items-center rounded-full border-[3px] border-white text-white shadow-[0_7px_18px_-5px_rgb(30_94_255/0.55)]">
+                <Icon size={27} className="-rotate-12" weight={active(href) ? "fill" : "bold"} aria-hidden />
+              </span>
+            ) : (
+              <Icon size={23} className="h-6" weight={active(href) ? "fill" : "regular"} aria-hidden />
+            )}
+            {label}
           </Link>
         ))}
-      </nav>
+      </nav>}
     </div>
   );
 }

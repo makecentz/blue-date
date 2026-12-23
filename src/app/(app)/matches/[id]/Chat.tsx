@@ -14,6 +14,8 @@ import {
   GiftIcon,
   HeartIcon,
   MagnifyingGlassIcon,
+  MicrophoneIcon,
+  ArrowRightIcon,
   PaperPlaneRightIcon,
   PlusIcon,
   PushPinIcon,
@@ -82,7 +84,7 @@ export function Chat({
   const [search, setSearch] = useState("");
   const [results, setResults] = useState<Msg[] | null>(null);
   const [tool, setTool] = useState<
-    "settings" | "search" | "media" | "gifts" | "report" | "unmatch" | "block" | null
+    "settings" | "search" | "emoji" | "media" | "gifts" | "report" | "unmatch" | "block" | null
   >(null);
   const [selected, select] = useState<number | null>(null);
   const [reply, setReply] = useState<Msg | null>(null);
@@ -96,6 +98,25 @@ export function Chat({
   const db = createClient();
   const match = { match_id: id, member: meId };
   const warning = messages.some((m) => m.sender !== meId && scamSignal(m.body));
+
+  useEffect(() => {
+    // Consume a one-time handoff from the assistant, never send it automatically.
+    const task = window.setTimeout(() => {
+      const key = "bd:draft:" + meId + ":" + id;
+      try {
+        const value = sessionStorage.getItem(key);
+        if (!value) return;
+        sessionStorage.removeItem(key);
+        const draft = JSON.parse(value);
+        if (typeof draft.text === "string" && draft.text.length < 500 && draft.created > nowMs() - 300000) {
+          setText((current) => current || draft.text);
+        }
+      } catch {
+        // Storage is optional. A blocked or invalid handoff must not interrupt chat.
+      }
+    }, 0);
+    return () => window.clearTimeout(task);
+  }, [meId, id]);
 
   useEffect(() => {
     const client = createClient();
@@ -203,6 +224,10 @@ export function Chat({
     setResults(null);
     setSearch("");
     setError("");
+  }
+  function toggleMedia() {
+    close();
+    if (tool !== "media") setTool("media");
   }
   function sent(m: Msg) {
     setMessages((prev) => merge(prev, [m]));
@@ -341,9 +366,12 @@ export function Chat({
               className={"size-10 shrink-0 rounded-full" + (callsEnabled ? " @max-[370px]:hidden" : "")}
             />
             <div className="min-w-0">
-              <p className="truncate font-extrabold">{other.display_name}</p>
-              <p className="truncate text-xs text-steel" aria-live="polite">
-                {typing ? "Typing…" : other.trade || other.city}
+              <p className="flex items-center gap-1 font-extrabold">
+                <span className="truncate">{other.display_name}</span>
+                {other.id_verified && <SealCheckIcon size={17} weight="fill" aria-label="Verified" className="shrink-0 text-blue" />}
+              </p>
+              <p className="truncate text-xs text-steel" aria-live="polite" suppressHydrationWarning>
+                {typing ? "Typing…" : "Connected " + new Date(thread.matched_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
               </p>
             </div>
           </Link>
@@ -381,7 +409,7 @@ export function Chat({
                 <ArchiveIcon />
                 {thread.archived ? "Restore" : "Archive"}
               </button>
-              <Link href="/assistant?task=translate">Translate</Link>
+              <Link href={"/assistant?task=translate&match=" + id}>Translate</Link>
             </div>
             <label className="flex gap-2">
               <input type="checkbox" checked={receiptEnabled} onChange={() => toggle("read_at")} /> Share read
@@ -471,10 +499,20 @@ export function Chat({
             Never send money or gift cards to a match. Read safety tips.
           </Link>
         )}
+        {!!slots.length && !tool && (
+          <Link href={planHref}
+            className="mx-3 mt-3 flex items-center gap-3 rounded-2xl bg-ice p-3 text-sm text-blue @2xl:mx-5">
+            <CalendarPlusIcon className="shrink-0" size={22} weight="duotone" />
+            <span>
+              <strong className="block text-ink">You’re both free on {slots[0].toLowerCase()}.</strong>
+              <span className="inline-flex items-center gap-1 text-xs font-bold">Find a time for coffee <ArrowRightIcon size={14} /></span>
+            </span>
+          </Link>
+        )}
         <div
           ref={scroller}
           role="log"
-          className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-mist/70 px-3 py-5 @2xl:px-5"
+          className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 py-5 @2xl:px-5"
         >
           {results ? (
             <p className="text-center text-xs text-steel">
@@ -509,7 +547,7 @@ export function Chat({
                   {prompt}
                 </button>
               ))}
-              <Link className="block text-sm font-bold text-blue" href="/assistant?task=icebreaker">
+              <Link className="block text-sm font-bold text-blue" href={"/assistant?task=icebreaker&match=" + id}>
                 More ideas
               </Link>
             </div>
@@ -530,7 +568,7 @@ export function Chat({
                 )}
                 <div className={`flex items-end gap-1 ${mine ? "flex-row-reverse" : ""}`}>
                   <div
-                    className={`min-w-0 max-w-[80%] rounded-2xl px-3.5 py-2.5 text-[15px] ${mine ? "rounded-br-sm bg-blue text-white" : "rounded-bl-sm bg-white shadow-soft"}`}
+                    className={`min-w-0 max-w-[80%] rounded-[22px] px-4 py-2.5 text-[15px] leading-snug ${mine ? "rounded-br-sm bg-blue text-white" : "rounded-bl-sm bg-ice text-ink"}`}
                   >
                     {m.reply_to && (
                       <p className="mb-1 truncate border-l-2 pl-2 text-xs opacity-80">
@@ -604,7 +642,7 @@ export function Chat({
             );
           })}
         </div>
-        <div className="overflow-y-auto overscroll-contain border-t border-line p-3 max-lg:max-h-[55dvh] max-lg:p-2">
+        <div className="overflow-y-auto overscroll-contain p-3 max-lg:max-h-[55dvh] max-lg:px-3">
           {error && (
             <p role="alert" className="mb-2 text-sm text-red-600">
               {error}
@@ -621,6 +659,34 @@ export function Chat({
           )}
           {scamSignal(text) && (
             <p className="mb-2 text-xs">Keep financial and contact details private until you feel safe.</p>
+          )}
+          {tool === "emoji" && (
+            <div className="mb-2 flex flex-wrap gap-1">
+              {["❤️", "😊", "😂", "😍", "🙌", "👋", "☕", "👍"].map((emoji) => (
+                <button key={emoji} type="button" className="size-11 rounded-full bg-ice text-xl"
+                  disabled={pending || text.length + emoji.length > 2000}
+                  onClick={() => {
+                    type(text + emoji);
+                    close();
+                    input.current?.focus();
+                  }}>{emoji}</button>
+              ))}
+            </div>
+          )}
+          {(!tool || tool === "gifts") && (
+            <div className="mb-3 flex flex-wrap gap-2">
+              <Link href={planHref} className="flex min-h-10 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-bold hover:bg-ice">
+                <CalendarPlusIcon size={17} /> Suggest a date
+              </Link>
+              <button type="button" className="flex min-h-10 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-bold hover:bg-ice"
+                aria-expanded={tool === "gifts"}
+                onClick={() => {
+                  close();
+                  if (tool !== "gifts") setTool("gifts");
+                }}>
+                <GiftIcon size={17} /> Send a gift
+              </button>
+            </div>
           )}
           {tool === "gifts" && (
             <div className="mb-2 flex flex-wrap gap-2 text-xs">
@@ -651,54 +717,40 @@ export function Chat({
             </div>
           )}
           <form
-            className="flex items-center gap-1 rounded-2xl bg-mist p-1 focus-within:ring-2 focus-within:ring-blue"
+            className="flex items-center gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               void send();
             }}
           >
-            <button
-              type="button"
-              aria-label="Attachments and invitations"
-              className={icon}
-              onClick={() => {
-                close();
-                if (tool !== "media") setTool("media");
-              }}
-            >
-              <PlusIcon size={20} />
+            <button type="button" aria-label="Attachments and invitations"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-ice text-blue"
+              aria-expanded={tool === "media"} onClick={toggleMedia}>
+              {tool === "media" ? <XIcon size={20} /> : <PlusIcon size={20} weight="bold" />}
             </button>
-            <button
-              type="button"
-              aria-label="Send a gift"
-              className={icon}
-              onClick={() => {
-                close();
-                if (tool !== "gifts") setTool("gifts");
-              }}
-            >
-              <GiftIcon size={20} />
-            </button>
-            <input
-              ref={input}
-              readOnly={pending}
-              enterKeyHint="send"
-              autoComplete="off"
-              className="min-w-0 flex-1 bg-transparent pl-1 text-base outline-none"
-              aria-label="Message"
-              maxLength={2000}
-              placeholder="Message…"
-              value={text}
-              onChange={(e) => type(e.target.value)}
-            />
-            <button
-              aria-label="Send"
-              disabled={pending || !text.trim()}
-              onMouseDown={(event) => event.preventDefault()}
-              className="grid size-10 shrink-0 place-items-center rounded-xl bg-blue text-white disabled:opacity-40 max-lg:size-11"
-            >
-              <PaperPlaneRightIcon weight="fill" size={18} />
-            </button>
+            <div className="flex min-h-12 min-w-0 flex-1 items-center rounded-[18px] border border-line pl-4 focus-within:ring-2 focus-within:ring-blue">
+              <input ref={input} readOnly={pending} enterKeyHint="send" autoComplete="off"
+                className="min-w-0 flex-1 bg-transparent text-base outline-none" aria-label="Message"
+                maxLength={2000} placeholder="Message" value={text} onChange={(e) => type(e.target.value)} />
+              <button type="button" aria-label="Choose emoji" className={icon} aria-expanded={tool === "emoji"}
+                onClick={() => {
+                  close();
+                  if (tool !== "emoji") setTool("emoji");
+                }}>
+                <SmileyIcon size={22} />
+              </button>
+            </div>
+            {text.trim() ? (
+              <button aria-label="Send" disabled={pending} onMouseDown={(e) => e.preventDefault()}
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-blue text-white shadow-soft disabled:opacity-40">
+                <PaperPlaneRightIcon weight="fill" size={20} />
+              </button>
+            ) : (
+              <button aria-label="Voice note options" type="button" disabled={pending} onClick={toggleMedia}
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-blue text-white shadow-soft disabled:opacity-40">
+                <MicrophoneIcon weight="fill" size={22} />
+              </button>
+            )}
           </form>
         </div>
       </div>

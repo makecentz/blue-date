@@ -10,11 +10,11 @@ export default async function OnboardingPage() {
   const { user, profile } = await getSession();
   if (!user) redirect("/login");
   if (isStaffOwner(user)) redirect("/admin");
-  if (profile) redirect(profile.status === "approved" ? "/discover" : "/pending");
+  if (profile) redirect(profile.status === "approved" ? "/home" : "/pending");
   return (
     <div className="min-h-dvh bg-mist">
-      <div className="mx-auto max-w-6xl px-4 py-5 sm:px-8 lg:py-8">
-        <header className="mb-6 flex items-center justify-between lg:mb-10">
+      <div className="mx-auto max-w-6xl px-5 pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 lg:py-8">
+        <header className="mb-10 hidden items-center justify-between lg:flex">
           <Logo />
           <form method="post" action="/auth/signout">
             <button className="text-sm font-bold text-blue">Sign out</button>

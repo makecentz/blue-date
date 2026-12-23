@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
+import { CalendarHeartIcon, CaretRightIcon, HeartIcon, PlusIcon, WrenchIcon } from "@phosphor-icons/react";
+import { MemberHeader, softPanel } from "../MemberUI";
 import { btn, Field, inputCls, Photo } from "@/components/ui";
 import { choices, fields, interests, prompts, slots, type Details } from "@/lib/profile-details";
 import type { Profile } from "@/lib/session";
@@ -10,9 +12,9 @@ import { editProfile } from "../profile-actions";
 const section = "scroll-mt-24 rounded-3xl border border-line bg-white p-5 sm:p-7 space-y-5";
 const heading = "text-xl font-extrabold tracking-tight";
 const select =
-  "rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold has-checked:border-blue has-checked:bg-ice has-checked:text-blue has-focus-visible:ring-2 cursor-pointer transition";
+  "rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold has-checked:border-blue has-checked:bg-blue has-checked:text-white has-focus-visible:ring-2 cursor-pointer transition";
 
-function multiple(keys: string[], field: string, selected: string[]) {
+function multiple(keys: string[], field: string, selected: string[], update?: (values: string[]) => void) {
   return (
     <div className="flex flex-wrap gap-2">
       {keys.map((k) => (
@@ -23,6 +25,7 @@ function multiple(keys: string[], field: string, selected: string[]) {
             className="sr-only"
             value={k}
             defaultChecked={selected.includes(k)}
+            onChange={(e) => update?.(e.target.checked ? [...selected, k] : selected.filter(v => v !== k))}
           />
           {field === "interested_in"
             ? ({ man: "Men", woman: "Women", nonbinary: "Nonbinary people" } as Record<string, string>)[k]
@@ -49,13 +52,46 @@ export type EditorProfile = Pick<
   | "availability"
 >;
 
-export default function Editor({ member: m, details: d }: { member: EditorProfile; details: Details | null }) {
+export default function Editor({ member: m, details: d, previewOnly }: { member: EditorProfile; details: Details | null; previewOnly: boolean }) {
   const [photos, setPhotos] = useState(m.photos);
-  const [message, action, busy] = useActionState(editProfile, "");
+  const [message, save, busy] = useActionState(editProfile, "");
+  const [bio, setBio] = useState(m.bio ?? "");
+  const [selected, setSelected] = useState(d?.interests ?? []);
+  const [work, setWork] = useState(m.schedule ?? "");
+  const [goal, setGoal] = useState(m.relationship_goal ?? "");
+  const [occupation, setOccupation] = useState(d?.occupation ?? "");
+  const [times, setTimes] = useState(m.availability);
+  const quickLinks = [
+    ["Basics", "My trade", occupation || m.trade || "Choose an occupation", WrenchIcon],
+    ["Lifestyle", "Looking for", GOALS[goal] || "Choose your dating goal", HeartIcon],
+    ["Schedule", "My schedule", SCHEDULES[work] || times.join(" · ") || "Set your availability", CalendarHeartIcon],
+  ] as const;
   const parts = ["Basics", "Photos", "Interests", "Lifestyle", "Prompts", "Schedule"];
   return (
-    <form action={action} className="grid items-start gap-6 lg:grid-cols-[190px_minmax(0,1fr)]">
-      <nav className="flex flex-wrap gap-1 lg:sticky lg:top-24 lg:flex-col lg:items-stretch">
+    <form
+      action={save}
+      onSubmit={(event) => {
+        // Keep pending edits in place if the server returns a validation message.
+        event.preventDefault();
+        if (previewOnly || busy) return;
+        const form = new FormData(event.currentTarget);
+        startTransition(() => save(form));
+      }}
+      className="grid items-start gap-6 lg:grid-cols-[190px_minmax(0,1fr)]"
+    >
+      <div className="lg:col-span-2">
+        <MemberHeader
+          title="Edit profile"
+          action={
+            <button type="submit" className="min-h-11 text-sm font-extrabold text-blue disabled:opacity-60" disabled={busy || previewOnly}>
+              {busy ? "Saving…" : "Save"}
+            </button>
+          }
+        />
+        {previewOnly && <p className="mt-2 text-xs font-semibold text-steel">Preview only. Use Blue Date Beta to save changes.</p>}
+        {message && <p role="alert" className="mt-3 rounded-2xl bg-red-50 p-3 text-sm font-semibold text-red-700">{message}</p>}
+      </div>
+      <nav className="hidden flex-wrap gap-1 lg:sticky lg:top-24 lg:flex lg:flex-col lg:items-stretch">
         {parts.map((k) => (
           <a
             key={k}
@@ -70,6 +106,53 @@ export default function Editor({ member: m, details: d }: { member: EditorProfil
         </Link>
       </nav>
       <div className="min-w-0 space-y-5">
+        <div className="space-y-5 lg:hidden">
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className={heading}>Photos</h2>
+              <a href="#Photos" className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-blue">Manage <CaretRightIcon size={14} weight="bold" /></a>
+            </div>
+            <div className="grid grid-cols-3 gap-2.5">
+              {[0,1,2].map((i) => photos[i] ? (
+                <a href="#Photos" key={i}>
+                  <Photo src={photos[i]} name={"Photo " + (i+1)} className="aspect-[9/10] rounded-2xl" />
+                </a>
+              ) : (
+                <Link key={i} href="/account/media" aria-label="Open media library to add a photo" className="grid aspect-[9/10] place-items-center rounded-2xl border-2 border-dashed border-blue/30 bg-ice text-blue"><PlusIcon weight="bold" size={23} /></Link>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="mb-1 flex items-center justify-between">
+              <h2 className={heading}>About me</h2>
+              <a href="#bio" className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-blue">Edit <CaretRightIcon size={14} weight="bold" /></a>
+            </div>
+            <p className={softPanel + " p-4 text-[15px] leading-relaxed [overflow-wrap:anywhere]"}>{bio || "Add a short introduction."}</p>
+          </div>
+          <div>
+            <div className="mb-1 flex items-center justify-between">
+              <h2 className={heading}>Interests</h2>
+              <a href="#Interests" className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-blue">Edit <CaretRightIcon size={14} weight="bold" /></a>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {selected.map((key) => <span key={key} className="rounded-full bg-blue px-3 py-2 text-xs font-bold text-white">{key}</span>)}
+              {!selected.length && <a href="#Interests" className="rounded-full border border-line bg-white px-4 py-2 text-sm font-bold text-blue">Add interests</a>}
+            </div>
+          </div>
+          <div className={softPanel + " divide-y divide-line px-4 py-1"}>
+            {quickLinks.map(([key, title, desc, Icon]) => (
+              <a href={"#" + key} key={key} className="flex min-h-16 items-center gap-3 py-2">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ice text-blue"><Icon size={20} weight="duotone" /></span>
+                <span className="min-w-0 flex-1">
+                  <b className="block text-sm font-extrabold">{title}</b>
+                  <span className="block truncate text-xs text-steel">{desc}</span>
+                </span>
+                <CaretRightIcon size={17} className="text-steel" />
+              </a>
+            ))}
+          </div>
+          <Link href="/assistant" className="block py-2 text-center text-sm font-bold text-blue">Profile coach</Link>
+        </div>
         <section id="Basics" className={section}>
           <h2 className={heading}>Basics</h2>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -89,7 +172,7 @@ export default function Editor({ member: m, details: d }: { member: EditorProfil
                 name="occupation"
                 maxLength={80}
                 placeholder={m.trade || "What do you do?"}
-                defaultValue={d?.occupation ?? ""}
+                value={occupation} onChange={(event) => setOccupation(event.target.value)}
               />
             </Field>
             <Field label="City">
@@ -104,7 +187,7 @@ export default function Editor({ member: m, details: d }: { member: EditorProfil
             </Field>
           </div>
           <Field label="About me">
-            <textarea className={inputCls} name="bio" rows={4} maxLength={600} defaultValue={m.bio ?? ""} />
+            <textarea id="bio" className={inputCls + " scroll-mt-24"} name="bio" rows={4} maxLength={600} value={bio} onChange={(e) => setBio(e.target.value)} />
           </Field>
           <fieldset>
             <legend className="mb-2 text-sm font-bold">I’d like to meet</legend>
@@ -182,7 +265,7 @@ export default function Editor({ member: m, details: d }: { member: EditorProfil
         </section>
         <section id="Interests" className={section}>
           <h2 className={heading}>Interests</h2>
-          {multiple(interests, "interests", d?.interests ?? [])}
+          {multiple(interests, "interests", selected, setSelected)}
           <Field label="Languages" hint="Separate with commas">
             <input name="languages" className={inputCls} maxLength={180} defaultValue={d?.languages.join(", ")} />
           </Field>
@@ -220,7 +303,7 @@ export default function Editor({ member: m, details: d }: { member: EditorProfil
                 </Field>
               ))}
             <Field label="Dating goal">
-              <select name="relationship_goal" className={inputCls} defaultValue={m.relationship_goal ?? ""}>
+              <select name="relationship_goal" className={inputCls} value={goal} onChange={(e) => setGoal(e.target.value)}>
                 <option value="">Prefer not to say</option>
                 {Object.entries(GOALS).map(([v, l]) => (
                   <option key={v} value={v}>
@@ -274,7 +357,7 @@ export default function Editor({ member: m, details: d }: { member: EditorProfil
         <section id="Schedule" className={section}>
           <h2 className={heading}>Schedule</h2>
           <Field label="Work schedule">
-            <select name="schedule" className={inputCls} defaultValue={m.schedule ?? ""}>
+            <select name="schedule" className={inputCls} value={work} onChange={(e) => setWork(e.target.value)}>
               <option value="">Prefer not to say</option>
               {Object.entries(SCHEDULES).map(([v, l]) => (
                 <option key={v} value={v}>
@@ -286,9 +369,9 @@ export default function Editor({ member: m, details: d }: { member: EditorProfil
           <p className="text-sm text-steel">
             Select every time you’re free for dates. Members see times you share. Clear all times to opt out.
           </p>
-          {multiple(slots, "slot", m.availability)}
+          {multiple(slots, "slot", times, setTimes)}
         </section>
-        <div className="sticky bottom-24 flex flex-wrap items-center justify-end gap-3 rounded-3xl border border-line bg-white p-3 shadow-card lg:bottom-3">
+        <div className="bottom-24 flex lg:sticky flex-wrap items-center justify-end gap-3 rounded-3xl border border-line bg-white p-3 shadow-card lg:bottom-3">
           {message && (
             <p role="alert" className="w-full text-sm text-red-600">
               {message}
@@ -297,7 +380,7 @@ export default function Editor({ member: m, details: d }: { member: EditorProfil
           <Link href="/account" className={btn.ghost}>
             Cancel
           </Link>
-          <button className={btn.primary} disabled={busy}>
+          <button className={btn.primary + " disabled:opacity-60"} disabled={busy || previewOnly}>
             {busy ? "Saving…" : "Save changes"}
           </button>
         </div>

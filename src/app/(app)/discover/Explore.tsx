@@ -1,7 +1,8 @@
 "use client";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   SquaresFourIcon,
   ListBulletsIcon,
@@ -29,6 +30,10 @@ import { MatchOverlay } from "@/components/MatchOverlay";
 import { likeAction, rewindAction } from "../actions";
 import { FilterPanel } from "./FilterPanel";
 import { SwipeDeck } from "./SwipeDeck";
+import { discoveryView, isMutualMatch, type Decision, type View } from "./swipe";
+
+// The practice deck and its example photos are loaded only on the local dev server.
+const SwipeDemo = process.env.NODE_ENV === "development" ? dynamic(() => import("./demo/SwipeDemo")) : null;
 
 type Props = {
   profiles: Person[];
@@ -59,8 +64,44 @@ const info: Partial<Record<keyof typeof categories, string>> = {
   compatible:
     "Fit compares availability (35), goals (25), interests (20), shift (10) and family plans (10). Shared time adds a bonus. At least two signals are required. This isn’t a prediction.",
 };
+const mobileQuery = "(max-width: 767px)";
+
+function watchLayout(onChange: () => void) {
+  const media = window.matchMedia(mobileQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function useView(saved: boolean) {
+  const [chosen, choose] = useState<View | null>(null);
+  const preferenceKey = saved ? "blue-date-favorites-view" : "blue-date-discover-view";
+  const defaultView = useSyncExternalStore(
+    watchLayout,
+    () => {
+      let preferred = null;
+      try {
+        preferred = window.localStorage.getItem(preferenceKey);
+      } catch {
+        // Private browsing can disable storage.
+      }
+      return discoveryView(saved, window.matchMedia(mobileQuery).matches, preferred);
+    },
+    () => discoveryView(saved, false, null),
+  );
+  function setMode(view: View) {
+    choose(view);
+    try {
+      window.localStorage.setItem(preferenceKey, view);
+    } catch {
+      // Retain the choice for this visit.
+    }
+  }
+  return [chosen ?? defaultView, setMode] as const;
+}
+
 export function Explore({ profiles, me, presets, travel, locationKnown, saved, hasPass }: Props) {
-  const [mode, setMode] = useState("Grid");
+  const [mode, setMode] = useView(saved);
+  const [leaving, setLeaving] = useState<Decision | null>(null);
   const [f, setF] = useState<Search>(travel ? { sort: "distance", radius: "50" } : {});
   const [removed, setRemoved] = useState<string[]>([]);
   const [newPass, setPassed] = useState(false);
@@ -68,6 +109,7 @@ export function Explore({ profiles, me, presets, travel, locationKnown, saved, h
   const [message, setMessage] = useState("");
   const [match, setMatch] = useState<Person | null>(null);
   const [busy, start] = useTransition();
+  const locked = busy || !!leaving || !!match;
   const [limit, setLimit] = useState(12);
   const dialog = useRef<HTMLDialogElement>(null);
   const router = useRouter();
@@ -86,45 +128,65 @@ export function Explore({ profiles, me, presets, travel, locationKnown, saved, h
   const category = f.category || "all";
   const changeCategory = (k: string) => apply({ ...f, category: k });
   const open = () => dialog.current?.showModal();
+  const params = useSearchParams();
+  useEffect(() => {
+    if (!saved && params.get("filters") === "open") {
+      dialog.current?.showModal();
+      const url = new URL(window.location.href);
+      url.searchParams.delete("filters");
+      window.history.replaceState(null, "", url);
+    }
+  }, [params, saved]);
   const remove = (id: string) => setRemoved((prev) => [...prev, id]);
-  function act(p: Person, kind: "like" | "super" | "pass") {
-    if (busy) return;
+  function act(p: Person, kind: Decision) {
+    if (busy || leaving || match) return;
+    if (kind === "super" && !window.confirm("Send a Super Like for 1 coin?")) return;
     setMessage("");
+    setLeaving(kind);
     start(async () => {
       try {
         const result = await likeAction(p.id, kind);
         if (!result.ok) return setMessage(result.error);
         if (kind === "pass") setPassed(true);
-        else if (result.data) setMatch(p);
+        if (isMutualMatch(kind, result.data)) setMatch(p);
         remove(p.id);
       } catch {
-        setMessage("Couldn’t save. Please try again.");
+        setMessage("Couldn’t confirm your choice. Refresh to check before trying again.");
+      } finally {
+        setLeaving(null);
       }
     });
   }
   function undo() {
-    if (!passed || busy) return;
+    if (!passed || busy || leaving || match) return;
     if (!me.paid && !window.confirm("Spend 1 coin to bring back the last person you passed?")) return;
     start(async () => {
-      const r = await rewindAction();
-      if (!r.ok) return setMessage(r.error);
-      setPassed(false);
-      setRemoved((prev) => prev.filter((id) => id !== r.data));
-      apply({});
-      router.refresh();
+      try {
+        const r = await rewindAction();
+        if (!r.ok) return setMessage(r.error);
+        setPassed(false);
+        setRemoved((prev) => prev.filter((id) => id !== r.data));
+        apply({});
+        router.refresh();
+      } catch {
+        setMessage("Couldn’t confirm the undo. Refresh to check before trying again.");
+      }
     });
+  }
+  function boost() {
+    if (!locked) router.push("/account/boost");
   }
   const note = info[category as keyof typeof categories];
   const list = mode === "List";
   return (
     <section className="@container min-w-0">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="mr-auto flex rounded-xl border border-line bg-white p-1">
+        <div className="mr-auto flex items-center gap-1.5">
           {(
             [
+              ["Swipe", CardsIcon],
               ["Grid", SquaresFourIcon],
               ["List", ListBulletsIcon],
-              ["Swipe", CardsIcon],
             ] as const
           )
             .filter(([name]) => !saved || name !== "Swipe")
@@ -133,22 +195,23 @@ export function Explore({ profiles, me, presets, travel, locationKnown, saved, h
                 key={name}
                 aria-label={name + " view"}
                 aria-pressed={mode === name}
+                disabled={locked}
                 onClick={() => setMode(name)}
                 title={name + " view"}
                 className={
-                  "flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] font-bold " +
-                  (mode === name ? "bg-ice text-blue" : "text-steel hover:bg-mist")
+                  "flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-full border border-line px-2.5 text-[13px] font-bold " +
+                  (mode === name ? "bg-blue text-white shadow-soft" : "bg-white text-steel hover:bg-mist")
                 }
               >
                 <Icon size={19} weight={mode === name ? "fill" : "regular"} />
-                <span className="hidden @lg:inline">{name}</span>
+                <span className={name === "Swipe" ? "" : "hidden @xl:inline"}>{name}</span>
               </button>
             ))}
         </div>
-        {!saved && passed && (
+        {!saved && passed && (mode !== "Swipe" || !found.length) && (
           <button
             className="flex h-10 items-center gap-2 rounded-xl border border-line bg-white px-3 text-xs font-bold text-steel hover:text-blue"
-            disabled={busy}
+            disabled={locked}
             title={me.paid ? "Undo last pass" : "Undo last pass for 1 coin"}
             aria-label="Undo last pass"
             onClick={undo}
@@ -159,39 +222,45 @@ export function Explore({ profiles, me, presets, travel, locationKnown, saved, h
         )}
         <button
           onClick={open}
-          className="flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-3 text-[13px] font-bold hover:text-blue"
+          disabled={locked}
+          className="flex min-h-11 items-center gap-2 rounded-2xl border border-line bg-white px-3 py-3 text-[13px] font-bold shadow-soft hover:text-blue"
+          aria-label={filterCount ? "Filters, " + filterCount + " active" : "Filters"}
         >
           <SlidersHorizontalIcon size={18} />
-          Filters {filterCount || ""}
+          <span className="max-[360px]:hidden">Filters</span>{filterCount || ""}
         </button>
       </div>
-      <div className="my-4 flex flex-wrap gap-2">
+      <div className="my-2.5 flex flex-wrap gap-2 sm:my-4">
         {Object.entries(categories)
-          .slice(0, 4)
+          .slice(0, 2)
           .map(([k, v]) => (
             <button
               className={
-                "rounded-full border px-3.5 py-2 text-xs font-bold " +
+                "min-h-10 rounded-full border px-3.5 py-2 text-xs font-bold " +
                 (k === category
-                  ? "border-blue bg-blue text-white"
+                  ? "border-transparent bg-blue text-white shadow-soft"
                   : "border-line bg-white text-steel hover:text-blue")
               }
+              disabled={locked}
+              aria-pressed={k === category}
               onClick={() => changeCategory(k)}
               key={k}
             >
               {v}
             </button>
           ))}
-        <label className="relative flex items-center rounded-full border border-line bg-white text-xs font-bold text-blue">
+        <label className={"relative flex min-h-10 min-w-0 items-center rounded-full border text-xs font-bold text-blue " +
+          (Object.keys(categories).slice(2).includes(category) ? "border-transparent bg-ice ring-1 ring-blue/30" : "border-line bg-white")}>
           <select
-            className="max-w-40 appearance-none rounded-full py-2 pr-7 pl-3"
+            disabled={locked}
+            className="min-h-10 max-w-32 cursor-pointer appearance-none truncate rounded-full py-2 pr-7 pl-3"
             aria-label="More discovery categories"
-            value={Object.keys(categories).slice(4).includes(category) ? category : ""}
+            value={Object.keys(categories).slice(2).includes(category) ? category : ""}
             onChange={(e) => changeCategory(e.target.value || "all")}
           >
             <option value="">More</option>
             {Object.entries(categories)
-              .slice(4)
+              .slice(2)
               .map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
@@ -208,7 +277,7 @@ export function Explore({ profiles, me, presets, travel, locationKnown, saved, h
       )}
       {note && <p className="mb-4 text-sm text-steel">{note}</p>}
       {message && (
-        <p role="alert" className="mb-4 rounded-xl bg-ice p-3 text-sm font-bold">
+        <p role="alert" className="mb-4 rounded-xl border border-line bg-ice p-3 text-sm font-bold">
           {message}{" "}
           <button onClick={() => setMessage("")} className="underline">
             Dismiss
@@ -232,18 +301,15 @@ export function Explore({ profiles, me, presets, travel, locationKnown, saved, h
           open={open}
         />
       ) : mode === "Swipe" ? (
-        <div className="mx-auto max-w-md overflow-clip px-1 pb-5">
+        <div className="-mx-4 overflow-clip px-4 pt-1 pb-2">
           <SwipeDeck
-            key={found.map((p) => p.id).join(",")}
             profiles={found}
-            me={me}
-            coins={me.coins}
-            onUndo={passed && !busy ? undo : undefined}
-            onDecision={(id, kind, matched) => {
-              remove(id);
-              if (kind === "pass") setPassed(true);
-              if (matched && kind !== "pass") setMatch(found.find((p) => p.id === id) ?? null);
-            }}
+            paid={me.paid}
+            busy={locked}
+            leaving={leaving}
+            onUndo={passed ? undo : undefined}
+            onDecision={(kind) => act(found[0], kind)}
+            onBoost={boost}
           />
         </div>
       ) : (
@@ -319,7 +385,7 @@ export function Explore({ profiles, me, presets, travel, locationKnown, saved, h
                     ) : (
                       <>
                         <button
-                          disabled={busy}
+                          disabled={locked}
                           aria-label={"Pass " + p.display_name}
                           className="grid size-10 place-items-center rounded-full border border-line text-steel hover:bg-mist"
                           onClick={() => act(p, "pass")}
@@ -327,18 +393,16 @@ export function Explore({ profiles, me, presets, travel, locationKnown, saved, h
                           <XIcon size={18} weight="bold" />
                         </button>
                         <button
-                          disabled={busy}
+                          disabled={locked}
                           title="Super like, 1 coin"
                           aria-label="Super like, 1 coin"
                           className="grid size-10 place-items-center rounded-full border border-line text-amber hover:bg-mist"
-                          onClick={() => {
-                            if (window.confirm("Send a Super Like for 1 coin?")) act(p, "super");
-                          }}
+                          onClick={() => act(p, "super")}
                         >
                           <StarIcon size={19} weight="fill" />
                         </button>
                         <button
-                          disabled={busy}
+                          disabled={locked}
                           className="flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-blue px-3 text-sm font-bold text-white hover:bg-blue-600"
                           onClick={() => act(p, "like")}
                         >
@@ -362,8 +426,11 @@ export function Explore({ profiles, me, presets, travel, locationKnown, saved, h
       {match && (
         <MatchOverlay
           me={me}
-          them={{ name: match.display_name, photo: match.photos[0] }}
-          onClose={() => setMatch(null)}
+          them={{ id: match.id, name: match.display_name, photo: match.photos[0], shared: match.shared[0] }}
+          onClose={() => {
+            setMatch(null);
+            router.refresh();
+          }}
         />
       )}
     </section>
@@ -382,6 +449,7 @@ function Empty({
   open: () => void;
 }) {
   const [copied, setCopied] = useState("");
+  const [practice, setPractice] = useState(false);
   async function invite() {
     try {
       await navigator.clipboard.writeText(location.origin + "/login?mode=signup");
@@ -405,7 +473,7 @@ function Empty({
               ? "Try a wider age range, a different time, or a larger search area."
               : saved
                 ? "Tap the bookmark on a profile in Discover to find it here."
-                : "There’s no one new in your current preferences. Try another search or give your profile a little more personality."}
+                : "When someone new appears, swipe left to pass or right to like. If you both like each other, chat is free."}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             {saved && !filtered ? (
@@ -425,6 +493,19 @@ function Empty({
               Filters
             </button>
           </div>
+          {SwipeDemo && !saved && !filtered && (
+            <>
+              <button
+                type="button"
+                onClick={() => setPractice(true)}
+                className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-blue hover:underline"
+              >
+                <CardsIcon size={19} weight="duotone" />
+                Try demo swipes
+              </button>
+              {practice && <SwipeDemo onExit={() => setPractice(false)} />}
+            </>
+          )}
         </div>
         <div
           aria-hidden

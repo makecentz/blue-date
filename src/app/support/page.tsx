@@ -1,3 +1,5 @@
+import { SupportTopics } from "./SupportTopics";
+import { PlusIcon, InfoIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { openBillingPortal } from "@/app/pricing/actions";
 import { redirect } from "next/navigation";
@@ -41,9 +43,40 @@ export default async function Support(props: PageProps<"/support">) {
     : { data: [], error: null };
   return (
     <TextPage title="Contact support">
-      <p>
-        Choose a topic and tell us what happened. Leave out payment card numbers, passwords, verification links and
-        ID photos.
+      <SupportTopics />
+      {profile && (
+        <section id="cases" className="scroll-mt-6 space-y-3">
+          <h2>Your requests</h2>
+          {search.sent === "1" && (
+            <p role="status" className="rounded-xl bg-ice p-3 text-sm font-semibold text-navy">
+              Request received. We’ll post the reply here.
+            </p>
+          )}
+          {error ? (
+            <p role="alert">Couldn’t load your requests. Try refreshing the page.</p>
+          ) : !cases?.length ? (
+            <p className="text-sm text-steel">You haven’t opened a support request yet.</p>
+          ) : (
+            cases.map((c) => (
+              <details key={c.id} className="rounded-2xl border border-line bg-white p-4 text-sm">
+                <summary className="cursor-pointer font-bold">
+                  {topics.get(c.topic) ?? c.topic} · {c.created_at.slice(0, 10)} ·{" "}
+                  {c.response ? "Replied" : "Awaiting review"}
+                </summary>
+                <p className="mt-3 whitespace-pre-line break-words">{c.details}</p>
+                {c.response && (
+                  <p className="mt-3 whitespace-pre-line break-words rounded-xl bg-ice p-4 text-navy">
+                    <b className="mb-2 block">Blue Date support</b>
+                    {c.response}
+                  </p>
+                )}
+              </details>
+            ))
+          )}
+        </section>
+      )}
+      <p className="flex items-center gap-2 rounded-2xl bg-ice p-4 text-sm text-navy">
+        <InfoIcon size={21} className="shrink-0" /> For immediate danger, contact your local emergency services.
       </p>
       {email && (
         <p>
@@ -61,70 +94,45 @@ export default async function Support(props: PageProps<"/support">) {
           </Link>
         </div>
       ) : (
-        <form action={submit} className="space-y-4">
-          <Field label="What do you need help with?">
-            <select className={inputCls} name="topic" defaultValue={topic}>
-              {[...topics].map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field
-            label="Request details"
-            hint="For refunds, include your receipt ID, charge date, amount and reason."
-          >
-            <textarea required className={inputCls} name="details" maxLength={1500} rows={5} />
-          </Field>
-          {search.error && (
-            <p role="alert" className="text-sm font-semibold text-red-600">
-              {search.error === "invalid"
-                ? "Choose a topic and describe your request."
-                : "We couldn’t submit your case. Please try again."}
-            </p>
-          )}
-          <button className={btn.primary}>Submit request</button>
-          <p className="text-sm text-steel">
-            Check this page for replies. Sending a support request does not cancel subscriptions.
+        <details key={topic + Boolean(search.error)} open={!!search.topic || !!search.error} className="group scroll-mt-5" id="new">
+          <summary className={btn.primary + " w-full cursor-pointer list-none"}>New support request <PlusIcon size={18} weight="bold" className="transition-transform group-open:rotate-45" /></summary>
+          <p className="my-4 text-sm leading-relaxed text-steel">
+            Choose a topic and tell us what happened. Leave out payment card numbers, passwords, verification links and ID photos.
           </p>
-        </form>
+          <form action={submit} className="space-y-4">
+            <Field label="What do you need help with?">
+              <select className={inputCls} name="topic" defaultValue={topic}>
+                {[...topics].map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field
+              label="Request details"
+              hint="For refunds, include your receipt ID, charge date, amount and reason."
+            >
+              <textarea required className={inputCls} name="details" maxLength={1500} rows={5} />
+            </Field>
+            {search.error && (
+              <p role="alert" className="text-sm font-semibold text-red-600">
+                {search.error === "invalid"
+                  ? "Choose a topic and describe your request."
+                  : "We couldn’t submit your case. Please try again."}
+              </p>
+            )}
+            <button className={btn.primary}>Submit request</button>
+            <p className="text-sm text-steel">
+              Check this page for replies. Sending a support request does not cancel subscriptions.
+            </p>
+          </form>
+        </details>
       )}
-      {profile?.stripe_customer_id && (
+      {profile?.stripe_customer_id && process.env.STRIPE_SECRET_KEY && (
         <form action={openBillingPortal}>
           <button className="text-sm font-bold text-blue">Manage billing or stop renewal in Stripe</button>
         </form>
-      )}
-      {profile && (
-        <section id="cases" className="scroll-mt-6 space-y-4 border-t border-line pt-3">
-          <h2>My requests</h2>
-          {search.sent === "1" && (
-            <p role="status" className="rounded-xl bg-ice p-3 text-sm font-semibold text-navy">
-              Request received. We’ll post the reply here.
-            </p>
-          )}
-          {error ? (
-            <p role="alert">Couldn’t load your requests. Try refreshing the page.</p>
-          ) : !cases?.length ? (
-            <p className="text-sm text-steel">You haven’t opened a support request yet.</p>
-          ) : (
-            cases.map((c) => (
-              <details key={c.id} className="rounded-2xl bg-mist p-4 text-sm">
-                <summary className="cursor-pointer font-bold">
-                  {topics.get(c.topic) ?? c.topic} · {c.created_at.slice(0, 10)} ·{" "}
-                  {c.response ? "Replied" : "Awaiting review"}
-                </summary>
-                <p className="mt-3 whitespace-pre-line break-words">{c.details}</p>
-                {c.response && (
-                  <p className="mt-3 whitespace-pre-line break-words rounded-xl bg-white p-4 text-navy">
-                    <b className="mb-2 block">Blue Date support</b>
-                    {c.response}
-                  </p>
-                )}
-              </details>
-            ))
-          )}
-        </section>
       )}
     </TextPage>
   );

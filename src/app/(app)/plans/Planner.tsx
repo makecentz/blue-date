@@ -2,28 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRightIcon,
-  CalendarHeartIcon,
-  ChatTextIcon,
-  ClockIcon,
-  MapPinIcon,
-  PaperPlaneTiltIcon,
-} from "@phosphor-icons/react";
-import { Field, Photo, inputCls } from "@/components/ui";
-import {
-  CalendarTile,
-  CalendarTools,
-  displayTime,
-  panel,
-  primary,
-  quiet,
-  SafetyNote,
-  secondary,
-  useChange,
-  useZone,
-} from "./Schedule";
-import { invite, respond } from "./actions";
+import { ArrowRightIcon, CalendarHeartIcon, CaretLeftIcon, ChatTextIcon, CheckCircleIcon, MapPinIcon, PlusIcon } from "@phosphor-icons/react";
+import { Photo } from "@/components/ui";
+import { CalendarTools, displayTime, panel, primary, quiet, SafetyNote, secondary, useChange, useZone } from "./Schedule";
+import { respond } from "./actions";
+import { DateCover } from "./DateCover";
+import { Invitation } from "./Invitation";
 
 export type Match = { mid: string; person: string; display_name: string; photo: string | null; slots: string[] };
 export type Plan = {
@@ -36,322 +20,199 @@ export type Plan = {
   status: "pending" | "accepted";
 };
 
-function suggest(slot: string) {
-  const start = new Date();
-  const earliest = Date.now() + 2 * 3600_000;
-  start.setHours(slot.endsWith("mornings") ? 10 : slot.endsWith("afternoons") ? 14 : 18, 0, 0, 0);
-  for (let i = 0; i <= 7; i++) {
-    if (+start >= earliest && [0, 6].includes(start.getDay()) === slot.startsWith("Weekend")) break;
-    start.setDate(start.getDate() + 1);
+
+type Decision = "accepted" | "declined" | "cancelled";
+const feedback = { accepted: "Plan confirmed.", declined: "Invitation declined.", cancelled: "Plan cancelled." };
+
+function DateCard({ plan, match, me, started, onChange }: {
+  plan: Plan; match: Match; me: string; started: boolean; onChange: (decision: Decision) => void;
+}) {
+  const { pending, save, status } = useChange();
+  const zone = useZone();
+  function decide(decision: Decision) {
+    save(() => respond(plan.id, decision), "", () => onChange(decision));
   }
-  return new Date(start.getTime() - start.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-}
-
-function Invitation({ plans, matches, initial }: { plans: Plan[]; matches: Match[]; initial: string }) {
-  const [mid, setMatch] = useState(matches.some((m) => m.mid === initial) ? initial : "");
-  const [when, setWhen] = useState("");
-  const [idea, setIdea] = useState("");
-  const [venue, setVenue] = useState("");
-  const { pending, save, status } = useChange();
-  const zone = useZone();
-  const person = matches.find((m) => m.mid === mid);
-  const waiting = plans.some((p) => p.match_id === mid && p.status === "pending");
-  return (
-    <form
-      id="new-plan"
-      className={panel + " scroll-mt-24 space-y-4"}
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!Number.isFinite(Date.parse(when))) return;
-        save(
-          () => invite(mid, idea, venue, new Date(when).toISOString()),
-          "Invitation sent. Your match can respond in Date plans.",
-          () => {
-            setWhen("");
-            setIdea("");
-            setVenue("");
-          },
-        );
-      }}
-    >
-      <h2 className="text-xl font-extrabold tracking-tight">Invite a match</h2>
-      <Field label="Who would you like to meet?">
-        <select
-          required
-          value={mid}
-          className={inputCls}
-          onChange={(e) => {
-            setMatch(e.target.value);
-            setWhen("");
-          }}
-        >
-          <option value="">Choose a match</option>
-          {matches.map((m) => (
-            <option key={m.mid} value={m.mid}>
-              {m.display_name}
-            </option>
-          ))}
-        </select>
-      </Field>
-      {person && (
-        <div className="rounded-2xl bg-mist p-4">
-          <Link
-            href={"/profile/" + person.person}
-            className="flex items-center gap-3 text-sm font-bold hover:underline"
-          >
-            <Photo className="size-10 shrink-0 rounded-full" src={person.photo} name={person.display_name} />
-            <span className="truncate">{person.display_name}</span>
-            <ArrowRightIcon size={18} />
-          </Link>
-          {waiting ? (
-            <p className="mt-2 text-sm">You have a pending invitation together.</p>
-          ) : (
-            <>
-              <p className="mt-3 text-sm">
-                {person.slots.length
-                  ? "You’re both free then. Pick a time to try."
-                  : "No shared slots yet. Ask when they’re free in chat."}
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {person.slots.map((slot) => (
-                  <button
-                    type="button"
-                    className="rounded-full border border-line bg-white px-3 py-2 text-xs font-bold text-blue hover:border-blue"
-                    key={slot}
-                    onClick={() => setWhen(suggest(slot))}
-                  >
-                    {slot}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      )}
-      {!waiting && (
-        <>
-          <Field label="Date idea">
-            <input
-              type="text"
-              className={inputCls}
-              placeholder="What do you have in mind?"
-              value={idea}
-              onChange={(e) => setIdea(e.target.value)}
-              minLength={2}
-              maxLength={80}
-              required
-            />
-          </Field>
-          <div className="flex flex-wrap gap-1.5">
-            {["Coffee", "Lunch break", "Gallery walk", "Dinner"].map((i) => (
-              <button
-                key={i}
-                type="button"
-                aria-pressed={idea === i}
-                onClick={() => setIdea(i)}
-                className="rounded-full bg-ice px-3 py-2 text-xs font-bold text-blue hover:underline aria-pressed:bg-blue aria-pressed:text-white"
-              >
-                {i}
-              </button>
-            ))}
-          </div>
-          <Field label="Public meeting place">
-            <input
-              className={inputCls}
-              placeholder="Venue name, street & city"
-              value={venue}
-              onChange={(e) => setVenue(e.target.value)}
-              required
-              minLength={3}
-              maxLength={160}
-            />
-          </Field>
-          <Field label="Date and time" hint={"Your time zone · " + zone.replaceAll("_", " ")}>
-            <input
-              className={inputCls + " min-w-0 appearance-none"}
-              type="datetime-local"
-              required
-              value={when}
-              onChange={(e) => setWhen(e.target.value)}
-            />
-          </Field>
-          <button className={primary + " w-full"} disabled={pending}>
-            <PaperPlaneTiltIcon size={18} />
-            {pending ? "Sending…" : "Send invitation"}
-          </button>
-        </>
-      )}
-      {status}
-    </form>
-  );
-}
-
-function DateCard({ plan, match, me, started }: { plan: Plan; match: Match; me: string; started: boolean }) {
-  const { pending, save, status } = useChange();
-  const zone = useZone();
   const accepted = plan.status === "accepted";
   const received = !accepted && me !== plan.inviter;
   const [confirm, setConfirm] = useState(false);
+  const [details, setDetails] = useState(false);
+  const [idea, ...lines] = plan.activity.split("\n");
   return (
-    <article className={panel + " min-w-0 [overflow-wrap:anywhere]"}>
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-        <Link
-          href={"/matches/" + plan.match_id}
-          className="flex min-w-0 items-center gap-2 font-bold hover:text-blue"
-        >
-          <Photo src={match.photo} name={match.display_name} className="size-9 shrink-0 rounded-full" />
-          <span className="truncate">{match.display_name}</span>
-          <ChatTextIcon className="shrink-0 text-blue" size={19} />
-        </Link>
-        <span className="rounded-full bg-ice px-3 py-1.5 text-xs font-bold text-blue">
-          {accepted ? (started ? "Recent" : "Confirmed") : received ? "Your turn" : "Invite sent"}
+    <article className="min-w-0 rounded-[28px] border border-line bg-white p-2.5 shadow-card [overflow-wrap:anywhere]">
+      <DateCover idea={idea} className="h-40 p-4 sm:h-52">
+        <span className="inline-flex items-center gap-2 rounded-full bg-[#fff] px-3 py-2 text-xs font-bold text-[#1249db]">
+          {accepted && <CheckCircleIcon size={16} weight="bold" />}
+          {accepted ? started ? "Past date" : "Confirmed" : received ? "Your turn" : "Invite sent"}
         </span>
-      </header>
-      <div className="mt-4 flex items-start gap-4">
-        <CalendarTile starts={plan.starts_at} zone={zone} />
-        <div className="min-w-0 space-y-1.5">
-          <h3 className="text-lg font-extrabold tracking-tight">{plan.activity}</h3>
-          <p className="flex items-start gap-1.5 text-sm">
-            <ClockIcon size={17} className="mt-0.5 shrink-0 text-steel" />
-            {displayTime(plan.starts_at, zone)}
-          </p>
-          <p className="flex items-start gap-1.5 text-sm">
-            <MapPinIcon size={17} className="mt-0.5 shrink-0 text-steel" />
-            {plan.venue}
-          </p>
+      </DateCover>
+      <div className="mx-2 space-y-4 py-4">
+        <div className="flex items-center gap-3 border-b border-line pb-4">
+          <Link href={"/profile/" + match.person} aria-label={"View " + match.display_name}>
+            <Photo src={match.photo} name={match.display_name} className="size-12 rounded-full" />
+          </Link>
+          <div>
+            <h3 className="text-xl font-extrabold tracking-tight">{idea} with {match.display_name}</h3>
+            <p className="text-sm text-steel">{displayTime(plan.starts_at, zone)}</p>
+          </div>
         </div>
-      </div>
-      {!started && (
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          {received ? (
-            <>
-              <button
-                className={primary}
-                disabled={pending}
-                onClick={() => save(() => respond(plan.id, "accepted"), "Plan confirmed.")}
-              >
-                Accept
-              </button>
-              <button
-                className={quiet}
-                disabled={pending}
-                onClick={() => save(() => respond(plan.id, "declined"), "Invitation declined.")}
-              >
-                Decline
-              </button>
-            </>
-          ) : confirm ? (
-            <>
-              <button
-                className={quiet}
-                disabled={pending}
-                onClick={() => save(() => respond(plan.id, "cancelled"), "Plan cancelled.")}
-              >
-                Confirm cancellation
-              </button>
-              <button className={secondary} onClick={() => setConfirm(false)}>
-                Keep plan
-              </button>
-            </>
-          ) : (
-            <button className="py-1 text-sm font-bold text-steel hover:underline" onClick={() => setConfirm(true)}>
-              {accepted ? "Cancel plan" : "Withdraw invitation"}
+        <p className="flex items-center gap-2 text-sm">
+          <MapPinIcon className="shrink-0 text-blue" size={20} weight="fill" /> {plan.venue}
+        </p>
+        {lines.length > 0 && <p className="whitespace-pre-wrap rounded-2xl bg-mist p-3 text-sm">{lines.join("\n")}</p>}
+        {received && (
+          <div className="grid grid-cols-2 gap-2">
+            <button className={primary} disabled={pending} onClick={() => decide("accepted")}>Accept</button>
+            <button className={quiet} disabled={pending} onClick={() => decide("declined")}>Decline</button>
+          </div>
+        )}
+        <div className="flex gap-3">
+          <Link href={"/matches/" + plan.match_id} className={secondary + " flex-1"}>Message <ChatTextIcon size={18} /></Link>
+          {!received && (
+            <button className={quiet + " flex-1"} aria-expanded={details} onClick={() => { setDetails(!details); setConfirm(false); }}>
+              {details ? "Close" : "Details"} <ArrowRightIcon size={18} />
             </button>
           )}
         </div>
-      )}
-      {status}
-      {accepted && (
-        <CalendarTools datePlan id={plan.id} title={plan.activity} venue={plan.venue} starts={plan.starts_at} />
-      )}
+        {status}
+        {details && (
+          <>
+            {accepted && <CalendarTools datePlan id={plan.id} title={idea} venue={plan.venue} starts={plan.starts_at} />}
+            {!started && (confirm ? (
+              <div className="flex flex-wrap gap-2">
+                <button className={quiet} disabled={pending} onClick={() => decide("cancelled")}>Confirm cancellation</button>
+                <button className={secondary} disabled={pending} onClick={() => setConfirm(false)}>Keep plan</button>
+              </div>
+            ) : (
+              <button className="p-2 text-sm font-bold text-steel hover:underline" onClick={() => setConfirm(true)}>
+                {accepted ? "Cancel plan" : "Withdraw invitation"}
+              </button>
+            ))}
+          </>
+        )}
+      </div>
     </article>
   );
 }
 
-export function Planner({
-  matches,
-  plans,
-  me,
-  now,
-  initialMatch,
-  invitesOpen,
-}: {
+export function Planner({ matches, plans, me, photo, now, initialMatch, invitesOpen }: {
   matches: Match[];
   plans: Plan[];
   me: string;
+  photo: string | null;
   now: number;
   initialMatch: string;
   invitesOpen: boolean;
 }) {
   const byId = new Map(matches.map((m) => [m.mid, m]));
-  const upcoming = plans.filter((p) => Date.parse(p.starts_at) > now && byId.has(p.match_id));
-  const recent = plans.filter(
-    (p) => Date.parse(p.starts_at) <= now && p.status === "accepted" && byId.has(p.match_id),
+  const visible = plans.filter((p) => byId.has(p.match_id));
+  const future = visible.filter((p) => Date.parse(p.starts_at) > now);
+  const tabs = {
+    Upcoming: future.filter((p) => p.status === "accepted"),
+    Invites: future.filter((p) => p.status === "pending"),
+    Past: visible.filter((p) => Date.parse(p.starts_at) <= now && p.status === "accepted").reverse(),
+  };
+  const waiting = new Set(tabs.Invites.map((p) => p.match_id));
+  const [tab, setTab] = useState<keyof typeof tabs>(waiting.has(initialMatch) || (!tabs.Upcoming.length && tabs.Invites.length) ? "Invites" : "Upcoming");
+  const [target, setTarget] = useState(waiting.has(initialMatch) ? "" : initialMatch);
+  const [notice, setNotice] = useState("");
+  const changed = (decision: Decision) => {
+    if (decision === "accepted") setTab("Upcoming");
+    setNotice(feedback[decision]);
+    window.scrollTo(0, 0);
+  };
+  const person = byId.get(target);
+  const canInvite = invitesOpen && matches.length > 0;
+  const choose = (mid: string) => {
+    setNotice("");
+    setTarget(mid);
+    window.scrollTo(0, 0);
+  };
+  const start = () => choose(matches.length === 1 && !waiting.has(matches[0].mid) ? matches[0].mid : "choose");
+  const selectMatch = (match: Match) => {
+    if (waiting.has(match.mid)) {
+      setTab("Invites");
+      choose("");
+    } else choose(match.mid);
+  };
+  const pick = (
+    <section className={panel}>
+      <h2 className="text-xl font-extrabold tracking-tight">
+        {!invitesOpen ? "Invitations are paused" : canInvite ? "Who would you like to meet?" : "Find time together"}
+      </h2>
+      {canInvite ? (
+        <div className="mt-2 divide-y divide-line">
+          {matches.map((m) => (
+            <button key={m.mid} className="flex w-full items-center gap-3 py-3 text-left hover:text-blue" onClick={() => selectMatch(m)}>
+              <Photo src={m.photo} name={m.display_name} className="size-12 shrink-0 rounded-full" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-bold">{m.display_name}</span>
+                <span className="text-xs text-steel">{waiting.has(m.mid) ? "View pending invitation" : m.slots.join(" · ") || "Suggest a time"}</span>
+              </span>
+              <ArrowRightIcon size={18} className="shrink-0 text-blue" />
+            </button>
+          ))}
+        </div>
+      ) : (
+        <>
+          <p className="mt-3 text-sm leading-6">{invitesOpen
+            ? "Add your availability so you can see when you and your matches are both free."
+            : "You can still manage existing invitations and message your matches."}</p>
+          <Link className={secondary + " mt-4"} href={invitesOpen ? "/account" : "/matches"}>
+            {invitesOpen ? "Review my availability" : "Go to messages"}
+          </Link>
+        </>
+      )}
+    </section>
   );
-  const list = [...upcoming, ...recent.reverse()];
+  if (person && canInvite && !waiting.has(target)) return (
+    <div id="new-plan">
+      <Invitation key={target} match={person} photo={photo} back={() => choose("")}
+        sent={() => { choose(""); setNotice("Invitation sent. Your match can respond in Plans."); setTab("Invites"); }} />
+    </div>
+  );
+  if (target === "choose" && canInvite) return (
+    <div className="mx-auto max-w-xl space-y-4">
+      <button className={quiet} onClick={() => choose("")}><CaretLeftIcon /> Back to plans</button>
+      {pick}
+    </div>
+  );
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Date plans</h1>
-        <Link href="/events" className={quiet}>
-          Explore events <ArrowRightIcon size={18} />
-        </Link>
+    <div className="space-y-5">
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Your plans</h1>
+        {canInvite && <button className="grid size-11 place-items-center rounded-full border border-line bg-white hover:border-blue" aria-label="Plan a date" onClick={start}><PlusIcon size={22} /></button>}
       </header>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
-          {list.length ? (
-            list.map((p) => (
-              <DateCard
-                key={p.id}
-                plan={p}
-                match={byId.get(p.match_id)!}
-                me={me}
-                started={Date.parse(p.starts_at) <= now}
-              />
-            ))
-          ) : (
-            <section className={panel + " relative isolate overflow-hidden sm:py-10"}>
-              <CalendarHeartIcon
-                className="absolute -right-10 -bottom-8 -z-10 -rotate-12 text-ice"
-                size={240}
-                weight="fill"
-                aria-hidden
-              />
-              <CalendarHeartIcon className="mb-6 text-blue" size={42} weight="duotone" />
-              <h2 className="max-w-sm text-2xl font-extrabold tracking-tight">
-                {matches.length ? "Your calendar is open" : "Make your first match"}
+          <div className="grid grid-cols-3 rounded-[20px] bg-ice p-1">
+            {(Object.keys(tabs) as (keyof typeof tabs)[]).map((name) => (
+              <button key={name} aria-pressed={tab === name} onClick={() => { setTab(name); setNotice(""); }}
+                className="min-h-10 rounded-2xl text-sm font-bold text-steel aria-pressed:bg-white aria-pressed:text-blue aria-pressed:shadow-card">
+                {name}{name === "Invites" && tabs.Invites.length > 0 ? " " + tabs.Invites.length : ""}
+              </button>
+            ))}
+          </div>
+          {notice && <p role="status" className="rounded-2xl bg-ice p-4 text-sm font-bold text-blue">{notice}</p>}
+          {tab === "Past" && <p className="text-sm text-steel">Confirmed dates from the past 30 days</p>}
+          {tabs[tab].length ? tabs[tab].map((p) => (
+            <DateCard key={p.id} plan={p} match={byId.get(p.match_id)!} me={me} started={tab === "Past"} onChange={changed} />
+          )) : (
+            <section className={panel}>
+              <CalendarHeartIcon className="mb-5 text-blue" size={42} weight="duotone" />
+              <h2 className="text-2xl font-extrabold tracking-tight">
+                {tab === "Past" ? "No recent dates" : tab === "Invites" ? "No pending invites" : "Your calendar is open"}
               </h2>
-              <p className="mt-2 max-w-xs text-sm leading-6">
-                {matches.length
-                  ? "Suggest a place and time. Your invitation goes straight to your match’s chat."
-                  : "Once you match, you can compare schedules and send a private invitation here."}
+              <p className="mt-2 max-w-sm text-sm leading-6">
+                {canInvite ? "Compare schedules and suggest a place and time to meet." : "Your confirmed dates and private invitations will appear here."}
               </p>
-              <Link href={matches.length && invitesOpen ? "#new-plan" : "/discover"} className={primary + " mt-5"}>
-                {matches.length && invitesOpen ? "Plan a date" : "Discover people"} <ArrowRightIcon size={17} />
-              </Link>
+              {canInvite ? <button className={primary + " mt-5"} onClick={start}>Plan a date <ArrowRightIcon size={17} /></button>
+                : <Link className={primary + " mt-5"} href="/discover">Discover people <ArrowRightIcon size={17} /></Link>}
             </section>
           )}
           <SafetyNote />
+          <Link className="block py-2 text-center text-sm font-bold text-blue hover:underline" href="/events">Find local events</Link>
         </div>
-        <div className="min-w-0">
-          {matches.length && invitesOpen ? (
-            <Invitation key={initialMatch} matches={matches} plans={upcoming} initial={initialMatch} />
-          ) : (
-            <section className={panel}>
-              <h2 className="text-xl font-extrabold">
-                {invitesOpen ? "Find time together" : "Invitations are paused"}
-              </h2>
-              <p className="mt-3 text-sm leading-6">
-                {invitesOpen
-                  ? "Add your usual days off and free evenings. We’ll highlight the times you and your matches have in common."
-                  : "You can still manage existing invitations and message your matches."}
-              </p>
-              <Link className={secondary + " mt-5"} href={invitesOpen ? "/account" : "/matches"}>
-                {invitesOpen ? "Review my availability" : "Go to messages"}
-              </Link>
-            </section>
-          )}
-        </div>
+        <div className={canInvite ? "hidden lg:block" : ""}>{pick}</div>
       </div>
     </div>
   );

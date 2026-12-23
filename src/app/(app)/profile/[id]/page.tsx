@@ -9,6 +9,7 @@ import {
   HeartIcon,
   MapPinIcon,
   QuotesIcon,
+  SealCheckIcon,
 } from "@phosphor-icons/react/ssr";
 import { VerifiedBadge, btn } from "@/components/ui";
 import { ProfileMedia } from "@/components/ProfileMedia";
@@ -39,7 +40,10 @@ export default async function ProfilePage(props: PageProps<"/profile/[id]">) {
   if (!visible) notFound();
   const self = id === me.id;
   const [a, b] = [me.id, id].sort();
-  const db = createServiceClient();
+  // A local preview can show the authorized public profile without signing media or reading votes.
+  const db = process.env.NODE_ENV === "development" && !process.env.SUPABASE_SERVICE_ROLE_KEY
+    ? null
+    : createServiceClient();
   const [
     { data: p },
     { data: match },
@@ -65,7 +69,9 @@ export default async function ProfilePage(props: PageProps<"/profile/[id]">) {
       .eq("member_id", me.id)
       .eq("target_id", id)
       .maybeSingle(),
-    db.from("blue_date_profile_media").select("*").eq("member", id).eq("status", "approved"),
+    db
+      ? db.from("blue_date_profile_media").select("*").eq("member", id).eq("status", "approved")
+      : { data: [] },
     supabase
       .from("likes")
       .select("kind")
@@ -76,7 +82,7 @@ export default async function ProfilePage(props: PageProps<"/profile/[id]">) {
       .throwOnError(),
   ]);
   if (!p) notFound();
-  const { data: grant } = match
+  const { data: grant } = db && match
     ? await db
         .from("blue_date_album_access")
         .select("match_id")
@@ -89,7 +95,7 @@ export default async function ProfilePage(props: PageProps<"/profile/[id]">) {
   );
   const albums = media.filter((x) => x.kind === "private");
   const intros = media.filter((x) => x.kind !== "private");
-  const counts = d?.poll.length
+  const counts = db && d?.poll.length
     ? await Promise.all(
         [1, 2].map(
           async (choice) =>
@@ -103,7 +109,7 @@ export default async function ProfilePage(props: PageProps<"/profile/[id]">) {
         ),
       )
     : [];
-  const { data: choice } = counts.length
+  const { data: choice } = db && counts.length
     ? await db.from("blue_date_poll_votes").select("choice").eq("user_id", id).eq("voter", me.id).maybeSingle()
     : { data: null };
   const likeId = self || match || priorLike.data ? undefined : id;
@@ -127,25 +133,46 @@ export default async function ProfilePage(props: PageProps<"/profile/[id]">) {
       <div className="@container">
         <Link
           href={self ? "/account" : "/discover"}
-          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-blue"
+          className="mb-5 hidden lg:inline-flex items-center gap-2 text-sm font-bold text-blue"
         >
           <CaretLeftIcon size={15} />
           {self ? "Back to account" : "Back to Discover"}
         </Link>
         <div className="grid items-start gap-6 @3xl:grid-cols-[.9fr_1.1fr]">
           <div className="min-w-0">
-            <ProfileGallery name={p.display_name} photos={p.photos} captions={d?.captions ?? {}} likeId={likeId} />
+            <ProfileGallery name={p.display_name} photos={p.photos} captions={d?.captions ?? {}} likeId={likeId}
+              cover={
+                <div className="lg:hidden">
+                  <div className="absolute inset-x-4 top-3 flex items-start justify-between">
+                    <Link href={self ? "/account" : "/discover"} aria-label={self ? "My account" : "Discover"} className="grid size-11 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md">
+                      <CaretLeftIcon size={21} weight="bold" />
+                    </Link>
+                    {!self && <Favorite id={id} initial={!!fav} />}
+                  </div>
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-[#06122af5] via-[#071b3b80] to-transparent px-5 pt-20 pb-6 text-white">
+                    <h1 className="flex items-center gap-1.5 text-3xl font-extrabold tracking-tight">
+                      <span className="truncate">{p.display_name}, {p.age}</span>
+                      {p.id_verified && <SealCheckIcon aria-label="Verified" size={23} weight="fill" className="shrink-0 text-sky-400" />}
+                    </h1>
+                    <p className="mt-1.5 flex items-center gap-1 truncate text-sm font-medium">
+                      <MapPinIcon size={16} weight="fill" className="shrink-0" />
+                      <span className="truncate">{p.city}, {p.state}{(d?.occupation || p.trade) && " · " + (d?.occupation || p.trade)}</span>
+                    </p>
+                  </div>
+                </div>
+              }
+            />
           </div>
-          <div className="min-w-0 space-y-5 break-words">
+          <div className="min-w-0 break-words max-lg:flex max-lg:flex-col max-lg:gap-5 lg:space-y-5">
             <section className={panel}>
-              <div className="mb-3 flex items-start justify-between gap-2">
+              <div className="mb-3 hidden lg:flex items-start justify-between gap-2">
                 <h1 className="min-w-0 text-3xl font-extrabold tracking-tight">
                   {p.display_name}, {p.age}
                 </h1>
                 {!self && <Favorite id={id} initial={!!fav} />}
               </div>
               <div className="flex flex-wrap gap-2">
-                {p.id_verified && <VerifiedBadge />}
+                {p.id_verified && <span className="max-lg:hidden"><VerifiedBadge /></span>}
                 {p.trade_verified && <VerifiedBadge trade />}
                 {p.is_vip && (
                   <span className="rounded-full bg-amber px-2 py-0.5 text-[11px] font-extrabold text-ink">
@@ -153,14 +180,14 @@ export default async function ProfilePage(props: PageProps<"/profile/[id]">) {
                   </span>
                 )}
               </div>
-              <div className="mt-5 grid gap-3 text-sm font-medium">
-                <p className="flex items-center gap-2">
+              <div className="grid gap-3 text-sm font-medium lg:mt-5">
+                <p className="hidden lg:flex items-center gap-2">
                   <MapPinIcon size={19} className="shrink-0 text-blue" />
                   {p.city}, {p.state}
                 </p>
                 {(d?.occupation || p.trade) && (
-                  <p className="flex items-center gap-2">
-                    <BriefcaseIcon size={19} className="shrink-0 text-blue" />
+                  <p className="hidden lg:flex items-center gap-2">
+                  <BriefcaseIcon size={19} className="shrink-0 text-blue" />
                     {d?.occupation || p.trade}
                   </p>
                 )}
@@ -177,7 +204,7 @@ export default async function ProfilePage(props: PageProps<"/profile/[id]">) {
                   </p>
                 )}
               </div>
-              <div className="mt-6 border-t border-line pt-5">
+              <div className="mt-4 border-t border-line pt-4">
                 {self ? (
                   <Link href="/account/edit" className={btn.primary}>
                     Edit my profile
@@ -194,8 +221,8 @@ export default async function ProfilePage(props: PageProps<"/profile/[id]">) {
               </div>
             </section>
             {!!times?.length && (
-              <section className="rounded-3xl bg-ice p-5 text-navy">
-                <h2 className={heading + " flex items-center gap-2"}>
+              <section className="rounded-2xl bg-ice px-4 py-3 text-navy max-lg:-order-2">
+                <h2 className="mb-1 flex items-center gap-2 font-extrabold">
                   <CalendarBlankIcon size={22} />
                   {self ? "My date availability" : "When you’re both free"}
                 </h2>
@@ -204,10 +231,11 @@ export default async function ProfilePage(props: PageProps<"/profile/[id]">) {
               </section>
             )}
             {(p.bio || d?.interests.length || intros.length > 0) && (
-              <section className={panel}>
+              <section className={panel + " max-lg:-order-1 max-lg:border-0 max-lg:bg-transparent max-lg:p-0"}>
                 <h2 className={heading}>About me</h2>
                 {p.bio && <p className="whitespace-pre-line leading-relaxed">{p.bio}</p>}
-                <div className="mt-4 flex flex-wrap gap-2">
+                {!!d?.interests.length && <h2 className="mt-5 text-lg font-extrabold tracking-tight">A few favorites</h2>}
+                <div className="mt-2 flex flex-wrap gap-2">
                   {d?.interests.map((i) => (
                     <span
                       key={i}
@@ -230,7 +258,7 @@ export default async function ProfilePage(props: PageProps<"/profile/[id]">) {
                 ))}
               </section>
             )}
-            {d?.poll.length === 3 && (
+            {counts.length > 0 && d?.poll.length === 3 && (
               <section className={panel}>
                 <h2 className={heading}>{d.poll[0]}</h2>
                 <form action={vote.bind(null, id, d.poll)} className="space-y-2">

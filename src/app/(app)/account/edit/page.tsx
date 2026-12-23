@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { requireMember } from "@/lib/session";
 import { type Details } from "@/lib/profile-details";
 import Editor from "./Editor";
@@ -28,28 +27,23 @@ export default async function EditPage() {
     availability,
   } = profile;
   return (
-    <>
-      <Link className="text-sm font-bold text-blue" href="/account">
-        Back to account
-      </Link>
-      <h1 className="mt-3 mb-6 text-3xl font-extrabold tracking-tight">Edit profile</h1>
-      <Editor
-        member={{
-          photos,
-          display_name,
-          trade,
-          city,
-          state,
-          bio,
-          interested_in,
-          relationship_goal,
-          wants_kids,
-          prompts,
-          schedule,
-          availability,
-        }}
-        details={data}
-      />
-    </>
+    <Editor
+      previewOnly={process.env.NODE_ENV === "development" && !process.env.SUPABASE_SERVICE_ROLE_KEY}
+      member={{
+        photos,
+        display_name,
+        trade,
+        city,
+        state,
+        bio,
+        interested_in,
+        relationship_goal,
+        wants_kids,
+        prompts,
+        schedule,
+        availability,
+      }}
+      details={data}
+    />
   );
 }

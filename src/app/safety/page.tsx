@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { ShieldCheckIcon, HandPalmIcon, MapPinIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
+import Image from "next/image";
+import ideas from "../(app)/home/date-ideas.png";
+import { CarIcon, UsersIcon, FlagIcon, ProhibitIcon, CaretRightIcon, ShieldCheckIcon, HandPalmIcon, MapPinIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
 import { TextPage } from "@/components/TextPage";
 import { btn } from "@/components/ui";
 
@@ -8,10 +10,42 @@ export const metadata = { title: "Safety" };
 export default function SafetyPage() {
   return (
     <TextPage title="Stay safe">
-      <p>
-        If a conversation makes you uncomfortable, you can leave it at any time. Use the report button on a profile
-        to tell us what happened and block further contact.
-      </p>
+      <div className="relative isolate aspect-[1.75] max-h-72 overflow-hidden rounded-[26px] bg-navy text-white shadow-card">
+        <Image alt="" src={ideas} sizes="(min-width: 768px) 1440px, 200vw" className="absolute top-1/2 left-0 -z-10 w-[202%] max-w-none -translate-y-[75%]" />
+        <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[#03183bea] to-transparent px-5 pt-20 pb-5">
+          <p className="text-[11px] font-bold tracking-[0.15em] uppercase">First dates</p>
+          <p className="text-2xl font-extrabold tracking-tight">Meet in a public place</p>
+        </div>
+      </div>
+      <h2>Before you meet</h2>
+      <div className="divide-y divide-line rounded-3xl border border-line bg-white px-4">
+        {([
+          [UsersIcon, "Tell a friend", "Share your plans with someone you trust."],
+          [CarIcon, "Plan your own ride", "Keep your home address private."],
+          [HandPalmIcon, "Trust your instincts", "It’s okay to leave at any time."],
+        ] as const).map(([Icon, label, detail]) => (
+          <div key={label} className="flex items-center gap-3 py-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ice text-blue"><Icon size={21} /></span>
+            <div><p className="text-sm font-extrabold">{label}</p><p className="text-xs leading-5 text-steel">{detail}</p></div>
+          </div>
+        ))}
+      </div>
+      <h2>Get help</h2>
+      <div className="divide-y divide-line rounded-3xl border border-line bg-white px-4">
+        <Link className="flex min-h-16 items-center gap-3 text-sm font-bold" href="/support?topic=Safety#new">
+          <FlagIcon size={21} className="text-blue" /> Report a safety concern <CaretRightIcon className="ml-auto" />
+        </Link>
+        <details>
+          <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 text-sm font-bold">
+            <ProhibitIcon size={21} className="text-blue" /> Block a member <CaretRightIcon className="ml-auto" />
+          </summary>
+          <p>
+            If a conversation makes you uncomfortable, you can leave it at any time. Use the report button on a profile
+            to tell us what happened and block further contact.
+          </p>
+          <Link className="my-4 block text-sm font-bold text-blue" href="/settings#blocked">Manage blocked profiles</Link>
+        </details>
+      </div>
       <div className="rounded-2xl bg-ice p-5 text-navy">
         <p className="flex items-center gap-2 font-bold">
           <WarningCircleIcon size={22} /> Immediate danger
@@ -62,7 +96,7 @@ export default function SafetyPage() {
         arrange your own way home.
       </p>
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
-        <Link href="/support?topic=Safety" className={btn.primary}>
+        <Link href="/support?topic=Safety#new" className={btn.primary}>
           Get safety support
         </Link>
         <Link href="/guidelines" className="font-bold text-blue">

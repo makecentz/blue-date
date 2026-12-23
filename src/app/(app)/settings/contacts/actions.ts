@@ -8,6 +8,7 @@ type Result = { done: boolean; message: string };
 
 export async function changeExclusions(_previous: Result, form: FormData): Promise<Result> {
   const { profile, user } = await requireMember();
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return { done: false, message: "Contact hiding is unavailable here." };
   const admin = createServiceClient();
   const operation = form.get("operation");
   const failure = { done: false, message: "Couldn’t update your private list. Please try again." };

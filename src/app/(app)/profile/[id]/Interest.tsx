@@ -6,8 +6,9 @@ type Intent = "like" | "pass" | "hello";
 type State = {
   liked: boolean;
   busy: boolean;
+  matched: boolean;
   begin: (intent: Intent) => boolean;
-  finish: (success: boolean) => void;
+  finish: (success: boolean, matched?: boolean) => void;
 };
 const Interest = createContext<State | null>(null);
 
@@ -17,22 +18,26 @@ export function InterestProvider({ sent, children }: { sent: boolean; children: 
   const lock = useRef<Intent | null>(null);
   const [busy, setBusy] = useState(false);
   const [liked, setLiked] = useState(false);
+  const [matched, setMatched] = useState(false);
   const [closed, setClosed] = useState(false);
   return (
     <Interest.Provider
       value={{
-        busy: busy || closed,
+        busy: busy || closed || matched,
+        matched,
         liked: liked || sent,
         begin(intent) {
-          if (lock.current || closed || (intent !== "hello" && (liked || sent))) return false;
+          if (lock.current || closed || matched || (intent !== "hello" && (liked || sent))) return false;
           lock.current = intent;
           setBusy(true);
           return true;
         },
-        finish(success) {
+        finish(success, mutual) {
           if (success) {
-            if (lock.current === "like") setLiked(true);
-            else setClosed(true);
+            if (lock.current === "like") {
+              setLiked(true);
+              if (mutual === true) setMatched(true);
+            } else setClosed(true);
           }
           lock.current = null;
           setBusy(false);

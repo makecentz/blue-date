@@ -18,3 +18,13 @@ Open this directory in Android Studio or set `JAVA_HOME` to its JBR and `ANDROID
 For an update, increment versionCode and versionName. Run `./gradlew :app:assembleRelease :app:lintRelease`. On the signing machine the Gradle project reads `~/.android/blue-date-beta/beta.p12` and `~/.android/blue-date-beta/signing.properties` (password property, same key and store password, alias blue-date-beta). Keep both private and back them up securely. Without them this build produces an unsigned APK. Verify with `apksigner verify --print-certs` and compare the certificate SHA-256 with the [hosted association](https://blue-date-git-beta-ecomexperts.vercel.app/.well-known/assetlinks.json) before distributing. Never commit the key or upload the password.
 
 Run `npm test` at the repository root for route, email and private offline/notification tests. The Android manifest, strings, shortcuts, public/.well-known/assetlinks.json and tests/android.test.mjs must agree on the beta origin and package. The APK is a sideloaded test build. A Play version needs a release identity, Play signing association, a [Play-compliant payment flow](https://support.google.com/googleplay/android-developer/answer/9858738) and a store policy review before publication.
+
+## Live emulator preview
+
+For the screen index see [SCREENS.md](SCREENS.md). Keep the Android emulator running while editing.
+
+1. Start the web development server at the repository root with `npm run dev -- --hostname 127.0.0.1 --port 3100`. Configure the public Supabase variables locally.
+2. Connect the emulator with `adb reverse tcp:3100 tcp:3100`.
+3. Open the android directory in Android Studio, select debug and run the app. Blue Date Live loads /home in a separate WebView. The signed beta uses the deployed site.
+4. With local email delivery disabled, request an unused test code from the hosted beta for the same Supabase project. Choose **Use a Blue Date Beta email code** in Blue Date Live. Keep the email link unopened until the code is used.
+5. Local changes appear through Fast Refresh. The Android system picker grants access only to files selected by the user. Uploads, identity and billing still require the hosted server configuration.

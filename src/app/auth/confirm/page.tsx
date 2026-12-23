@@ -39,7 +39,7 @@ export default function ConfirmEmail() {
     try {
       const { error } = await createClient().auth.setSession(tokens.current);
       if (error) return setFailed(true);
-      window.location.replace("/discover");
+      window.location.replace("/home");
     } catch {
       setFailed(true);
     } finally {

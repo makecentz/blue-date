@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowRightIcon,
   BellIcon,
   CalendarHeartIcon,
   ChatCircleTextIcon,
@@ -15,6 +14,9 @@ import {
   HeartStraightIcon,
   TicketIcon,
 } from "@phosphor-icons/react";
+import { Photo } from "@/components/ui";
+import { nowMs } from "@/lib/plans";
+import { useZone } from "@/app/(app)/plans/Schedule";
 import { createClient } from "@/lib/supabase/client";
 import { showBrowserAlert } from "@/app/(app)/notifications/browser-alert";
 import { categories, type Activity, type Feed, browserKey } from "@/app/(app)/notifications/model";
@@ -26,6 +28,14 @@ const icons = {
   matches: HeartStraightIcon,
   plans: CalendarHeartIcon,
   events: TicketIcon,
+};
+const hints = {
+  likes: "See your latest likes.",
+  messages: "Open the conversation.",
+  views: "Review profile activity.",
+  matches: "Start a conversation.",
+  plans: "Review your date plans.",
+  events: "Browse local events.",
 };
 const changed = "blue-date:alerts";
 
@@ -64,25 +74,38 @@ async function maybeAlert(feed: Feed, previous: Feed | null, openFeed: () => voi
 export function ActivityList({
   data,
   compact = false,
+  photos = {},
   onClose,
 }: {
   data: Feed;
   compact?: boolean;
+  photos?: Record<string, string>;
   onClose?: () => void;
 }) {
+  const [onlyUnread, setOnlyUnread] = useState(false);
+  const zone = useZone();
+  const formatDay = new Intl.DateTimeFormat("en-US", { timeZone: zone });
+  const today = formatDay.format(new Date(nowMs()));
   const [selected, setSelected] = useState<"all" | keyof typeof categories>("all");
   const [failure, setFailure] = useState(false);
   const [pending, start] = useTransition();
   const count = data.items.filter((i) => unread(i, data.seen)).length;
   const items = data.items
     .filter((i) => selected === "all" || i.category === selected)
+    .filter((i) => !onlyUnread || unread(i, data.seen))
     .slice(0, compact ? 5 : 100);
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2 p-4 sm:p-5">
-        <h2 className="font-extrabold">
-          {compact ? "Notifications" : count ? count + " unread" : "All caught up"}
-        </h2>
+      <div className={"flex flex-wrap items-center justify-between gap-2 " + (compact ? "p-4 sm:p-5" : "pb-3")}>
+        {compact ? <h2 className="font-extrabold">Notifications</h2> : (
+          <select aria-label="Filter activity" value={selected} onChange={(e) => setSelected(e.target.value as typeof selected)}
+            className="min-h-10 rounded-full border border-line bg-white px-3 text-sm font-bold">
+            <option value="all">All activity</option>
+            {(Object.keys(categories) as (keyof typeof categories)[]).map((key) => (
+              <option value={key} key={key}>{categories[key]}</option>
+            ))}
+          </select>
+        )}
         {count > 0 && (
           <button
             disabled={pending}
@@ -107,20 +130,56 @@ export function ActivityList({
         </p>
       )}
       {!compact && (
-        <div className="flex flex-wrap gap-2 px-4 pb-4 sm:px-5">
-          {(["all", ...Object.keys(categories)] as ("all" | keyof typeof categories)[]).map((k) => (
-            <button
-              key={k}
-              aria-pressed={selected === k}
-              className="rounded-full border border-line px-3 py-2 text-xs font-bold hover:bg-ice aria-pressed:border-blue aria-pressed:bg-blue aria-pressed:text-white"
-              onClick={() => setSelected(k)}
-            >
-              {k === "all" ? "All" : categories[k]}
-            </button>
-          ))}
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 rounded-[20px] bg-ice p-1">
+            {([false, true] as const).map((only) => (
+              <button key={String(only)} aria-pressed={onlyUnread === only} onClick={() => setOnlyUnread(only)}
+                className="min-h-10 rounded-2xl text-sm font-bold text-steel aria-pressed:bg-white aria-pressed:text-blue aria-pressed:shadow-card">
+                {only ? "Unread " + count : "All"}
+              </button>
+            ))}
+          </div>
+          {(["Today", "Earlier"] as const).map((group) => {
+            const rows = items.filter((i) => (formatDay.format(new Date(i.happened_at)) === today) === (group === "Today"));
+            if (!rows.length) return null;
+            return (
+              <section key={group}>
+                <h2 className="mb-3 text-xl font-extrabold tracking-tight">{group}</h2>
+                <ul className={group === "Today" ? "space-y-3" : "divide-y divide-line rounded-3xl border border-line bg-white shadow-card"}>
+                  {rows.map((item, i) => {
+                    const Icon = icons[item.category];
+                    const fresh = unread(item, data.seen);
+                    const photo = photos[item.destination];
+                    const date = new Date(item.happened_at);
+                    const mins = Math.max(0, Math.floor((nowMs() - date.getTime()) / 60000));
+                    return (
+                      <li key={item.happened_at + item.category + i} className={group === "Today" ? "rounded-3xl border border-line bg-white shadow-card" : ""}>
+                        <Link href={item.destination} onClick={onClose} className="flex min-h-20 items-center gap-3 rounded-3xl px-4 py-3 transition hover:bg-ice">
+                          {photo ? <Photo className="size-12 shrink-0 rounded-full" src={photo} name={item.label} /> :
+                            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ice text-blue">
+                              <Icon size={21} weight="duotone" />
+                            </span>}
+                          <div className="min-w-0 flex-1">
+                            <p className={"text-[15px] [overflow-wrap:anywhere] " + (fresh ? "font-extrabold" : "font-bold")}>{item.label}</p>
+                            <p className="mt-0.5 text-[13px] text-steel">{hints[item.category]}</p>
+                          </div>
+                          {fresh && <span className="sr-only">Unread</span>}
+                          <time className={"shrink-0 text-xs " + (fresh ? "font-bold text-blue" : "text-steel")} dateTime={item.happened_at}
+                            suppressHydrationWarning title={date.toLocaleString("en-US", { timeZone: zone })}>
+                            {group === "Earlier" ? date.toLocaleString("en-US", { month: "short", day: "numeric", timeZone: zone })
+                              : mins < 1 ? "Now" : mins < 60 ? mins + "m" : Math.floor(mins / 60) + "h"}
+                          </time>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
         </div>
       )}
-      {items.length ? (
+      {items.length ? compact && (
         <ul className="divide-y divide-line border-t border-line">
           {items.map((item, n) => {
             const Icon = icons[item.category];
@@ -157,7 +216,6 @@ export function ActivityList({
                       <span className="sr-only">Unread</span>
                     </span>
                   )}
-                  {!compact && <ArrowRightIcon size={17} className="text-steel" />}
                 </Link>
               </li>
             );
@@ -167,7 +225,7 @@ export function ActivityList({
         <div className="border-t border-line px-5 py-9 text-center">
           <BellIcon className="mx-auto text-blue" size={32} weight="duotone" />
           <p className="mt-3 font-bold">
-            No recent {selected === "all" ? "activity" : categories[selected].toLowerCase()}
+            {onlyUnread ? "No unread" : "No recent"} {selected === "all" ? "activity" : categories[selected].toLowerCase()}
           </p>
           <p className="mt-1 text-sm text-steel">Choose what shows up in Settings.</p>
         </div>
@@ -279,7 +337,7 @@ export function NotificationsBell() {
   );
 }
 
-export function NotificationCenter({ initial }: { initial: Feed }) {
+export function NotificationCenter({ initial, photos }: { initial: Feed; photos?: Record<string, string> }) {
   const [data, setData] = useState(initial);
   useEffect(() => {
     let live = true;
@@ -295,5 +353,5 @@ export function NotificationCenter({ initial }: { initial: Feed }) {
       window.removeEventListener(changed, refresh);
     };
   }, [initial.member]);
-  return <ActivityList data={data} />;
+  return <ActivityList data={data} photos={photos} />;
 }

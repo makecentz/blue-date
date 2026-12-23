@@ -10,21 +10,21 @@ export const metadata = { title: "Sign in or join" };
 
 export default async function LoginPage(props: PageProps<"/login">) {
   const sp = await props.searchParams;
-  const raw = typeof sp.next === "string" ? sp.next : "/discover";
+  const raw = typeof sp.next === "string" ? sp.next : "/home";
   const next =
     raw.startsWith("/") &&
     !raw.startsWith("//") &&
     !raw.includes("\\") &&
     !Array.from(raw).some((c) => c.charCodeAt(0) < 32)
       ? raw
-      : "/discover";
+      : "/home";
   const { user } = await getSession();
   if (user) redirect(next);
 
   return (
     <div className="min-h-dvh bg-white">
       <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-5 sm:px-8 lg:px-12">
-        <header className="flex items-center justify-between py-5 sm:py-7">
+        <header className="hidden items-center justify-between py-7 md:flex">
           <Logo />
           <Link
             href="/support"
@@ -33,9 +33,9 @@ export default async function LoginPage(props: PageProps<"/login">) {
             <QuestionIcon size={19} /> Need help?
           </Link>
         </header>
-        <main className="grid flex-1 items-center gap-10 py-5 md:grid-cols-[1fr_1.04fr] md:pb-10 lg:gap-16">
-          <div className="mx-auto w-full min-w-0 max-w-md py-4 sm:py-10">
-            <LoginForm signup={sp.mode === "signup"} expired={!!sp.expired} />
+        <main className="grid flex-1 items-center gap-10 md:grid-cols-[1fr_1.04fr] md:pt-5 md:pb-10 lg:gap-16">
+          <div className="mx-auto w-full min-w-0 max-w-md md:py-10">
+            <LoginForm next={next} signup={sp.mode === "signup"} expired={!!sp.expired} />
           </div>
           <div className="relative isolate hidden h-full max-h-[48rem] min-h-[34rem] overflow-hidden rounded-[2.5rem] bg-ice md:block">
             <Image

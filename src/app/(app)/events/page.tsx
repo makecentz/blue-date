@@ -6,11 +6,12 @@ export const metadata = { title: "Local events" };
 
 export default async function EventsPage() {
   const { supabase, profile } = await requireMember();
+  const now = nowMs();
   const [events, totals, feature] = await Promise.all([
     supabase
       .from("blue_date_events")
       .select("*")
-      .gt("starts_at", new Date(nowMs()).toISOString())
+      .gt("starts_at", new Date(now).toISOString())
       .order("starts_at"),
     supabase.rpc("blue_date_event_totals"),
     supabase.from("blue_date_community_settings").select("enabled").eq("key", "rsvps").single(),
@@ -30,6 +31,8 @@ export default async function EventsPage() {
     .filter((e) => !e.cancelled || e.attending);
   return (
     <Events
+      me={profile.id}
+      now={now}
       listings={rows as EventCard[]}
       city={profile.city}
       state={profile.state}

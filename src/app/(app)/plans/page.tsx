@@ -12,7 +12,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
     supabase
       .from("blue_date_plans")
       .select("id,match_id,activity,venue,status,starts_at,inviter")
-      .gte("starts_at", new Date(now - 24 * 3600_000).toISOString())
+      .gte("starts_at", new Date(now - 30 * 86400_000).toISOString())
       .in("status", ["pending", "accepted"])
       .order("starts_at"),
     supabase.from("blue_date_community_settings").select("enabled").eq("key", "date_invites").single(),
@@ -30,6 +30,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
       matches={matches.data as Match[]}
       plans={plans.data as Plan[]}
       me={profile.id}
+      photo={profile.photos?.[0] ?? null}
       now={now}
       initialMatch={typeof params.match === "string" ? params.match : ""}
       invitesOpen={feature.data.enabled}

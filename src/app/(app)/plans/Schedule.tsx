@@ -44,10 +44,10 @@ export function useChange() {
   return { pending, save, status };
 }
 
-export const panel = "rounded-3xl border border-line bg-white p-5 sm:p-6";
+export const panel = "rounded-3xl border border-line bg-white p-5 shadow-card sm:p-6";
 export const action =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition active:scale-[.98] disabled:opacity-50 disabled:cursor-not-allowed ";
-export const primary = action + "bg-blue text-white hover:bg-blue-600";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition active:scale-[.98] disabled:opacity-50 disabled:cursor-not-allowed ";
+export const primary = action + "bg-linear-to-br from-[#3d81ff] via-[#205eff] to-[#1344c9] text-white shadow-[0_9px_19px_-7px_#124eff70] hover:brightness-95";
 export const secondary = action + "bg-ice text-blue hover:ring-1 hover:ring-blue";
 export const quiet = action + "border border-line text-ink hover:bg-mist";
 
