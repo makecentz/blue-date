@@ -1,13 +1,14 @@
 export type Decision = "pass" | "like" | "super";
 
-// Make the threshold proportional for narrow screens without penalizing wide ones.
+// Require a deliberate sideways movement, even when someone flicks up the page.
+// Paid actions must never be triggered by a gesture.
 export function swipeThreshold(width: number) {
-  return Math.max(64, Math.min(110, Math.round(width * 0.25)));
+  return Math.max(64, Math.min(110, width * 0.24));
 }
 
-export function swipeDecision(dx: number, dy: number, width: number): "pass" | "like" | null {
-  if (Math.abs(dx) < swipeThreshold(width) || Math.abs(dx) <= Math.abs(dy) * 1.4) return null;
-  return dx < 0 ? "pass" : "like";
+export function swipeDecision(dx: number, dy: number, width: number) {
+  if (Math.abs(dx) < swipeThreshold(width) || Math.abs(dx) < Math.abs(dy) * 1.25) return null;
+  return dx > 0 ? "like" : "pass";
 }
 
 export function isMutualMatch(kind: Decision, serverMatched?: boolean) {
@@ -17,7 +18,6 @@ export function isMutualMatch(kind: Decision, serverMatched?: boolean) {
 export type View = "Swipe" | "List" | "Grid";
 
 export function discoveryView(saved: boolean, mobile: boolean, preferred: string | null): View {
-  if (preferred === "List" || preferred === "Grid") return preferred;
-  if (!saved && (preferred === "Swipe" || mobile)) return "Swipe";
-  return "Grid";
+  if (preferred === "Grid" || preferred === "List" || (preferred === "Swipe" && !saved)) return preferred;
+  return !saved && mobile ? "Swipe" : "Grid";
 }

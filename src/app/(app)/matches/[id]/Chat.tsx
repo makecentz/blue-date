@@ -225,10 +225,6 @@ export function Chat({
     setSearch("");
     setError("");
   }
-  function toggleMedia() {
-    close();
-    if (tool !== "media") setTool("media");
-  }
   function sent(m: Msg) {
     setMessages((prev) => merge(prev, [m]));
     close();
@@ -335,6 +331,10 @@ export function Chat({
       setMessages((prev) => merge(prev, data));
     }
   }
+  function toggleMedia() {
+    close();
+    if (tool !== "media") setTool("media");
+  }
   const matchInfo = (
     <>
       {slots.length > 0 && (
@@ -366,10 +366,10 @@ export function Chat({
               className={"size-10 shrink-0 rounded-full" + (callsEnabled ? " @max-[370px]:hidden" : "")}
             />
             <div className="min-w-0">
-              <p className="flex items-center gap-1 font-extrabold">
-                <span className="truncate">{other.display_name}</span>
-                {other.id_verified && <SealCheckIcon size={17} weight="fill" aria-label="Verified" className="shrink-0 text-blue" />}
-              </p>
+              <div className="flex items-center gap-1">
+                <p className="truncate font-extrabold">{other.display_name}</p>
+                {other.id_verified && <SealCheckIcon size={18} weight="fill" className="shrink-0 text-blue" aria-label="Verified" />}
+              </div>
               <p className="truncate text-xs text-steel" aria-live="polite" suppressHydrationWarning>
                 {typing ? "Typing…" : "Connected " + new Date(thread.matched_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
               </p>
@@ -489,6 +489,16 @@ export function Chat({
             </button>
           </form>
         )}
+        {!!slots.length && !tool && (
+          <Link href={planHref}
+            className="mx-4 mt-3 flex items-start gap-2.5 rounded-2xl bg-ice p-3 text-sm text-blue @5xl:hidden [@media(max-height:600px)]:hidden">
+            <CalendarPlusIcon size={21} weight="duotone" className="mt-0.5 shrink-0" />
+            <div>
+              <strong className="block text-ink">You’re both free on {slots[0].toLowerCase()}.</strong>
+              <span className="mt-0.5 flex items-center gap-1 text-xs font-bold">Find a time <ArrowRightIcon weight="bold" /></span>
+            </div>
+          </Link>
+        )}
         {offline && (
           <p role="status" className="bg-amber/15 px-4 py-2 text-xs font-semibold">
             Reconnecting to live chat. Messages may be delayed.
@@ -499,20 +509,10 @@ export function Chat({
             Never send money or gift cards to a match. Read safety tips.
           </Link>
         )}
-        {!!slots.length && !tool && (
-          <Link href={planHref}
-            className="mx-3 mt-3 flex items-center gap-3 rounded-2xl bg-ice p-3 text-sm text-blue @2xl:mx-5">
-            <CalendarPlusIcon className="shrink-0" size={22} weight="duotone" />
-            <span>
-              <strong className="block text-ink">You’re both free on {slots[0].toLowerCase()}.</strong>
-              <span className="inline-flex items-center gap-1 text-xs font-bold">Find a time for coffee <ArrowRightIcon size={14} /></span>
-            </span>
-          </Link>
-        )}
         <div
           ref={scroller}
           role="log"
-          className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 py-5 @2xl:px-5"
+          className="min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain bg-white px-4 py-3 @2xl:px-5"
         >
           {results ? (
             <p className="text-center text-xs text-steel">

@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowClockwiseIcon, CheckCircleIcon, ClockIcon, ShieldCheckIcon, IdentificationCardIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
+import { ArrowClockwiseIcon, ArrowRightIcon, BriefcaseIcon, CheckCircleIcon, ClockIcon, HourglassMediumIcon, ImagesIcon, ShieldCheckIcon, SparkleIcon, UserCircleIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
 import { Logo, btn } from "@/components/ui";
-import { getSession, isStaffOwner } from "@/lib/session";
+import { getSession } from "@/lib/session";
+
 
 export const metadata = { title: "Application status" };
 
 export default async function PendingPage() {
   const { user, profile, supabase } = await getSession();
   if (!user) redirect("/login");
-  if (isStaffOwner(user)) redirect("/admin");
   if (!profile) redirect("/onboarding");
   if (profile.status === "approved") redirect("/home");
 
@@ -25,96 +25,107 @@ export default async function PendingPage() {
     : { data: null };
   const needsProof = profile.gender === "man" || !!proof;
   const missingProof = needsProof && !profile.trade_verified && (!proof || proof.status === "rejected");
-  const testMode = /^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? "");
-  const status = rejected ? "Your profile isn’t active" : !profile.id_verified ? "One more step" : "You’re in review";
-  const HeroIcon = rejected ? WarningCircleIcon : profile.id_verified ? ClockIcon : ShieldCheckIcon;
+  const BannerIcon = rejected ? WarningCircleIcon : HourglassMediumIcon;
   return (
     <div className="min-h-dvh bg-mist px-5 pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8">
-      <header className="mx-auto flex max-w-lg items-center justify-between py-3 md:max-w-5xl md:py-6">
+      <header className="mx-auto flex min-h-[67px] max-w-5xl items-center justify-between md:py-6">
         <Logo />
-        <form action="/auth/signout" method="post">
-          <button className="min-h-11 text-sm font-bold text-blue">Sign out</button>
-        </form>
+        <div className="flex items-center gap-4 text-sm font-bold text-blue">
+          <Link href="/support" className="py-3">Help</Link>
+          <form action="/auth/signout" method="post">
+            <button className="min-h-11 text-steel">Sign out</button>
+          </form>
+        </div>
       </header>
-      <main className="mx-auto mt-3 grid max-w-lg gap-5 md:my-14 md:max-w-5xl md:grid-cols-[.9fr_1.1fr] md:gap-0 md:overflow-hidden md:rounded-[2rem] md:bg-white md:shadow-card">
-        <section className="relative isolate flex flex-col justify-center overflow-hidden rounded-[1.875rem] bg-linear-to-br from-[#4084ff] via-blue to-[#1039ae] p-6 text-white shadow-card md:rounded-none md:p-10 lg:p-12">
-          <div aria-hidden className="absolute -top-32 -right-28 -z-10 size-80 rounded-full border-[38px] border-white/10" />
-          <div className="mb-4 grid size-14 place-items-center rounded-full border border-white/30 bg-white/20">
-            <HeroIcon weight="duotone" size={32} />
+      <main className="mx-auto mt-[clamp(1.125rem,5svh,2.625rem)] grid max-w-md gap-6 md:mt-[10vh] md:max-w-5xl md:grid-cols-2 md:gap-10">
+        <section>
+          <div className="relative isolate flex min-h-[183px] flex-col items-start justify-center gap-4 overflow-hidden rounded-[25px] bg-[radial-gradient(80%_155%_at_85%_10%,#338aff,transparent_70%),linear-gradient(138deg,#255fff_10%,#1039c0_75%,#09255b_120%)] p-6 text-white shadow-[0_14px_25px_-13px_#1c58e78c] md:min-h-64 md:p-9">
+            <div aria-hidden className="absolute top-[43%] left-[83%] -z-10 size-32 -translate-1/2 rounded-full border border-white/25 shadow-[0_0_85px_25px_#6bdcff80]">
+              {[170, 216, 264, 316].map((width) => <span key={width} className="absolute top-1/2 left-1/2 aspect-square -translate-1/2 rounded-full border border-white/20" style={{ width }} />)}
+            </div>
+            <SparkleIcon size={21} weight="fill" className="absolute top-5 right-7 text-cyan-100" />
+            <BannerIcon weight="duotone" size={38} />
+            <h1 className="max-w-xs text-[2.0625rem] leading-[1.1] font-extrabold tracking-[-.045em] text-balance md:text-[2.625rem]">
+              {rejected ? "Your profile isn’t active" : "We’re reviewing your profile"}
+            </h1>
           </div>
-          <p className="text-xs font-bold uppercase tracking-wider text-white/85">Application status</p>
-          <h1 className="mt-1 text-3xl leading-tight font-extrabold tracking-[-.045em] md:text-4xl">{status}</h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-white/95">
+          <p className="mt-6 text-[15px] leading-relaxed text-steel [overflow-wrap:anywhere]">
             {rejected
-              ? "If you believe there’s been a mistake, you can request another review."
-              : !profile.id_verified
-                ? "Finish your identity check to help our team review your application."
-                : "You can start meeting people once your required checks and profile review are complete."}
+              ? "Our team decided against approving your profile. If you believe there’s been a mistake, you can request another review."
+              : "Thanks, " + profile.display_name + ". You can start meeting people once your checks and profile review are complete."}
           </p>
         </section>
-        <section className="flex flex-col gap-4 md:p-10 lg:p-12">
-          {rejected ? (
-            <>
-              <h2 className="text-xl font-extrabold">Request a review</h2>
-              <p className="leading-relaxed text-steel">
-                Tell us which decision you’re appealing and what we should consider. Check Support for our reply.
-              </p>
-              <Link href="/support?topic=Appeal" className={btn.primary}>Open an appeal</Link>
-            </>
-          ) : (
-            <>
-              <h2 className="text-xl font-extrabold tracking-tight">Your progress</h2>
-              <div className="divide-y divide-line rounded-3xl border border-line bg-white px-4 shadow-soft">
-                <Step title="Profile submitted" complete />
+        {rejected ? (
+          <section className="space-y-5 rounded-3xl border border-line bg-white p-6 shadow-card">
+            <h2 className="text-xl font-extrabold">Request a review</h2>
+            <p className="leading-relaxed text-steel">Tell us which decision you’re appealing and what we should consider. Check Support for our reply.</p>
+            <Link href="/support?topic=Appeal" className={btn.primary}>Open an appeal</Link>
+          </section>
+        ) : (
+          <section aria-label="Application progress">
+            <div className="divide-y divide-line rounded-3xl border border-line bg-white px-4 py-3 shadow-card">
+              <Step icon={UserCircleIcon} title="Profile submitted" complete />
+              <Step
+                icon={ShieldCheckIcon}
+                title={profile.id_verified ? "Identity verified" : "Identity check"}
+                complete={profile.id_verified}
+                detail="Complete your check with Stripe."
+              />
+              {needsProof && (
                 <Step
-                  title="Identity check"
-                  complete={profile.id_verified}
-                  detail={testMode ? "Use Stripe’s simulated check. Keep your real ID private." : "Review your verification options."}
+                  icon={BriefcaseIcon}
+                  title="Trade verification"
+                  complete={profile.trade_verified}
+                  detail={missingProof ? "Contact support about your trade proof." : "Awaiting review"}
                 />
-                {needsProof && (
-                  <Step
-                    title="Trade verification"
-                    complete={profile.trade_verified}
-                    detail={missingProof ? "Contact support about your trade proof." : "Awaiting review"}
-                  />
-                )}
-                <Step title="Membership review" complete={false} detail="Check back here for your decision." />
-              </div>
+              )}
+              <Step icon={ImagesIcon} title="Profile & photo review" complete={false} detail="In progress" />
+            </div>
+            <div className="mt-3 flex flex-col gap-3">
+              {missingProof && <Link href="/support" className="text-center text-sm font-bold text-blue">Get help with trade proof</Link>}
+              <details className="group">
+                <summary className="grid min-h-11 cursor-pointer list-none place-items-center text-sm font-extrabold text-blue [&::-webkit-details-marker]:hidden">
+                  What happens next?
+                </summary>
+                <p className="rounded-2xl bg-ice p-4 text-sm leading-relaxed text-navy">
+                  Our team reviews your application before you appear in Discover. You can return here to check your status or{" "}
+                  <Link href="/pricing" className="font-bold underline">explore plans</Link> while you wait.
+                </p>
+              </details>
               {!profile.id_verified && (
-                <Link href="/verify" className={btn.primary + " min-h-[54px] w-full bg-linear-to-br from-[#4084ff] via-blue to-[#104ad9]"}>
-                  <ShieldCheckIcon size={21} weight="bold" /> Verify my identity
+                <Link href="/verify" className={btn.primary + " min-h-[54px] bg-linear-to-br from-[#4084ff] via-blue to-[#104ad9]"}>
+                  Verify my ID <ArrowRightIcon size={19} weight="bold" />
                 </Link>
               )}
-              <form action="/pending" method="get">
-                <button className={(profile.id_verified ? btn.primary : btn.outline) + " min-h-[50px] w-full"}>
-                  <ArrowClockwiseIcon size={18} weight="bold" /> Refresh status
+              <form method="get" action="/pending">
+                <button className={btn.white + " min-h-[54px] w-full border border-line text-ink!"}>
+                  Check status <ArrowClockwiseIcon size={19} weight="bold" />
                 </button>
               </form>
-              <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-bold text-blue">
-                <Link className="grid min-h-11 place-items-center" href="/support">
-                  {missingProof ? "Get help with trade proof" : "Contact support"}
-                </Link>
-                <Link className="grid min-h-11 place-items-center" href="/pricing">Explore plans</Link>
-              </div>
-            </>
-          )}
-        </section>
+            </div>
+          </section>
+        )}
       </main>
     </div>
   );
 }
 
-function Step({ title, complete, detail }: { title: string; complete: boolean; detail?: string }) {
-  const Icon = complete ? CheckCircleIcon : title === "Identity check" ? IdentificationCardIcon : ClockIcon;
+function Step({ icon: Icon, title, complete, detail }: {
+  icon: typeof ShieldCheckIcon;
+  title: string;
+  complete: boolean;
+  detail?: string;
+}) {
   return (
-    <div className="flex items-center gap-3 py-3.5">
-      <span className={"grid size-10 shrink-0 place-items-center rounded-full " + (complete ? "bg-ice text-blue" : "bg-mist text-steel")}>
-        <Icon size={22} weight={complete ? "fill" : "duotone"} />
+    <div className="flex min-h-16 items-center gap-3 py-2">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ice text-blue">
+        <Icon size={21} weight="duotone" />
       </span>
-      <div>
+      <div className="min-w-0 flex-1">
         <h3 className="text-[15px] font-extrabold">{title}</h3>
-        <p className="text-[13px] leading-normal text-steel">{complete ? "Complete" : detail}</p>
+        {!complete && detail && <p className="text-[13px] text-steel">{detail}</p>}
       </div>
+      {complete ? <CheckCircleIcon aria-label="Complete" size={23} weight="fill" className="text-blue" /> : <ClockIcon aria-label="Pending" size={23} weight="bold" className="text-blue" />}
     </div>
   );
 }

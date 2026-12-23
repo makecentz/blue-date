@@ -33,9 +33,9 @@ export default async function LoginPage(props: PageProps<"/login">) {
             <QuestionIcon size={19} /> Need help?
           </Link>
         </header>
-        <main className="grid flex-1 items-center gap-10 md:grid-cols-[1fr_1.04fr] md:pt-5 md:pb-10 lg:gap-16">
+        <main className="grid flex-1 md:grid-cols-[1fr_1.04fr] md:items-center md:gap-10 md:pt-5 md:pb-10 lg:gap-16">
           <div className="mx-auto w-full min-w-0 max-w-md md:py-10">
-            <LoginForm next={next} signup={sp.mode === "signup"} expired={!!sp.expired} />
+            <LoginForm signup={sp.mode === "signup"} expired={!!sp.expired} next={next} />
           </div>
           <div className="relative isolate hidden h-full max-h-[48rem] min-h-[34rem] overflow-hidden rounded-[2.5rem] bg-ice md:block">
             <Image

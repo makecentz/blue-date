@@ -1,14 +1,21 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useZone } from "../plans/Schedule";
 
-const subscribe = () => () => {};
+/** The visitor's time zone may differ from the server's. */
 export function PlanTime({ startsAt }: { startsAt: string }) {
-  const local = useSyncExternalStore(subscribe, () => true, () => false);
-  const date = new Date(startsAt);
+  const timeZone = useZone();
   return (
     <time dateTime={startsAt}>
-      {local ? date.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "View time in Plans"}
+      {new Date(startsAt).toLocaleString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZoneName: "short",
+        timeZone,
+      })}
     </time>
   );
 }

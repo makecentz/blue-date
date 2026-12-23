@@ -156,14 +156,12 @@ export function ThreadList({ initial, me, selected }: { initial: Conversation[];
         })}
       </ul>
       {!visible.length && (
-        <div className="mx-5 overflow-y-auto border-t border-line py-6 text-sm leading-relaxed text-steel">
+        <div className="mx-5 border-t border-line py-6 text-sm leading-relaxed text-steel">
           {search
             ? "No conversations found."
-            : archived
+            : folder === "Unread" ? "You’re all caught up." : archived
               ? "Your archived chats will appear here."
-              : folder === "Unread"
-                ? "You’re all caught up."
-                : "Your matches will appear here. Send a like to start a conversation."}
+              : "Your matches will appear here. Send a like to start a conversation."}
           {!search && folder === "Inbox" && (
             <Link href="/discover" className="mt-3 block font-bold text-blue">
               Discover people

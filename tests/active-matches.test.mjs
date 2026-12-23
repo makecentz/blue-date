@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { activeMatches } from "../src/lib/active-matches.ts";
 
+// Exercise both member-scoped reads with the same order and filters as PostgREST.
 function memberDb(failed) {
   const rows = {
     blue_date_inbox: [
