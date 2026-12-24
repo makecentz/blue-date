@@ -1,7 +1,13 @@
 import UIKit
 
 @main
-final class AppDelegate: UIResponder, UIApplicationDelegate {}
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        CheckIn.shared.activate()
+        return true
+    }
+}
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -13,8 +19,18 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.rootViewController = page
         self.window = window
         window.makeKeyAndVisible()
+        AppLock.shared.attach(to: scene)
         page.open(path: options.shortcutItem?.type)
+        #if DEBUG
+        // Settings needs a signed-in member, so tests open this screen directly.
+        if ProcessInfo.processInfo.environment["BLUE_DATE_SCREEN"] == "features" { Router.shared.open(.features) }
+        #endif
+        Router.shared.handler = { [page] in page.open($0) }
     }
+
+    func sceneDidBecomeActive(_ scene: UIScene) { AppLock.shared.didBecomeActive() }
+    func sceneWillResignActive(_ scene: UIScene) { AppLock.shared.willResignActive() }
+    func sceneDidEnterBackground(_ scene: UIScene) { AppLock.shared.didEnterBackground() }
 
     func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem,
                      completionHandler: @escaping (Bool) -> Void) {

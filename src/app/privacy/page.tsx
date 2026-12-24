@@ -63,9 +63,11 @@ export default function Policy() {
         <PolicySection title="Retention and choices">
           <p>
             Profile data and chat history remain stored while your account is active. Trade evidence is kept in private
-            storage for review. Request access, correction, deletion or a copy through Support. We may verify ownership
-            and retain relevant billing, abuse or dispute records where required or necessary. Deletion requests
-            require manual review. Clearing availability opts you out of time matching. Please report suspected
+            storage for review. You can delete your account at any time in Settings. This removes your profile, uploads,
+            matches and messages, and asks Stripe to erase your ID check and saved payment details. Accounts with an
+            open safety review are deleted after our team checks them. Request access, correction or a copy through
+            Support. We may verify ownership and retain relevant billing, abuse or dispute records where required or
+            necessary. Clearing availability opts you out of time matching. Please report suspected
             accounts belonging to children immediately.
           </p>
         </PolicySection>

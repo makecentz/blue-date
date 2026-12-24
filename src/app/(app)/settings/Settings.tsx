@@ -1,15 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { MemberTheme } from "@/components/MemberShell";
 import { useContext, useState, useSyncExternalStore } from "react";
 import { BellIcon, EyeIcon, MoonIcon } from "@phosphor-icons/react";
+import { NotOnIPhone } from "@/components/IPhone";
 import { Field, inputCls } from "@/components/ui";
 import { showBrowserAlert } from "../notifications/browser-alert";
 import { categories, browserKey, type Category, type Preferences } from "../notifications/model";
 import { useChange, useZone, primary, quiet, panel } from "../plans/Schedule";
 import { toggleActivity } from "../preferences";
-import { setFeaturePermission, requestDeletion, savePreferences, unblock } from "./actions";
+import { setFeaturePermission, savePreferences, unblock } from "./actions";
 
 const observe = (refresh: () => void) => {
   window.addEventListener("storage", refresh);
@@ -247,7 +247,7 @@ export function AlertsSettings({
         </button>
         {status}
       </form>
-      <BrowserAlerts id={id} />
+      <NotOnIPhone><BrowserAlerts id={id} /></NotOnIPhone>
     </section>
   );
 }
@@ -364,50 +364,5 @@ export function PrivacyControls({
         )}
       </details>
     </section>
-  );
-}
-
-export function DeleteRequest({ openRequest }: { openRequest: boolean }) {
-  const [confirm, setConfirm] = useState("");
-  const { pending, save, status } = useChange();
-  return (
-    <div className="border-t border-line pt-4">
-      {openRequest ? (
-        <p className="text-sm">
-          Deletion request submitted.{" "}
-          <Link className="font-bold text-blue" href="/support">
-            Track your request
-          </Link>
-        </p>
-      ) : (
-        <details>
-          <summary className="cursor-pointer text-sm font-bold text-red-700">Request profile deletion</summary>
-          <p className="my-3 text-sm leading-6">
-            Support reviews permanent deletion requests. Your profile stays active until review. Cancel any paid
-            membership separately in{" "}
-            <Link href="/account" className="font-bold text-blue">
-              Account
-            </Link>
-            .
-          </p>
-          <Field label="Type DELETE to request removal">
-            <input
-              value={confirm}
-              autoComplete="off"
-              className={inputCls}
-              onChange={(e) => setConfirm(e.target.value)}
-            />
-          </Field>
-          <button
-            className={quiet + " mt-3 text-red-700"}
-            disabled={pending || confirm !== "DELETE"}
-            onClick={() => save(() => requestDeletion(confirm), "Request submitted.")}
-          >
-            Submit deletion request
-          </button>
-          {status}
-        </details>
-      )}
-    </div>
   );
 }

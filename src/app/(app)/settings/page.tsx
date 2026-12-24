@@ -1,21 +1,22 @@
 import { publicPushKey } from "./push-config";
 import { BackgroundPush } from "./BackgroundPush";
 import Link from "next/link";
-import { BellIcon, CaretRightIcon, CrownSimpleIcon, EyeSlashIcon, LifebuoyIcon, MoonIcon, ShieldCheckIcon, SignOutIcon, SlidersHorizontalIcon } from "@phosphor-icons/react/ssr";
+import { BellIcon, CaretRightIcon, CrownSimpleIcon, DeviceMobileIcon, EyeSlashIcon, LifebuoyIcon, MoonIcon, ShieldCheckIcon, SignOutIcon, SlidersHorizontalIcon } from "@phosphor-icons/react/ssr";
 import { createServiceClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/session";
 import { canReceiveDigest } from "../notifications/config";
 import { type Preferences } from "../notifications/model";
+import { IPhoneButton, NotOnIPhone } from "@/components/IPhone";
 import { Photo } from "@/components/ui";
 import { list, Row } from "./Rows";
-import { ThemeSwitch, AlertsSettings, PrivacyControls, DeleteRequest } from "./Settings";
+import { ThemeSwitch, AlertsSettings, PrivacyControls } from "./Settings";
 
 export const metadata = { title: "Settings" };
 
 export default async function Settings() {
   const pushKey = publicPushKey();
   const { supabase, profile, user } = await requireMember();
-  const [prefs, presence, blocks, request, feature, devices] = await Promise.all([
+  const [prefs, presence, blocks, feature, devices] = await Promise.all([
     supabase
       .from("blue_date_alert_settings")
       .select("channels,quiet,quiet_from,quiet_until,time_zone,digest")
@@ -26,13 +27,6 @@ export default async function Settings() {
       .select("blocked,created_at")
       .eq("blocker", profile.id)
       .order("created_at", { ascending: false }),
-    supabase
-      .from("support_cases")
-      .select("id")
-      .eq("member", profile.id)
-      .eq("topic", "Deletion")
-      .is("response", null)
-      .limit(1),
     supabase.from("blue_date_feature_optins").select("member_id").eq("member_id", profile.id).maybeSingle(),
     process.env.SUPABASE_SERVICE_ROLE_KEY
       ? createServiceClient()
@@ -67,6 +61,9 @@ export default async function Settings() {
               <Row icon={<SlidersHorizontalIcon />} label="Discovery filters" href="/discover?filters=open" />
               <Row icon={<BellIcon />} label="Notifications" href="#alerts" />
               <Row icon={<MoonIcon />} label="Dark mode"><ThemeSwitch /></Row>
+              <IPhoneButton opens="features" className="block w-full text-left">
+                <Row icon={<DeviceMobileIcon />} label="iPhone features" hint="Face ID lock, date check-in and Siri" />
+              </IPhoneButton>
             </div>
           </section>
           <section>
@@ -90,7 +87,9 @@ export default async function Settings() {
             />
           )}
           {pushKey || devices?.count ? (
-            <BackgroundPush publicKey={pushKey} member={profile.id} initialCount={devices?.count ?? null} />
+            <NotOnIPhone>
+              <BackgroundPush publicKey={pushKey} member={profile.id} initialCount={devices?.count ?? null} />
+            </NotOnIPhone>
           ) : null}
           {!presence.error && !blocks.error ? (
             <PrivacyControls
@@ -135,13 +134,9 @@ export default async function Settings() {
             >
               Download my data
             </a>
-            {request.error ? (
-              <Link className="block text-sm font-bold text-blue" href="/support">
-                Manage deletion through Support
-              </Link>
-            ) : (
-              <DeleteRequest openRequest={Boolean(request.data?.length)} />
-            )}
+            <Link href="/delete-account" className="block border-t border-line pt-4 text-sm font-bold text-red-700">
+              Delete my account
+            </Link>
           </section>
         </div>
       </div>

@@ -26,6 +26,7 @@ import {
 import { categories, refine, type Search, type Person, type SearchPreset } from "@/lib/discovery";
 import { Photo, btn } from "@/components/ui";
 import { Favorite } from "@/components/Favorite";
+import { tellIPhone } from "@/lib/iphone";
 import { MatchOverlay } from "@/components/MatchOverlay";
 import { likeAction, rewindAction } from "../actions";
 import { FilterPanel } from "./FilterPanel";
@@ -143,6 +144,7 @@ export function Explore({ profiles, me, presets, travel, locationKnown, saved, h
     if (kind === "super" && !window.confirm("Send a Super Like for 1 coin?")) return;
     setMessage("");
     setLeaving(kind);
+    tellIPhone({ type: "haptic", style: "tap" });
     start(async () => {
       try {
         const result = await likeAction(p.id, kind);

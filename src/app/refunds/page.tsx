@@ -10,7 +10,7 @@ export default function Policy() {
           <p>Deluxe renews at $14.99 monthly or $59.99 every six months, charged in full. VIP renews at $29.99 monthly. Check the final total, discounts and renewal terms before paying. Deluxe includes 10 coins per month and VIP includes 25. Coin packs are one-time purchases.</p>
         </PolicySection>
         <PolicySection title="Stop renewal">
-          <p>Open Account and follow the billing portal link. Choose your subscription, cancel and confirm. Check the end date in the portal and keep the confirmation. Cancel before renewal to prevent the next charge. Access normally continues through the paid period. Closing your browser or submitting a support request does not cancel billing.</p>
+          <p>Open Account and follow the billing portal link. Choose your subscription, cancel and confirm. Check the end date in the portal and keep the confirmation. Cancel before renewal to prevent the next charge. Access normally continues through the paid period. Closing your browser or submitting a support request does not cancel billing. Deleting your account ends your membership immediately without an automatic refund.</p>
         </PolicySection>
         <PolicySection title="Request a refund">
           <p>Open Support, select Refund and provide your receipt ID, charge date, amount and reason. Report unauthorized charges promptly. We review duplicate charges, failed delivery, accidental renewals and unused purchases individually. Used coins, delivered boosts and elapsed subscription time generally do not qualify for discretionary refunds. All mandatory cancellation and refund rights apply.</p>

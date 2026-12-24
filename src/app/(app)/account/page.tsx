@@ -225,7 +225,8 @@ export default async function AccountPage(props: PageProps<"/account">) {
         </div>
       </div>
       <footer className="flex flex-wrap items-center gap-5 border-t border-line pt-5 text-sm font-semibold text-blue">
-        <Link href="/support">Support, refunds and account deletion</Link>
+        <Link href="/support">Support and refunds</Link>
+        <Link href="/delete-account">Delete my account</Link>
         {creator ? <Link href="/creator">Creator dashboard</Link> : <Link href="/creators">Become a partner</Link>}
         {me.is_admin && <Link href="/admin">Admin</Link>}
         <form action="/auth/signout" method="post" className="sm:ml-auto">

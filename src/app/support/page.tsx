@@ -44,6 +44,9 @@ export default async function Support(props: PageProps<"/support">) {
   return (
     <TextPage title="Contact support">
       <SupportTopics />
+      <p>
+        To close your account, use <Link href="/delete-account" className="font-bold text-blue">Delete my account</Link>.
+      </p>
       {profile && (
         <section id="cases" className="scroll-mt-6 space-y-3">
           <h2>Your requests</h2>

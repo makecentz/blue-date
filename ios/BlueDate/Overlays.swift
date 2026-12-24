@@ -1,6 +1,6 @@
 import UIKit
 
-private let brandBlue = UIColor(red: 0x1E / 255, green: 0x5E / 255, blue: 1, alpha: 1)
+let brandBlue = UIColor(red: 0x1E / 255, green: 0x5E / 255, blue: 1, alpha: 1)
 private let brandInk = UIColor(red: 0x0A / 255, green: 0x1B / 255, blue: 0x3D / 255, alpha: 1)
 
 /// Covers the page while it first loads and when Blue Date can't be reached.

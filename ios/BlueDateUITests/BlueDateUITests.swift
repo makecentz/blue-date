@@ -43,8 +43,34 @@ final class BlueDateUITests: XCTestCase {
         capture("plans")
     }
 
+    func testSafetyPageOpensTheCheckIn() {
+        let app = launch("http://localhost:3100/safety")
+        let button = app.webViews.buttons["Set a date check-in"]
+        XCTAssertTrue(button.waitForExistence(timeout: 30))
+        for _ in 0..<8 where !button.isHittable { app.swipeUp() }
+        button.tap()
+        XCTAssertTrue(app.navigationBars["Date check-in"].waitForExistence(timeout: 10))
+        capture("check-in")
+        app.buttons["Set check-in"].tap()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
+        if allow.waitForExistence(timeout: 5) { allow.tap() }
+        let finish = app.buttons["I’m OK, end check-in"]
+        XCTAssertTrue(finish.waitForExistence(timeout: 10))
+        capture("check-in-active")
+        finish.tap()
+        XCTAssertTrue(app.buttons["Set check-in"].waitForExistence(timeout: 10))
+    }
+
+    func testIPhoneFeatures() {
+        let app = XCUIApplication()
+        app.launchEnvironment = ["BLUE_DATE_URL": "http://localhost:3100/", "BLUE_DATE_SCREEN": "features"]
+        app.launch()
+        XCTAssertTrue(app.switches["Lock with Face ID"].waitForExistence(timeout: 30))
+        capture("iphone-features")
+    }
+
     func testOfflineShowsRetry() {
-        let app = launch("http://localhost:1/")
+        let app = launch("http://localhost:3999/")
         let retry = app.buttons["Try again"]
         XCTAssertTrue(retry.waitForExistence(timeout: 30))
         capture("offline")

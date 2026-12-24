@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChatCircleDotsIcon, HeartIcon, SparkleIcon, XIcon } from "@phosphor-icons/react";
+import { tellIPhone } from "@/lib/iphone";
 import { createClient } from "@/lib/supabase/client";
 import { Photo, btn } from "./ui";
 
@@ -25,6 +26,7 @@ export function MatchOverlay({
   useEffect(() => {
     const modal = dialog.current!;
     modal.showModal();
+    tellIPhone({ type: "haptic", style: "success" });
     return () => modal.close();
   }, []);
 
