@@ -2,12 +2,28 @@
 
 import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
-import { createServiceClient } from "@/lib/supabase/server";
+import { isReviewerEmail, reviewerToken } from "@/lib/reviewer";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { emailContent } from "./email-content";
 
 const unavailable = "We couldn't send a sign-in link. Please try again later.";
 
+/** Signs in the single app store review account. Off unless it is configured. */
+export async function signInReviewer(email: string, password: string) {
+  try {
+    const token = await reviewerToken(email, password, createServiceClient);
+    if (!token) return false;
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.verifyOtp({ type: "email", token_hash: token });
+    return !error && Boolean(data.session);
+  } catch (error) {
+    console.error("Reviewer sign-in failed", error instanceof Error ? error.name : "unknown");
+    return false;
+  }
+}
+
 export async function requestEmail(input: string) {
+  if (isReviewerEmail(input)) return "reviewer";
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
   const testRecipient = process.env.RESEND_TEST_RECIPIENT;

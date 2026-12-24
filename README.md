@@ -25,6 +25,16 @@ Blue Date is a responsive dating website for people in the trades and the people
 
 Apply the email migration before setting server variables. Set RESEND_API_KEY to a sending-only key, RESEND_FROM_EMAIL to onboarding@resend.dev and RESEND_TEST_RECIPIENT to the Resend account email. Set NEXT_PUBLIC_SITE_URL to the public HTTPS origin. Redeploy. For public signup, verify a dedicated domain, disable click tracking, replace the sender with an address on that domain and remove RESEND_TEST_RECIPIENT. Leave shared Supabase SMTP unchanged. With all three Resend variables unset the app uses Supabase delivery.
 
+### App store review sign-in
+
+Google Play reviewers need a reusable login that does not depend on an emailed code. This is off by default. To turn it on, create a test member, approve it, give it VIP and match it with another paid test member. Then set these in Vercel for the intended deployment and redeploy:
+
+- BLUE_DATE_REVIEWER_ID: the member's Supabase Auth user ID
+- BLUE_DATE_REVIEWER_EMAIL: the same member's email address
+- BLUE_DATE_REVIEWER_PASSWORD: at least 24 random characters without spaces
+
+The reviewer enters that email on the normal sign-in page and gets a password field. Sign-in is refused if the account is missing, not approved or has staff access. Remove any of the three settings and redeploy to turn it off. That stops new sign-ins but does not end a session that is already open. Give the details to reviewers only through the store console.
+
 ### Optional server integrations
 
 Keep secrets server-side and scoped to the Blue Date deployment. Leave unused settings blank.
