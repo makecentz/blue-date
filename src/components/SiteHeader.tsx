@@ -141,7 +141,12 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-wrap justify-between gap-2 border-t border-white/15 py-6 text-xs text-white/75">
           <span>© {new Date().getFullYear()} Blue Date</span>
-          <span>United States · Ages 18+</span>
+          <div className="flex items-center gap-4">
+            <span>United States · Ages 18+</span>
+            <Link href="/admin" prefetch={false} className="-my-3 py-3 hover:text-white hover:underline">
+              Admin
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
