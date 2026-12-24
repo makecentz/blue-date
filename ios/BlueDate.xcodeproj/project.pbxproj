@@ -337,7 +337,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = app.bluedate.beta;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ecomex.bluedate;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Debug;
@@ -349,7 +349,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = app.bluedate.beta;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ecomex.bluedate;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;
@@ -360,7 +360,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = app.bluedate.beta.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ecomex.bluedate.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BlueDate.app/BlueDate";
 			};
@@ -372,7 +372,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = app.bluedate.beta.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ecomex.bluedate.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BlueDate.app/BlueDate";
 			};
@@ -383,7 +383,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = app.bluedate.beta.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ecomex.bluedate.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_TARGET_NAME = BlueDate;
 			};
@@ -394,7 +394,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = app.bluedate.beta.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ecomex.bluedate.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_TARGET_NAME = BlueDate;
 			};
