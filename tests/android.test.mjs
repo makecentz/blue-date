@@ -29,19 +29,47 @@ test("the site association, Android origin and launcher shortcuts agree", () => 
   for (const path of paths) assert.ok(read("src/app/(app)" + path + "/page.tsx"));
 });
 
+test("signup email uses the public Blue Date PNG without exposing credentials to email image proxies", () => {
+  const logo = "/brand/blue-date-email-v1.png";
+  const png = readFileSync(new URL("../public" + logo, import.meta.url));
+  assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [720, 180]);
+  const action = "https://auth.example/verify?token=private";
+  for (const code of ["01234567", undefined]) {
+    const { message } = emailContent(action, code, "https://beta.example");
+    assert.deepEqual([...message.html.matchAll(/src="([^"]+)"/g)].map(m => m[1]), ["https://beta.example" + logo]);
+    assert.match(message.html, /<img [^>]*alt="Blue Date" width="180" height="45"/);
+    assert.ok(message.text.includes("Blue Date") && message.text.includes(action));
+  }
+});
+
 test("a sign-in code only appears with a usable OTP, preserving leading zeros and the email link", () => {
   const url = "https://test.example/verify?token=test&redirect_to=example";
   for (const code of ["012345", "00000012"]) {
-    const { codeLength, message } = emailContent(url, code);
+    const { codeLength, message } = emailContent(url, code, site);
     assert.equal(codeLength, code.length);
     assert.ok(message.html.includes(code) && message.text.includes(code));
     assert.ok(message.text.includes(url) && message.html.includes("test&amp;redirect_to"));
     assert.ok(!message.subject.includes(code));
   }
   for (const bad of [undefined, "012", "<script>", ""]) {
-    const { codeLength, message } = emailContent(url, bad);
+    const { codeLength, message } = emailContent(url, bad, site);
     assert.equal(codeLength, 0);
     assert.doesNotMatch(message.html + message.text, /one-time code|<script>/);
+  }
+});
+
+test("web shortcut icons are square and served separately from the tab icon", () => {
+  for (const { src, sizes, type } of manifest().icons) {
+    assert.notEqual(src, "/icon.svg");
+    const file = readFileSync(new URL("../public" + src, import.meta.url));
+    if (type === "image/svg+xml") {
+      const [, w, h] = file.toString().match(/viewBox="0 0 (\d+) (\d+)"/);
+      assert.equal(w, h);
+    } else {
+      assert.equal(file.readUInt32BE(16), file.readUInt32BE(20));
+      assert.equal(sizes, file.readUInt32BE(16) + "x" + file.readUInt32BE(20));
+    }
   }
 });
 

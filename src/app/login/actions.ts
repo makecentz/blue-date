@@ -49,7 +49,7 @@ export async function requestEmail(input: string) {
     const link = new URL(data.properties.action_link);
     if (link.origin !== new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin ||
         link.searchParams.get("redirect_to") !== redirectTo.href) return unavailable;
-    const { message, codeLength } = emailContent(link.href, data.properties.email_otp);
+    const { message, codeLength } = emailContent(link.href, data.properties.email_otp, redirectTo.origin);
     stage = "delivery";
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",

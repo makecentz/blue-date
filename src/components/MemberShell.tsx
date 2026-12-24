@@ -138,9 +138,7 @@ export function MemberShell({
           <button className="grid size-11 shrink-0 place-items-center lg:hidden" aria-label="Open navigation" onClick={() => menu.current?.showModal()}>
             <ListIcon size={24} />
           </button>
-          <div className="mr-auto max-[380px]:[&>a>span:last-child]:text-base max-[350px]:[&>a>span:last-child]:sr-only lg:mr-0 lg:w-[214px]">
-            <Logo />
-          </div>
+          <Logo light={dark} className="mr-auto lg:mr-0 lg:w-[214px]" />
           <Link
             href="/account/edit"
             className="mr-auto hidden items-center gap-2 text-sm font-semibold text-steel hover:text-blue lg:flex"
@@ -189,7 +187,7 @@ export function MemberShell({
         className="fixed inset-y-0 left-0 m-0 h-dvh max-h-dvh w-72 overflow-y-auto overscroll-contain bg-white p-5 pt-[max(20px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] pl-[max(20px,env(safe-area-inset-left))] text-ink backdrop:bg-black/40"
       >
         <div className="mb-7 flex items-center justify-between">
-          <Logo />
+          <Logo light={dark} />
           <button className="grid size-11 place-items-center" aria-label="Close navigation" onClick={() => menu.current?.close()}>
             <XIcon size={22} />
           </button>

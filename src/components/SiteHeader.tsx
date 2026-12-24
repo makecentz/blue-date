@@ -12,7 +12,7 @@ const links = [
 export function SiteHeader({ light = false }: { light?: boolean }) {
   return (
     <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-4 sm:px-8 sm:py-5 lg:px-12">
-      <Logo light={light} className="shrink-0 max-[365px]:gap-1 max-[365px]:[&>span:last-child]:text-base" />
+      <Logo light={light} />
       <nav aria-label="Main" className="hidden items-center gap-6 text-sm font-semibold md:flex lg:gap-10">
         {links.map(([title, href]) => (
           <Link
@@ -24,7 +24,7 @@ export function SiteHeader({ light = false }: { light?: boolean }) {
           </Link>
         ))}
       </nav>
-      <div className="flex items-center gap-2 sm:gap-5">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-5">
         <Link
           href="/login"
           className={

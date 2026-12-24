@@ -1,0 +1,6 @@
+<resources>
+    <style name="BlueDateLauncherTheme" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@android:color/white</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/blue_date_splash</item>
+    </style>
+</resources>

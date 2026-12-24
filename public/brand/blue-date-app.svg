@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Blue Date">
+<rect width="1024" height="1024" fill="#ffffff"/>
+<g transform="translate(140 203) scale(.744)"><defs>
+  <linearGradient id="shirt" x1="0" y1="0" x2=".15" y2="1">
+    <stop stop-color="#093aff"/><stop offset=".5" stop-color="#1558ff"/><stop offset="1" stop-color="#003cdb"/>
+  </linearGradient>
+  <radialGradient id="yoke" gradientUnits="userSpaceOnUse" cx="500" cy="300" r="500" gradientTransform="matrix(1 0 0 .86 0 45)">
+    <stop stop-color="#093df1"/><stop offset=".58" stop-color="#1a60ff"/><stop offset="1" stop-color="#36a0ff"/>
+  </radialGradient>
+  <linearGradient id="collar" gradientUnits="userSpaceOnUse" x1="110" y1="415" x2="342" y2="200">
+    <stop stop-color="#145cf8"/><stop offset=".55" stop-color="#268cfc"/><stop offset="1" stop-color="#59cfff"/>
+  </linearGradient>
+  <linearGradient id="shade" gradientUnits="userSpaceOnUse" x1="339" y1="456" x2="435" y2="552">
+    <stop stop-color="#002576" stop-opacity=".84"/><stop offset=".45" stop-color="#032783" stop-opacity=".60"/><stop offset="1" stop-color="#00278b" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="202" y1="459" x2="125" y2="577">
+    <stop stop-color="#001654" stop-opacity=".9"/><stop offset=".95" stop-color="#002073" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="outline">
+    <path d="M500 175C452 68 370 0 264 0C111 0 0 129 0 282C0 467 183 616 453 833Q500 873 547 833C817 616 1000 467 1000 282C1000 129 889 0 736 0C630 0 548 68 500 175Z"/>
+  </clipPath>
+</defs>
+<g clip-path="url(#outline)">
+  <path fill="url(#shirt)" d="M0 0H1000V854H0Z"/>
+  <g>
+    <path fill="url(#shade)" d="M-2 214L457 295 500 409V726H-2Z"/>
+    <path fill="url(#fold)" d="M-2 263L323 502 136 619H-2Z"/>
+  </g>
+  <g transform="matrix(-1 0 0 1 1000 0)">
+    <path fill="url(#shade)" d="M-2 214L457 295 500 409V726H-2Z"/>
+    <path fill="url(#fold)" d="M-2 263L323 502 136 619H-2Z"/>
+  </g>
+  <path fill="url(#yoke)" d="M0 0H1000V94L500 378 0 94Z"/>
+  <g>
+    <path fill="url(#collar)" d="M-3 -12H62L458 331Q479 349 464 365L316 517Q302 532 282 519C195 458 90 399 9 351Q-6 342 -6 326Z"/>
+  </g>
+  <g transform="matrix(-1 0 0 1 1000 0)">
+    <path fill="url(#collar)" d="M-3 -12H62L458 331Q479 349 464 365L316 517Q302 532 282 519C195 458 90 399 9 351Q-6 342 -6 326Z"/>
+  </g>
+  <path fill="#fff" d="M426 303L500 363 574 303 546 335Q539 342 531 359L500 419 469 359Q461 342 454 335Z"/>
+  <circle cx="500" cy="528" r="41" fill="#fff"/>
+</g></g>
+</svg>

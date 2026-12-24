@@ -89,7 +89,7 @@ export default async function Home() {
             </div>
             <div className="absolute inset-0 bg-[linear-gradient(180deg,#031634aa,transparent_35%,#06174312_58%,#061743_99%)]" />
           </div>
-          <Logo className="self-start [&>span:last-child]:text-white [&>span:last-child>span]:text-[#83c7ff]" />
+          <Logo light className="self-start drop-shadow-md" />
           <div className="mx-auto mt-[32svh] w-full max-w-md">
             <h1 className="text-[clamp(2.35rem,11.5vw,3.45rem)] leading-[1.045] font-extrabold tracking-[-.055em] [overflow-wrap:anywhere]">
               {headline || <>Find love on <span className="block text-[#78c3ff]">your schedule.</span></>}

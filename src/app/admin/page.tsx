@@ -132,7 +132,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
   return (
     <div className="min-h-dvh bg-mist">
       <div className="mx-auto max-w-5xl space-y-8 px-5 py-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Logo />
           <span className="rounded-full bg-navy px-3 py-1 text-xs font-bold text-white">
             Admin · {profile.staff_role}

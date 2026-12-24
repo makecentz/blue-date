@@ -1,0 +1,6 @@
+<resources>
+    <style name="LivePreviewTheme" parent="LivePreviewBase">
+        <item name="android:windowSplashScreenBackground">@android:color/white</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/blue_date_splash</item>
+    </style>
+</resources>

@@ -139,7 +139,7 @@ export function LoginForm({ signup = false, expired = false, next }: { signup?: 
           >
             <CaretLeftIcon size={18} weight="bold" />
           </button>
-          <span className="text-xl font-extrabold tracking-tight">{signup ? "Join Blue Date" : "Sign in"}</span>
+          <Logo />
           <Link href="/support" aria-label="Help" className="grid size-11 place-items-center rounded-full border border-line">
             <QuestionIcon size={20} />
           </Link>
