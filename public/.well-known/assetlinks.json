@@ -3,10 +3,16 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
+      "package_name": "app.bluedate",
+      "sha256_cert_fingerprints": ["54:C8:C5:31:63:BF:C2:CF:2D:0D:2A:94:73:00:5A:17:55:31:8C:61:1D:BD:9E:63:BA:15:5B:7A:F8:36:A4:0D"]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
       "package_name": "app.bluedate.beta",
-      "sha256_cert_fingerprints": [
-        "54:C8:C5:31:63:BF:C2:CF:2D:0D:2A:94:73:00:5A:17:55:31:8C:61:1D:BD:9E:63:BA:15:5B:7A:F8:36:A4:0D"
-      ]
+      "sha256_cert_fingerprints": ["54:C8:C5:31:63:BF:C2:CF:2D:0D:2A:94:73:00:5A:17:55:31:8C:61:1D:BD:9E:63:BA:15:5B:7A:F8:36:A4:0D"]
     }
   }
 ]

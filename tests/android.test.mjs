@@ -11,7 +11,7 @@ const site = "https://blue-date-git-beta-ecomexperts.vercel.app";
 test("the site association, Android origin and launcher shortcuts agree", () => {
   const [statement] = JSON.parse(read("public/.well-known/assetlinks.json"));
   const app = statement.target.package_name;
-  assert.equal(app, "app.bluedate.beta");
+  assert.equal(app, "app.bluedate");
   assert.deepEqual(statement.relation, ["delegate_permission/common.handle_all_urls"]);
   assert.match(statement.target.sha256_cert_fingerprints[0], /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
   assert.ok(read("android/app/build.gradle").includes("applicationId = '" + app + "'"));
