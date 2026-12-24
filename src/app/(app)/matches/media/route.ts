@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   const {
     data: { user },
   } = await db.auth.getUser();
-  if (!user || !mid || !(await db.rpc("can_message", { mid })).data) return new Response(null, { status: 403 });
+  if (!user || !mid || !(await db.rpc("can_chat", { mid })).data) return new Response(null, { status: 403 });
   const { data: consent } = await db
     .from("blue_date_chat_presence")
     .select("accept_media")

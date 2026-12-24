@@ -4,12 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRightIcon, CalendarHeartIcon, CaretLeftIcon, ChatTextIcon, CheckCircleIcon, MapPinIcon, PlusIcon } from "@phosphor-icons/react";
 import { Photo } from "@/components/ui";
+import { ChatLocked } from "@/components/ChatLocked";
+import { chatLock, type ChatAccess } from "@/lib/chat-access";
 import { CalendarTools, displayTime, panel, primary, quiet, SafetyNote, secondary, useChange, useZone } from "./Schedule";
 import { respond } from "./actions";
 import { DateCover } from "./DateCover";
 import { Invitation } from "./Invitation";
 
-export type Match = { mid: string; person: string; display_name: string; photo: string | null; slots: string[] };
+export type Match = { mid: string; person: string; display_name: string; photo: string | null; slots: string[]; access: ChatAccess };
 export type Plan = {
   id: string;
   match_id: string;
@@ -146,7 +148,7 @@ export function Planner({ matches, plans, me, photo, now, initialMatch, invitesO
               <Photo src={m.photo} name={m.display_name} className="size-12 shrink-0 rounded-full" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-bold">{m.display_name}</span>
-                <span className="text-xs text-steel">{waiting.has(m.mid) ? "View pending invitation" : m.slots.join(" · ") || "Suggest a time"}</span>
+                <span className="text-xs text-steel">{waiting.has(m.mid) ? "View pending invitation" : chatLock(m.display_name, m.access) ? "Membership needed" : m.slots.join(" · ") || "Suggest a time"}</span>
               </span>
               <ArrowRightIcon size={18} className="shrink-0 text-blue" />
             </button>
@@ -163,6 +165,14 @@ export function Planner({ matches, plans, me, photo, now, initialMatch, invitesO
         </>
       )}
     </section>
+  );
+  if (person && canInvite && !waiting.has(target) && chatLock(person.display_name, person.access)) return (
+    <div id="new-plan" className="mx-auto max-w-xl space-y-4">
+      <button className={quiet} onClick={() => choose("")}><CaretLeftIcon /> Back to plans</button>
+      <h1 className="text-xl font-extrabold tracking-tight">Plan a date with {person.display_name}</h1>
+      <p className="text-sm text-steel">Date invitations are part of member chat.</p>
+      <ChatLocked name={person.display_name} access={person.access} />
+    </div>
   );
   if (person && canInvite && !waiting.has(target)) return (
     <div id="new-plan">

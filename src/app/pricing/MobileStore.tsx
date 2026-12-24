@@ -36,8 +36,8 @@ type Access = {
 };
 
 const plans = {
-  free: { name: "Free", caption: "Meet and message your matches.", features: FREE_FEATURES },
-  deluxe: { name: "Deluxe", caption: "See who likes you. Swipe without limits.", features: DELUXE_FEATURES },
+  free: { name: "Free", caption: "Browse and match.", features: FREE_FEATURES },
+  deluxe: { name: "Deluxe", caption: "Chat with your matches. Swipe without limits.", features: DELUXE_FEATURES },
   vip: { name: "VIP", caption: "Browse privately and get priority in matching.", features: VIP_FEATURES },
 };
 
@@ -148,7 +148,7 @@ export function MobileMembership({ member }: { member: Access }) {
       )}
       <p className="text-center text-xs leading-relaxed text-blue-100">
         {view !== "free" && "Plans renew automatically in USD. Six months are billed in full. Cancel in your account before renewal. "}
-        Chat with mutual matches is always free.
+        Chat needs Deluxe or VIP on both sides of a match.
       </p>
       <div className="mt-auto">
         <Purchase member={member} item={item} label={item === "free" ? "Join free" : "Continue · " + PLANS[item].price + " " + PLANS[item].period} />

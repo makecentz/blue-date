@@ -208,7 +208,7 @@ export default async function AccountPage(props: PageProps<"/account">) {
             {me.tier === "free" ? (
               <>
                 <p className="mt-2 text-sm text-steel">
-                  Messaging your matches is free. Upgrade to see who likes you and browse with more filters.
+                  Upgrade to chat with matches who are also members, see who likes you and browse with more filters.
                 </p>
                 <Link href="/pricing" className={btn.outline + " mt-4"}>
                   Compare plans

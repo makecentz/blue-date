@@ -37,7 +37,7 @@ Use a separate signed-out browser to review the entry screens while keeping an a
 | # | Screen | Where to find it |
 | --- | --- | --- |
 | 17 | Inbox | Tap Chats. |
-| 18 | Conversation | Open a thread. Media controls depend on permission from the other person. |
+| 18 | Conversation | Open a thread. Both people need Deluxe or VIP to chat. Otherwise the upgrade message replaces the composer. Media controls depend on permission from the other person. |
 | 19 | Shared free time | Choose Find a time in a conversation, or Plan a date from Home when available. |
 | 20 | Date invitation | Select a time and continue to the date idea, place and note. Only the final send action creates an invitation. |
 | 21 | Your plans | Choose Plans from Home to view Upcoming, Invites and Past. |
