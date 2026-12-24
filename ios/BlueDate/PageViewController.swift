@@ -291,7 +291,7 @@ extension PageViewController: WKDownloadDelegate {
     }
 }
 
-extension PageViewController: @preconcurrency EKEventEditViewDelegate {
+extension PageViewController: EKEventEditViewDelegate {
     func eventEditViewController(_ controller: EKEventEditViewController, didCompleteWith action: EKEventEditViewAction) {
         controller.dismiss(animated: true)
     }
