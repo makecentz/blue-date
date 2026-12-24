@@ -2,21 +2,21 @@
     <shortcut android:shortcutId="messages" android:shortcutShortLabel="@string/messages"
         android:icon="@drawable/ic_chat">
         <intent android:action="android.intent.action.VIEW"
-            android:targetPackage="app.bluedate"
+            android:targetPackage="com.ecomex.bluedate"
             android:targetClass="com.google.androidbrowserhelper.trusted.ShortcutTrampolineActivity"
             android:data="https://blue-date-git-beta-ecomexperts.vercel.app/matches" />
     </shortcut>
     <shortcut android:shortcutId="likes" android:shortcutShortLabel="@string/likes"
         android:icon="@mipmap/ic_launcher">
         <intent android:action="android.intent.action.VIEW"
-            android:targetPackage="app.bluedate"
+            android:targetPackage="com.ecomex.bluedate"
             android:targetClass="com.google.androidbrowserhelper.trusted.ShortcutTrampolineActivity"
             android:data="https://blue-date-git-beta-ecomexperts.vercel.app/likes" />
     </shortcut>
     <shortcut android:shortcutId="plans" android:shortcutShortLabel="@string/plans"
         android:icon="@drawable/ic_calendar">
         <intent android:action="android.intent.action.VIEW"
-            android:targetPackage="app.bluedate"
+            android:targetPackage="com.ecomex.bluedate"
             android:targetClass="com.google.androidbrowserhelper.trusted.ShortcutTrampolineActivity"
             android:data="https://blue-date-git-beta-ecomexperts.vercel.app/plans" />
     </shortcut>
