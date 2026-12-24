@@ -4,6 +4,18 @@ A small Swift app that runs the same Next.js beta as the web and [Android](../an
 
 The app adds a launch screen, a retry screen when offline, Home Screen shortcuts (Messages, Likes, Plans), camera and microphone access, native confirmations, and a page that resizes above the keyboard. Stripe pages open inside the app under a bar that names the site. Other links open in a Safari sheet.
 
+## iPhone features
+
+- **Lock:** optional Face ID, Touch ID or passcode lock. While it is on, the app switcher hides the app's content.
+- **Date check-in:** a local notification asks if the member is OK at a time they choose, and again 15 minutes later. They can share the plan or call 911. Nothing is sent to anyone automatically.
+- **Calendar:** a date plan opens in the iPhone calendar editor.
+- **Siri and Shortcuts:** open a section or set a check-in.
+- **Haptics** on likes and matches.
+
+The lock and check-in are under Settings > iPhone features. To open that screen without signing in, set `BLUE_DATE_SCREEN=features` in the scheme (Debug only).
+
+The website shows these controls only inside the app, so the hosted site must include `src/lib/iphone.ts` for them to appear.
+
 ## Run in the simulator
 
 You need a Mac with Xcode 26 or later. No Apple account is needed.
@@ -34,4 +46,4 @@ Before an App Store submission, check the current [review guidelines](https://de
 - **3.1.1:** memberships and coins must be sold with in-app purchase. The guideline exempts links and calls to action on the US storefront. Stripe checkout inside this app is for testing.
 - **4.2:** the app must go beyond a repackaged website.
 - **4.3(b):** new dating apps must offer something meaningfully different.
-- **5.1.1(v):** members must be able to delete their account in the app. The site currently takes this as a support request.
+- **5.1.1(v):** members must be able to delete their account in the app. Settings > Delete my account does this. Banned or reported members go to staff review first.
