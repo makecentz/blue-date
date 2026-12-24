@@ -11,6 +11,7 @@ import {
 import { configuredRelay } from "./turn";
 import { ThreadList } from "./ThreadList";
 import { Chat } from "./[id]/Chat";
+import { NO_CHAT, type ChatAccess } from "@/lib/chat-access";
 import type { Contact, Conversation, Msg, Presence, Reaction, Thread } from "./types";
 
 export async function Inbox({ selected }: { selected?: string }) {
@@ -60,6 +61,7 @@ export async function Inbox({ selected }: { selected?: string }) {
         .eq("match_id", active.match_id)
         .throwOnError(),
       supabase.rpc("shared_times").eq("member", active.partner).maybeSingle<{ slots: string[] }>(),
+      supabase.rpc("blue_date_chat_access").eq("mid", active.match_id).maybeSingle<ChatAccess>().throwOnError(),
     ]));
 
   return (
@@ -83,6 +85,7 @@ export async function Inbox({ selected }: { selected?: string }) {
             presence={detail[1].data as Presence[]}
             reactions={detail[2].data as Reaction[]}
             slots={detail[3].data?.slots ?? []}
+            access={detail[4].data ?? NO_CHAT}
             callsEnabled={Boolean(configuredRelay())}
           />
         ) : (
@@ -104,7 +107,7 @@ export async function Inbox({ selected }: { selected?: string }) {
             <p className="mt-2 max-w-xs text-sm leading-relaxed text-steel">
               {rows.length
                 ? "Choose a match to chat, check when you’re both free or plan your first date."
-                : "When you like each other, you can chat for free and find a time to meet."}
+                : "When you like each other, you can chat here once you both have Deluxe or VIP."}
             </p>
             <Link
               href={rows.length ? "/matches/" + rows[0].match_id : "/discover"}

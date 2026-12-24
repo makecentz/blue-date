@@ -18,6 +18,7 @@ export async function invite(mid: string, idea: string, place: string, starts: s
   if (error?.message.includes("INVALID_TIME")) return "Pick a future time in the next 180 days.";
   if (error?.message.includes("PENDING_INVITE")) return "You already have a pending invitation with this match.";
   if (error?.message.includes("INVITE_LIMIT")) return "You’ve reached today’s invitation limit for this match.";
+  if (error?.message.includes("MEMBERSHIP_REQUIRED")) return "You both need Deluxe or VIP to send date invitations.";
   if (error) return "Check your match, venue and time. This invitation couldn’t be sent.";
   revalidatePath("/plans");
   revalidatePath("/matches");

@@ -26,6 +26,8 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 import { Photo } from "@/components/ui";
+import { ChatLocked } from "@/components/ChatLocked";
+import type { ChatAccess } from "@/lib/chat-access";
 import { createClient } from "@/lib/supabase/client";
 import { GIFTS, GOALS, SCHEDULES, nowMs } from "@/lib/plans";
 import { scamSignal } from "@/lib/scam";
@@ -47,6 +49,7 @@ type Props = {
   presence: Presence[];
   reactions: Reaction[];
   callsEnabled: boolean;
+  access: ChatAccess;
 };
 
 function updateReaction(previous: Reaction[], next: Reaction) {
@@ -69,8 +72,11 @@ export function Chat({
   presence,
   reactions: initialReactions,
   callsEnabled,
+  access,
 }: Props) {
   const { match_id: id, other } = thread;
+  const { self_paid, partner_paid } = access;
+  const locked = !self_paid || !partner_paid;
   const router = useRouter();
   const [messages, setMessages] = useState(initial);
   const [more, setMore] = useState(initial.length === 80);
@@ -100,6 +106,7 @@ export function Chat({
   const warning = messages.some((m) => m.sender !== meId && scamSignal(m.body));
 
   useEffect(() => {
+    if (locked) return;
     // Consume a one-time handoff from the assistant, never send it automatically.
     const task = window.setTimeout(() => {
       const key = "bd:draft:" + meId + ":" + id;
@@ -116,7 +123,7 @@ export function Chat({
       }
     }, 0);
     return () => window.clearTimeout(task);
-  }, [meId, id]);
+  }, [meId, id, locked]);
 
   useEffect(() => {
     const client = createClient();
@@ -147,12 +154,17 @@ export function Chat({
       });
     async function catchUp() {
       if (document.hidden) return;
-      const { data, error } = await client.rpc("can_message", { mid: id });
+      const { data, error } = await client
+        .rpc("blue_date_chat_access")
+        .eq("mid", id)
+        .maybeSingle<ChatAccess>();
       if (!error && !data) {
         router.replace("/matches");
         return;
       }
       if (!data || document.hidden) return;
+      // Open or lock the composer when either membership changes.
+      if (data.self_paid !== self_paid || data.partner_paid !== partner_paid) router.refresh();
       const { data: missed } = await client
         .from("messages")
         .select(messageFields)
@@ -168,7 +180,7 @@ export function Chat({
       clearInterval(check);
       void client.removeChannel(channel);
     };
-  }, [id, meId, router]);
+  }, [id, meId, router, self_paid, partner_paid]);
 
   useEffect(() => {
     const until = theirs.typing_until;
@@ -244,7 +256,10 @@ export function Chat({
           .insert({ match_id: id, sender: meId, body: text.trim(), reply_to: reply?.id ?? null })
           .select(messageFields)
           .single();
-        if (error) return setError("Couldn’t send the message. Check your connection and match status.");
+        if (error) {
+          router.refresh();
+          return setError("Couldn’t send the message. Check your connection and match status.");
+        }
         sent(data);
       }
       setText("");
@@ -343,12 +358,14 @@ export function Chat({
           {slots.join(" · ")}
         </p>
       )}
-      <Link
-        className="flex items-center justify-center gap-2 rounded-xl bg-ice px-3 py-3 text-sm font-bold text-blue"
-        href={planHref}
-      >
-        <CalendarPlusIcon size={19} /> Plan a date
-      </Link>
+      {!locked && (
+        <Link
+          className="flex items-center justify-center gap-2 rounded-xl bg-ice px-3 py-3 text-sm font-bold text-blue"
+          href={planHref}
+        >
+          <CalendarPlusIcon size={19} /> Plan a date
+        </Link>
+      )}
     </>
   );
 
@@ -375,7 +392,7 @@ export function Chat({
               </p>
             </div>
           </Link>
-          {callsEnabled && <Calls id={id} me={meId} name={other.display_name} />}
+          {callsEnabled && !locked && <Calls id={id} me={meId} name={other.display_name} />}
           <button
             aria-label="Search messages"
             className={icon}
@@ -489,7 +506,7 @@ export function Chat({
             </button>
           </form>
         )}
-        {!!slots.length && !tool && (
+        {!locked && !!slots.length && !tool && (
           <Link href={planHref}
             className="mx-4 mt-3 flex items-start gap-2.5 rounded-2xl bg-ice p-3 text-sm text-blue @5xl:hidden [@media(max-height:600px)]:hidden">
             <CalendarPlusIcon size={21} weight="duotone" className="mt-0.5 shrink-0" />
@@ -528,9 +545,11 @@ export function Chat({
           {!messages.length && (
             <div className="mx-auto max-w-xs space-y-3 py-6 text-center">
               <Photo src={other.photos[0]} name={other.display_name} className="mx-auto size-20 rounded-full" />
-              <p className="text-lg font-extrabold">Say hi to {other.display_name}</p>
-              <p className="text-sm text-steel">Try a conversation starter</p>
-              {[
+              <p className="text-lg font-extrabold">
+                {locked ? "You’re connected with " + other.display_name : "Say hi to " + other.display_name}
+              </p>
+              {!locked && <p className="text-sm text-steel">Try a conversation starter</p>}
+              {!locked && [
                 slots.length
                   ? "Would you like to meet for coffee? We’re both free on " + slots[0].toLowerCase() + "."
                   : "What’s your favorite way to spend a day off?",
@@ -547,9 +566,11 @@ export function Chat({
                   {prompt}
                 </button>
               ))}
-              <Link className="block text-sm font-bold text-blue" href={"/assistant?task=icebreaker&match=" + id}>
-                More ideas
-              </Link>
+              {!locked && (
+                <Link className="block text-sm font-bold text-blue" href={"/assistant?task=icebreaker&match=" + id}>
+                  More ideas
+                </Link>
+              )}
             </div>
           )}
           {(results ?? messages).map((m, i, list) => {
@@ -603,15 +624,17 @@ export function Chat({
                       {mine && (read ? <ChecksIcon aria-label="Read" /> : <CheckIcon aria-label="Sent" />)}
                     </div>
                   </div>
-                  <button
-                    aria-label="Reply or react"
-                    className={icon}
-                    onClick={() => select(selected === m.id ? null : m.id)}
-                  >
-                    <DotsThreeIcon size={20} weight="bold" />
-                  </button>
+                  {!locked && (
+                    <button
+                      aria-label="Reply or react"
+                      className={icon}
+                      onClick={() => select(selected === m.id ? null : m.id)}
+                    >
+                      <DotsThreeIcon size={20} weight="bold" />
+                    </button>
+                  )}
                 </div>
-                {selected === m.id && (
+                {!locked && selected === m.id && (
                   <div className="mt-1 flex justify-center gap-1 rounded-full bg-white p-1 shadow-soft">
                     <button
                       aria-label="Reply"
@@ -648,6 +671,10 @@ export function Chat({
               {error}
             </p>
           )}
+          {locked ? (
+            <ChatLocked name={other.display_name} access={access} />
+          ) : (
+          <>
           {reply && (
             <div className="mb-2 flex items-center gap-2 text-xs">
               <ArrowBendUpLeftIcon />
@@ -752,6 +779,8 @@ export function Chat({
               </button>
             )}
           </form>
+          </>
+          )}
         </div>
       </div>
       <aside className="hidden w-60 shrink-0 space-y-5 overflow-y-auto border-l border-line p-5 @5xl:block">

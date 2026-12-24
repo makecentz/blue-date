@@ -135,7 +135,7 @@ export function ProfileActions({
               <>
                 <h3 className="text-lg font-extrabold">Say hello to {name}</h3>
                 <p className="mt-1 text-sm text-steel">
-                  Message them before you match. Costs 2 coins, and they can reply for free.
+                  Send one message before you match for 2 coins. To keep chatting, you’ll both need Deluxe or VIP.
                 </p>
                 <textarea
                   className={`${inputCls} mt-4 min-h-24`}

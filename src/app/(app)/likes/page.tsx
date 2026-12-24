@@ -92,7 +92,7 @@ export default async function LikesPage({ searchParams }: PageProps<"/likes">) {
         <RevealGrid items={items} freeAvailable={false} coins={me.coins} reveal={revealLikerAction}
           emptyText="No new likes yet. Share a little about your days off to give someone a reason to say hello." />
         <div className="flex items-center gap-3 rounded-2xl bg-ice p-4 text-sm text-navy">
-          <HeartIcon size={23} className="shrink-0 text-blue" weight="duotone" /> Like someone back to match and chat for free.
+          <HeartIcon size={23} className="shrink-0 text-blue" weight="duotone" /> Like someone back to match. Chat opens when you both have Deluxe or VIP.
         </div>
       </> : visible.size ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">

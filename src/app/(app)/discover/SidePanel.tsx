@@ -121,7 +121,7 @@ export function SidePanel({ progress, contacts, likes, views, available, hidden 
           ))
         ) : (
           <p className="mt-2 text-[13px] leading-5 text-steel">
-            When you both like each other, you can chat for free.
+            When you both like each other, you can chat with a Deluxe or VIP membership.
           </p>
         )}
       </section>

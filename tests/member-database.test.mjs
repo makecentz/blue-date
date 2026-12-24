@@ -81,6 +81,73 @@ select blue_date_hide_contact(auth.uid(),' Two@EXAMPLE.invalid ','Hidden');`);
     0,
   );
 
+  await t.test("Chat needs a paid membership on both sides", async () => {
+    const mid = await value("select id from matches");
+    const as = async (id, sql) => {
+      await db.exec(
+        `reset role;create or replace function auth.uid() returns uuid language sql as $$select '${id}'::uuid$$;set role authenticated;`,
+      );
+      try {
+        return await rows(sql);
+      } finally {
+        await db.exec("reset role");
+      }
+    };
+    const me = "00000000-0000-0000-0000-000000000001";
+    const tiers = (mine, theirs) =>
+      db.exec(`update profiles set tier=case when id='${me}' then '${mine}' else '${theirs}' end where id in ('${me}','${partner}')`);
+    const send = (id) => as(id, `insert into messages(match_id,sender,body) values('${mid}','${id}','Hi') returning id`);
+    const invite = `select blue_date_invite('${mid}','Coffee','Main Street Cafe',now()+interval '2 days')`;
+    const call = `select blue_date_call('${mid}','offer',gen_random_uuid(),'sdp',false)`;
+    const photo = `insert into messages(match_id,sender,body,media_key,media_type) values('${mid}','${me}','Photo','key','image/jpeg')`;
+    await db.exec(`update profiles set coins=10;insert into blue_date_chat_presence(match_id,member,accept_media) values('${mid}','${partner}',true)`);
+
+    for (const [mine, theirs] of [["free", "free"], ["deluxe", "free"], ["free", "vip"]]) {
+      await tiers(mine, theirs);
+      for (const id of [me, partner]) await assert.rejects(send(id), /row-level security/);
+      await assert.rejects(as(me, `select send_gift('${mid}','gift_coffee','Hi')`), /MEMBERSHIP_REQUIRED/);
+      await assert.rejects(as(me, invite), /MEMBERSHIP_REQUIRED/);
+      await assert.rejects(as(me, call), /MEMBERSHIP_REQUIRED/);
+      await assert.rejects(rows(photo), /MEMBERSHIP_REQUIRED/);
+      assert.deepEqual(await as(me, "select self_paid,partner_paid from blue_date_chat_access()"), [
+        { self_paid: mine !== "free", partner_paid: theirs !== "free" },
+      ]);
+    }
+    assert.equal(await value(`select coins from profiles where id='${me}'`), 10);
+
+    await tiers("deluxe", "vip");
+    const [{ id: message }] = await send(me);
+    await send(partner);
+    await rows(photo);
+    await as(me, invite);
+    await as(me, call);
+    await as(me, `select send_gift('${mid}','gift_coffee','')`);
+    const react = (kind) =>
+      as(me, `insert into blue_date_chat_reactions values('${mid}',${message},'${me}','${kind}') on conflict(match_id,message_id,member) do update set reaction=excluded.reaction`);
+    await react("heart");
+
+    // A lapsed membership closes the chat, keeps its history and still allows replies to a date plan.
+    await tiers("free", "vip");
+    await assert.rejects(send(partner), /row-level security/);
+    await assert.rejects(react("star"), /row-level security/);
+    assert.equal((await as(me, "select id from messages")).length, 5);
+    const [{ id: plan }] = await rows("select id from blue_date_plans");
+    await as(partner, `select blue_date_respond('${plan}','declined')`);
+
+    // A Direct Hello opens a conversation once and never charges for a refused repeat.
+    const stranger = "00000000-0000-0000-0000-000000000005";
+    await db.exec(`insert into auth.users values('${stranger}','five@example.invalid');
+insert into profiles(id,display_name,birthdate,gender,interested_in,city,state,status) values('${stranger}','Five','1990-01-01','woman',array['woman'],'Dallas','TX','approved')`);
+    const coins = await value(`select coins from profiles where id='${me}'`);
+    await as(me, `select direct_hello('${stranger}','Hello')`);
+    assert.equal(await value(`select coins from profiles where id='${me}'`), coins - 2);
+    await assert.rejects(as(me, `select direct_hello('${stranger}','Again')`), /ALREADY_CONNECTED/);
+    await assert.rejects(as(me, `select direct_hello('${partner}','Again')`), /ALREADY_CONNECTED/);
+    assert.equal(await value(`select coins from profiles where id='${me}'`), coins - 2);
+    assert.equal((await as(stranger, "select body from messages")).length, 1);
+    await as(me, "select 1");
+  });
+
   await t.test("Duplicate Stripe notifications cannot credit or refund the same coins twice", async () => {
     const balance = () => value("select coins from profiles where id=auth.uid()");
     const initial = await balance();

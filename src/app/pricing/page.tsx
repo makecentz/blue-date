@@ -75,13 +75,13 @@ export default async function PricingPage() {
       Icon: HeartIcon,
       price: "$0",
       period: "",
-      caption: "Meet and message matches",
+      caption: "Browse and match",
       features: FREE_FEATURES,
     },
     {
       Icon: LightningIcon,
       ...PLANS.deluxe_monthly,
-      caption: "Explore with fewer limits",
+      caption: "Chat and explore with fewer limits",
       features: DELUXE_FEATURES,
     },
     { Icon: CrownIcon, ...PLANS.vip_monthly, caption: "Browse privately", features: VIP_FEATURES },
@@ -97,11 +97,11 @@ export default async function PricingPage() {
           <header className="flex flex-wrap items-end justify-between gap-5">
             <div>
               <p className="mb-3 flex items-center gap-2 text-sm font-bold text-blue">
-                <ChatCircleDotsIcon weight="fill" size={21} /> Free chat for mutual matches
+                <ChatCircleDotsIcon weight="fill" size={21} /> Members chat with members
               </p>
               <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Choose your plan</h1>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-steel">
-                Start free. Upgrade to see who’s interested, refine your search or browse privately.
+                Start free. Upgrade to chat, see who’s interested, refine your search or browse privately. Both people in a match need Deluxe or VIP to chat.
               </p>
             </div>
             <Link href="#coins" className={btn.ghost + " gap-2 !px-1"}>

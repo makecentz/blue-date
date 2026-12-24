@@ -473,7 +473,7 @@ function Empty({
               ? "Try a wider age range, a different time, or a larger search area."
               : saved
                 ? "Tap the bookmark on a profile in Discover to find it here."
-                : "When someone new appears, swipe left to pass or right to like. If you both like each other, chat is free."}
+                : "When someone new appears, swipe left to pass or right to like. If you both like each other, it’s a match."}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             {saved && !filtered ? (

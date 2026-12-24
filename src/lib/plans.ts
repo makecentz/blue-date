@@ -47,11 +47,13 @@ export const FREE_FEATURES = [
   "Browse and like up to 25 profiles a day",
   "Get matches",
   '1 free "Viewed you" reveal every day',
-  "Message your matches for free and find shared date times",
+  "See when you and your matches share time off",
   "Every safety tool: report, block",
 ];
 
 export const DELUXE_FEATURES = [
+  "Chat with matches who have Deluxe or VIP",
+  "Send gifts, voice notes and date invitations in chat",
   "See everyone who viewed you, no blur",
   "See who likes you",
   "Unlimited likes and rewind",
@@ -73,7 +75,7 @@ export const COIN_ACTIONS = [
   { key: "reveal_like", label: "Reveal one person who liked you", cost: 1 },
   { key: "super_like", label: "Super like: they see you first", cost: 1 },
   { key: "rewind", label: "Undo a pass", cost: 1 },
-  { key: "direct_hello", label: "Direct Hello: message someone before you match", cost: 2 },
+  { key: "direct_hello", label: "Direct Hello: send one message before you match", cost: 2 },
   { key: "incognito_24h", label: "24 hours of incognito browsing", cost: 2 },
   { key: "boost_30m", label: "30-minute boost in your area", cost: 3 },
   { key: "priority_verification", label: "Same-day trade verification review", cost: 3 },
@@ -160,6 +162,8 @@ export function errorMessage(e: unknown): string {
   if (msg.includes("NOT_ENOUGH_COINS")) return "You need more coins for that.";
   if (msg.includes("DAILY_LIMIT"))
     return "You've used your 25 free likes today. Upgrade to Deluxe for unlimited likes.";
+  if (msg.includes("MEMBERSHIP_REQUIRED")) return "You both need Deluxe or VIP to chat.";
+  if (msg.includes("ALREADY_CONNECTED")) return "You’re already connected. Open Chats to find your conversation.";
   if (msg.includes("NOT_APPROVED")) return "Your profile is still being reviewed.";
   if (msg.includes("NOTHING_TO_UNDO")) return "There's nothing to undo.";
   if (msg.includes("BLOCKED")) return "You can't message this member.";

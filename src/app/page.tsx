@@ -28,7 +28,7 @@ const benefits = [
     title: "Know who you’re meeting",
     body: "Look for ID and trade verification badges.",
   },
-  { Icon: ChatCircleDotsIcon, title: "Chat for free", body: "No subscription needed to talk to a match." },
+  { Icon: ChatCircleDotsIcon, title: "Chat with members", body: "Deluxe and VIP members can talk to each other." },
 ];
 
 const steps = [
@@ -39,7 +39,7 @@ const steps = [
   ],
   [
     "Plan a first date",
-    "Like each other to start a free chat. Pick a time you’re both free and send a date invitation.",
+    "Like each other to match. With Deluxe or VIP on both sides, you can chat, pick a time you’re both free and send a date invitation.",
   ],
 ];
 
@@ -53,8 +53,8 @@ const questions = [
     "Choose the mornings, afternoons or evenings you’re generally free on weekdays or weekends. You can change your availability when your shifts change.",
   ],
   [
-    "Is chatting really free?",
-    "Yes. You can create a profile, browse, match and message your mutual matches for free. Paid memberships and coin purchases are optional.",
+    "Is Blue Date free?",
+    "You can create a profile, browse and match for free. To chat, you and your match both need a Deluxe or VIP membership. Coins are optional.",
   ],
   [
     "What does verification mean?",

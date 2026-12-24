@@ -16,7 +16,7 @@ export default function Policy() {
           <p>You retain ownership of your photos and writing. Give Blue Date permission to host, resize, display and deliver them to run and moderate the service. Upload only material you have permission to share. Respect the privacy and copyright of others. Report unauthorized content through Support with the location and details of your claim.</p>
         </PolicySection>
         <PolicySection title="Membership and purchases">
-          <p>Mutual matches can chat for free. Optional plans renew at the interval shown at checkout until canceled. Coins buy in-service features, have no cash value, cannot be transferred or redeemed and do not expire while the account remains open. Virtual gifts convey no payment to recipients. See Billing and refunds for cancellation and purchase review.</p>
+          <p>Chat between matches requires both people to have an active Deluxe or VIP membership. A Direct Hello sends one message before a match and does not include replies. Optional plans renew at the interval shown at checkout until canceled. Coins buy in-service features, have no cash value, cannot be transferred or redeemed and do not expire while the account remains open. Virtual gifts convey no payment to recipients. See Billing and refunds for cancellation and purchase review.</p>
         </PolicySection>
         <PolicySection title="Enforcement and changes">
           <p>We may restrict access, remove content or close accounts for misconduct, unsafe activity or false information. Ask Support for review or account closure. We may update these beta terms as features change and will present material changes before they take effect. Applicable consumer rights remain available.</p>

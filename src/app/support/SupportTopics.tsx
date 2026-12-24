@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ChatCircleDotsIcon, ReceiptIcon, ShieldCheckIcon, LockKeyIcon, MagnifyingGlassIcon, CaretDownIcon } from "@phosphor-icons/react";
 
 const questions = [
-  [ChatCircleDotsIcon, "When can I chat?", "When you both like each other, open Chats to message your match for free.", "View chats", "/matches"],
+  [ChatCircleDotsIcon, "When can I chat?", "You can chat with a match when you both have an active Deluxe or VIP membership. If one of you doesn’t, the chat shows who needs to upgrade.", "View chats", "/matches"],
   [ReceiptIcon, "How do I request a refund?", "Choose Billing or refund. Include your receipt ID, the charge date, amount and reason.", "Open a refund request", "/support?topic=Refund#new"],
   [ShieldCheckIcon, "How does verification work?", "Complete the ID and selfie check in your application. You can follow your review status in Blue Date.", "Check verification", "/verify"],
   [LockKeyIcon, "How can I block someone?", "Use the report option on their profile to stop contact. For more help, open a safety request.", "Visit the safety center", "/safety"],

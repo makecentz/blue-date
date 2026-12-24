@@ -86,7 +86,7 @@ export function MatchOverlay({
           {demo ? (
             <>Simulated match with <strong>{them.name}</strong>.<br />Nothing was sent or saved.</>
           ) : (
-            <>{them.shared ? "You’re both free on " + them.shared.toLowerCase() + "." : "You both liked each other."}<br />Chat for free whenever you’re ready.</>
+            <>{them.shared ? "You’re both free on " + them.shared.toLowerCase() + "." : "You both liked each other."}<br />Chat opens when you both have Deluxe or VIP.</>
           )}
         </p>
         {failed && <p role="alert" className="mt-3 text-sm">Couldn’t open the conversation. Check your inbox.</p>}
@@ -95,7 +95,7 @@ export function MatchOverlay({
         ) : them.id && !failed ? (
           <button type="button" disabled={opening} onClick={openChat} className={action}>
             <ChatCircleDotsIcon size={22} weight="fill" />
-            {opening ? "Opening chat…" : "Send a message"}
+            {opening ? "Opening chat…" : "Open chat"}
           </button>
         ) : (
           <Link href="/matches" className={action}>Open messages</Link>
