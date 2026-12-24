@@ -2,6 +2,7 @@ import { SupportTopics } from "./SupportTopics";
 import { PlusIcon, InfoIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { openBillingPortal } from "@/app/pricing/actions";
+import { WebOnly } from "@/app/pricing/Store";
 import { redirect } from "next/navigation";
 import { TextPage } from "@/components/TextPage";
 import { btn, Field, inputCls } from "@/components/ui";
@@ -130,9 +131,11 @@ export default async function Support(props: PageProps<"/support">) {
         </details>
       )}
       {profile?.stripe_customer_id && process.env.STRIPE_SECRET_KEY && (
-        <form action={openBillingPortal}>
-          <button className="text-sm font-bold text-blue">Manage billing or stop renewal in Stripe</button>
-        </form>
+        <WebOnly>
+          <form action={openBillingPortal}>
+            <button className="text-sm font-bold text-blue">Manage billing or stop renewal in Stripe</button>
+          </form>
+        </WebOnly>
       )}
     </TextPage>
   );

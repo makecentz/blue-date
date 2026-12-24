@@ -20,7 +20,8 @@ import { CoinIcon, Photo, VerifiedBadge, btn } from "@/components/ui";
 import { nowMs } from "@/lib/plans";
 import { requireMember } from "@/lib/session";
 import { completion, type Details } from "@/lib/profile-details";
-import { openBillingPortal } from "@/app/pricing/actions";
+import { ManageMembership } from "@/app/pricing/Store";
+import { storeMember } from "@/lib/play-server";
 import { CoinShop } from "./AccountActions";
 
 export const metadata = { title: "My profile" };
@@ -30,7 +31,9 @@ const heading = "text-lg font-extrabold tracking-tight";
 
 export default async function AccountPage(props: PageProps<"/account">) {
   const sp = await props.searchParams;
-  const { supabase, profile: me } = await requireMember();
+  const session = await requireMember();
+  const { supabase, profile: me } = session;
+  const store = await storeMember(session);
   const [{ data: ledger }, { data: creator }, { data: details }] = await Promise.all([
     supabase
       .from("coin_ledger")
@@ -217,9 +220,9 @@ export default async function AccountPage(props: PageProps<"/account">) {
             ) : process.env.NODE_ENV === "development" && !process.env.STRIPE_SECRET_KEY ? (
               <p className="mt-2 text-sm text-steel">Open Blue Date Beta to manage billing.</p>
             ) : (
-              <form action={openBillingPortal} className="mt-4">
-                <button className={btn.outline}>Manage billing</button>
-              </form>
+              <div className="mt-4">
+                <ManageMembership store={store} variant="outline" label="Manage billing" />
+              </div>
             )}
           </section>
         </div>

@@ -1,6 +1,8 @@
 import type Stripe from "stripe";
 import { NextResponse, type NextRequest } from "next/server";
 import { COIN_PACKS, MONTHLY_PLAN_COINS, PLANS, type CoinPackKey, type PlanKey } from "@/lib/plans";
+import { recordCommission } from "@/lib/commissions";
+import { playTier } from "@/lib/play-server";
 import { getStripe } from "@/lib/stripe";
 import { createServiceClient } from "@/lib/supabase/server";
 
@@ -42,7 +44,7 @@ export async function POST(request: NextRequest) {
         const priceId = sub.items.data[0]?.price.id;
         const plan = (Object.keys(PLANS) as PlanKey[]).find((k) => process.env[PLANS[k].envPrice] === priceId);
         const active = event.type !== "customer.subscription.deleted" && ["active", "trialing", "past_due"].includes(sub.status);
-        await db.from("profiles").update({ tier: active && plan ? PLANS[plan].tier : "free" }).eq("id", userId).select("id").single().throwOnError();
+        await db.from("profiles").update({ tier: active && plan ? PLANS[plan].tier : ((await playTier(db, userId)) ?? "free") }).eq("id", userId).select("id").single().throwOnError();
         break;
       }
       case "invoice.paid": {
@@ -107,27 +109,4 @@ async function userFromCustomer(db: Db, customer: string | Stripe.Customer | Str
   if (!id) return null;
   const { data } = await db.from("profiles").select("id").eq("stripe_customer_id", id).maybeSingle().throwOnError();
   return data?.id ?? null;
-}
-
-/** Give the referring creator their share, if the member came from a creator link within the window. */
-async function recordCommission(db: Db, userId: string, ref: string, kind: "subscription" | "coins", amountCents: number) {
-  if (!amountCents) return;
-  const { data: p } = await db.from("profiles").select("referred_by, referred_at").eq("id", userId).maybeSingle().throwOnError();
-  if (!p?.referred_by) return;
-  const { data: c } = await db.from("creators").select("id, commission_rate, commission_months, active").eq("id", p.referred_by).maybeSingle().throwOnError();
-  if (!c?.active) return;
-  const windowEnd = new Date(p.referred_at ?? 0);
-  windowEnd.setMonth(windowEnd.getMonth() + c.commission_months);
-  if (new Date() > windowEnd) return;
-  await db.from("commissions").upsert(
-    {
-      creator_id: c.id,
-      member_id: userId,
-      stripe_ref: ref,
-      kind,
-      amount_cents: amountCents,
-      commission_cents: Math.floor(amountCents * Number(c.commission_rate)),
-    },
-    { onConflict: "stripe_ref", ignoreDuplicates: true },
-  ).throwOnError();
 }

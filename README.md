@@ -10,7 +10,7 @@ Blue Date is a responsive dating website for people in the trades and the people
 - Chat needs an active Deluxe or VIP membership on both sides of a match. Without one, the conversation shows who needs to upgrade and stays readable. This covers messages, media, reactions, gifts, calls and new date invitations. A Direct Hello sends one message for coins. `can_chat` in the database enforces the rule. The inbox includes reactions, replies, voice notes, media controls, date invitations, pinning and archiving. Members can export plans to calendars, RSVP to local events and share a safety check-in manually. Blue Date does not monitor dates.
 - Notification preferences include quiet hours. Members can hide contacts by exact email, block, report, reset media access and export a copy of their information.
 - The local dating coach works without an external provider. Optional integrations are described below.
-- Membership and coin purchases use Stripe Checkout. Deluxe includes 10 coins per month and VIP includes 25. Staff review trade proof and photos. Stripe Identity can verify identity. Creator earnings are tracked for manual payouts.
+- Membership and coin purchases use Stripe Checkout on the web. The Android app uses [Google Play](android/README.md#google-play-purchases) instead. Deluxe includes 10 coins per month and VIP includes 25. Staff review trade proof and photos. Stripe Identity can verify identity. Creator earnings are tracked for manual payouts.
 - Staff can use /admin, /admin/community and /admin/business for reviews, reports, events, rollout settings, homepage copy, analytics, verified receipts and coin grants. Staff roles control access.
 
 ## Setup

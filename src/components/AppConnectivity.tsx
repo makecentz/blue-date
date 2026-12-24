@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { useAndroidApp } from "@/lib/android-app";
 
 function observeConnection(refresh: () => void) {
   window.addEventListener("offline", refresh);
@@ -12,6 +13,8 @@ function observeConnection(refresh: () => void) {
 }
 
 export function AppConnectivity() {
+  // Notes on the first page that the Android app opened this window.
+  useAndroidApp();
   const online = useSyncExternalStore(observeConnection, () => navigator.onLine, () => true);
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {

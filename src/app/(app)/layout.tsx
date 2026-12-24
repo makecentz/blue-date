@@ -1,6 +1,8 @@
 import { requireMember } from "@/lib/session";
 import { MemberShell } from "@/components/MemberShell";
 import { configuredRelay } from "./matches/turn";
+import { playEnabled } from "@/lib/play-server";
+import { RestorePlayPurchases } from "@/app/pricing/Store";
 import { IncomingCall } from "./matches/IncomingCall";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -23,6 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       share={!!data?.show_activity}
     >
       {configuredRelay() && <IncomingCall me={p.id} />}
+      {playEnabled() && <RestorePlayPurchases member={p.id} />}
       {children}
     </MemberShell>
   );

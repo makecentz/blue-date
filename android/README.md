@@ -30,3 +30,15 @@ For an update, increment versionCode and versionName. Run `./gradlew :app:assemb
 For Google Play, run `./gradlew :app:bundleRelease` and upload `app/build/outputs/bundle/release/app-release.aab`. The Play package is `com.ecomex.bluedate` and cannot change after the first upload. The key above is the Play upload key. Google signs what testers install, so add every SHA-256 certificate fingerprint shown on the Play app signing page to the `com.ecomex.bluedate` entry in public/.well-known/assetlinks.json, or the app opens with a browser bar. The `app.bluedate.beta` entry serves earlier sideloaded installs.
 
 Run `npm test` at the repository root for route, email and private offline/notification tests. The Android manifest, strings, shortcuts, public/.well-known/assetlinks.json and tests/android.test.mjs must agree on the beta origin and package. A public Play release needs a [Play-compliant payment flow](https://support.google.com/googleplay/android-developer/answer/9858738) and a store policy review before publication.
+
+## Google Play purchases
+
+Inside the Android app, memberships and coins are sold only through Google Play. The website keeps Stripe. The site recognizes the app from the page that opened it, and never shows a Stripe button there. Purchases stay off until the server settings below exist. Until then the app says that purchases aren't available yet.
+
+1. Apply `supabase/migrations/20261224000100_google_play.sql`.
+2. In Play Console, set up a payments profile, then create subscriptions `deluxe_monthly`, `deluxe_6mo` and `vip_monthly`, each with one auto-renewing base plan, and one-time products `coins_5`, `coins_10` and `coins_20`. Use the prices in `src/lib/plans.ts`.
+3. In Google Cloud, turn on the Google Play Android Developer API and create a service account. Invite it in Play Console with permission to view financial data and to manage orders and subscriptions. Put its JSON key in `BLUE_DATE_PLAY_SERVICE_ACCOUNT` on the server only.
+4. Create a Pub/Sub topic that `google-play-developer-notifications@system.gserviceaccount.com` can publish to. Add a push subscription to `https://<site>/api/google-play` with authentication on and that same URL as the audience. Put the push service account's email in `BLUE_DATE_PLAY_PUSH_EMAIL`. `NEXT_PUBLIC_SITE_URL` must match the site. Choose the topic in Play Console under Monetization setup, and include voided purchases.
+5. Upload a build with versionCode 5 or later, add license testers, and test a purchase, renewal, cancellation and refund before a public release.
+
+The server looks up every purchase with Google, records it against one member, then acknowledges it. Google refunds purchases that aren't acknowledged within three days. Test purchases pay no creator commission. Partial refunds need a manual coin adjustment. Deleting a Blue Date account does not cancel a Google Play membership.
