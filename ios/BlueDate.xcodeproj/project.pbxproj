@@ -1,0 +1,445 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		BD0000000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BD0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BD0000000000000000000002;
+			remoteInfo = BlueDate;
+		};
+		BD0000000000000000000004 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BD0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BD0000000000000000000002;
+			remoteInfo = BlueDate;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		BD0000000000000000000005 /* BlueDate.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = BlueDate.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		BD0000000000000000000006 /* BlueDateTests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = BlueDateTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		BD0000000000000000000007 /* BlueDateUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = BlueDateUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		BD0000000000000000000008 /* Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		BD0000000000000000000009 /* README.md */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = net.daringfireball.markdown;
+			path = README.md;
+			sourceTree = "<group>";
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		BD000000000000000000000A /* BlueDate */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BlueDate;
+			sourceTree = "<group>";
+		};
+		BD000000000000000000000B /* BlueDateTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BlueDateTests;
+			sourceTree = "<group>";
+		};
+		BD000000000000000000000C /* BlueDateUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BlueDateUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		BD000000000000000000000D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BD000000000000000000000E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BD000000000000000000000F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BD0000000000000000000010 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BD0000000000000000000011 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BD0000000000000000000012 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BD0000000000000000000013 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BD0000000000000000000014 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BD0000000000000000000015 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXGroup section */
+		BD0000000000000000000017 /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				BD000000000000000000000A /* BlueDate */,
+				BD000000000000000000000B /* BlueDateTests */,
+				BD000000000000000000000C /* BlueDateUITests */,
+				BD0000000000000000000008 /* Info.plist */,
+				BD0000000000000000000009 /* README.md */,
+				BD0000000000000000000016 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BD0000000000000000000016 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BD0000000000000000000005 /* BlueDate.app */,
+				BD0000000000000000000006 /* BlueDateTests.xctest */,
+				BD0000000000000000000007 /* BlueDateUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BD0000000000000000000002 /* BlueDate */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BD0000000000000000000018 /* Build configuration list */;
+			buildPhases = (
+				BD0000000000000000000010 /* Sources */,
+				BD000000000000000000000D /* Frameworks */,
+				BD0000000000000000000013 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				BD000000000000000000000A /* BlueDate */,
+			);
+			name = BlueDate;
+			productName = BlueDate;
+			productReference = BD0000000000000000000005 /* BlueDate.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BD000000000000000000001D /* BlueDateTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BD0000000000000000000019 /* Build configuration list */;
+			buildPhases = (
+				BD0000000000000000000011 /* Sources */,
+				BD000000000000000000000E /* Frameworks */,
+				BD0000000000000000000014 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BD000000000000000000001A /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BD000000000000000000000B /* BlueDateTests */,
+			);
+			name = BlueDateTests;
+			productName = BlueDateTests;
+			productReference = BD0000000000000000000006 /* BlueDateTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		BD000000000000000000001E /* BlueDateUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BD000000000000000000001B /* Build configuration list */;
+			buildPhases = (
+				BD0000000000000000000012 /* Sources */,
+				BD000000000000000000000F /* Frameworks */,
+				BD0000000000000000000015 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BD000000000000000000001C /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BD000000000000000000000C /* BlueDateUITests */,
+			);
+			name = BlueDateUITests;
+			productName = BlueDateUITests;
+			productReference = BD0000000000000000000007 /* BlueDateUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		BD0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					BD000000000000000000001D = {
+						TestTargetID = BD0000000000000000000002;
+					};
+					BD000000000000000000001E = {
+						TestTargetID = BD0000000000000000000002;
+					};
+				};
+			};
+			buildConfigurationList = BD000000000000000000001F /* Build configuration list */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = BD0000000000000000000017;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BD0000000000000000000016 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BD0000000000000000000002 /* BlueDate */,
+				BD000000000000000000001D /* BlueDateTests */,
+				BD000000000000000000001E /* BlueDateUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXTargetDependency section */
+		BD000000000000000000001A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BD0000000000000000000002 /* BlueDate */;
+			targetProxy = BD0000000000000000000003 /* PBXContainerItemProxy */;
+		};
+		BD000000000000000000001C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BD0000000000000000000002 /* BlueDate */;
+			targetProxy = BD0000000000000000000004 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		BD0000000000000000000020 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		BD0000000000000000000021 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		BD0000000000000000000022 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.bluedate.beta;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		BD0000000000000000000023 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.bluedate.beta;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		BD0000000000000000000024 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.bluedate.beta.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BlueDate.app/BlueDate";
+			};
+			name = Debug;
+		};
+		BD0000000000000000000025 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.bluedate.beta.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BlueDate.app/BlueDate";
+			};
+			name = Release;
+		};
+		BD0000000000000000000026 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.bluedate.beta.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = BlueDate;
+			};
+			name = Debug;
+		};
+		BD0000000000000000000027 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.bluedate.beta.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = BlueDate;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		BD000000000000000000001F /* Build configuration list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BD0000000000000000000020 /* Debug */,
+				BD0000000000000000000021 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BD0000000000000000000018 /* Build configuration list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BD0000000000000000000022 /* Debug */,
+				BD0000000000000000000023 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BD0000000000000000000019 /* Build configuration list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BD0000000000000000000024 /* Debug */,
+				BD0000000000000000000025 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BD000000000000000000001B /* Build configuration list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BD0000000000000000000026 /* Debug */,
+				BD0000000000000000000027 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = BD0000000000000000000001 /* Project object */;
+}
