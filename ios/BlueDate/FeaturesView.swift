@@ -10,7 +10,7 @@ struct FeaturesView: View {
     var body: some View {
         NavigationStack {
             Form {
-                SwiftUI.Section {
+                Section {
                     Toggle("Lock with Face ID", isOn: Binding(
                         get: { lock.isOn },
                         set: { on in Task { problem = await lock.set(on) } }))
@@ -18,12 +18,12 @@ struct FeaturesView: View {
                 } footer: {
                     Text("Asks for Face ID or your passcode when you come back, and hides Blue Date in the app switcher.")
                 }
-                SwiftUI.Section {
+                Section {
                     Button("Date check-in") { showsCheckIn = true }
                 } footer: {
                     Text("Have your iPhone ask if you’re OK during a date.")
                 }
-                SwiftUI.Section {
+                Section {
                     Text("“Open my messages in Blue Date”")
                     Text("“Set a date check-in with Blue Date”")
                     ShortcutsLink()

@@ -103,7 +103,7 @@ struct CheckInView: View {
         NavigationStack {
             Form {
                 if let due = checkIn.due { active(due) } else { setup }
-                SwiftUI.Section {
+                Section {
                     Link("Call 911", destination: URL(string: "tel:911")!).foregroundStyle(.red)
                 } footer: {
                     Text("Blue Date doesn’t track your location or contact anyone for you.")
@@ -117,7 +117,7 @@ struct CheckInView: View {
     }
 
     @ViewBuilder private var setup: some View {
-        SwiftUI.Section {
+        Section {
             DatePicker("Ask me at", selection: $time, in: Date.now...)
             Button(isSaving ? "Setting…" : "Set check-in") {
                 isSaving = true
@@ -131,18 +131,18 @@ struct CheckInView: View {
         } footer: {
             Text("Your iPhone will ask if you’re OK, and again 15 minutes later if you don’t answer.")
         }
-        SwiftUI.Section("Tell someone you trust") {
+        Section("Tell someone you trust") {
             Text(plan)
             ShareLink("Share my plan", item: plan)
         }
     }
 
     @ViewBuilder private func active(_ due: Date) -> some View {
-        SwiftUI.Section {
+        Section {
             LabeledContent("We’ll ask at", value: due.formatted(date: .abbreviated, time: .shortened))
             Button("I’m OK, end check-in") { checkIn.finish() }
         }
-        SwiftUI.Section("Tell someone you trust") {
+        Section("Tell someone you trust") {
             ShareLink("Share “I’m safe”", item: "Just checking in. I’m safe.")
             ShareLink("Ask for a call", item: "Can you call me now, please?")
         }

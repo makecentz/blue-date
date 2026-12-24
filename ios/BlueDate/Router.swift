@@ -25,11 +25,11 @@ final class Router {
     }
 }
 
-enum Section: String, AppEnum {
+enum AppSection: String, AppEnum {
     case messages, likes, plans
 
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Section"
-    static let caseDisplayRepresentations: [Section: DisplayRepresentation] = [
+    static let caseDisplayRepresentations: [AppSection: DisplayRepresentation] = [
         .messages: "Messages", .likes: "Likes", .plans: "Plans",
     ]
 
@@ -46,7 +46,7 @@ struct OpenSection: AppIntent {
     static let title: LocalizedStringResource = "Open Blue Date"
     static let openAppWhenRun = true
 
-    @Parameter(title: "Section") var section: Section
+    @Parameter(title: "Section") var section: AppSection
 
     @MainActor
     func perform() async throws -> some IntentResult {
