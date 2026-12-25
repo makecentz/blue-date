@@ -24,10 +24,10 @@ import {
   type CoinPackKey,
   type PlanKey,
 } from "@/lib/plans";
-import { openBillingPortal, startCheckout } from "./actions";
-import { CheckoutButton } from "./CheckoutButton";
+import { ManageMembership, Price, PurchaseButton, WebOnly, type StoreMember } from "./Store";
 
 type Access = {
+  store: StoreMember;
   tier: "free" | "deluxe" | "vip" | null;
   testMode: boolean;
   preview: boolean;
@@ -44,7 +44,7 @@ const plans = {
 function Purchase({ member, item, label }: {
   member: Access;
   item: PlanKey | CoinPackKey | "free";
-  label: string;
+  label: React.ReactNode;
 }) {
   const { tier, account, access, preview, testMode } = member;
   const coins = Object.hasOwn(COIN_PACKS, item);
@@ -63,16 +63,11 @@ function Purchase({ member, item, label }: {
         </>
       ) : (
         <>
-          {testMode && <p className="text-xs font-semibold">Stripe test mode. Use test payment details only.</p>}
+          {testMode && <WebOnly><p className="text-xs font-semibold">Stripe test mode. Use test payment details only.</p></WebOnly>}
           {manage ? (
-            <form action={openBillingPortal}>
-              <CheckoutButton variant="white" label={title} />
-            </form>
+            <ManageMembership store={member.store} variant="white" label="Manage membership" />
           ) : (
-            <form action={startCheckout}>
-              <input type="hidden" name="item" value={item} />
-              <CheckoutButton variant={variant} label={title} />
-            </form>
+            <PurchaseButton store={member.store} item={item as PlanKey | CoinPackKey} variant={variant} label={title} />
           )}
         </>
       )}
@@ -140,18 +135,18 @@ export function MobileMembership({ member }: { member: Access }) {
                 {key === "deluxe_6mo" ? "6 months" : "Monthly"}
               </span>
               <span className={key === item ? "text-[#83c1ff]" : ""}>
-                {PLANS[key].price} / {key === "deluxe_6mo" ? "6 mo" : "mo"}
+                <Price item={key} /> / {key === "deluxe_6mo" ? "6 mo" : "mo"}
               </span>
             </label>
           ))}
         </fieldset>
       )}
       <p className="text-center text-xs leading-relaxed text-blue-100">
-        {view !== "free" && "Plans renew automatically in USD. Six months are billed in full. Cancel in your account before renewal. "}
+        {view !== "free" && "Plans renew automatically. Six months are billed in full. Cancel in your account before renewal. "}
         Chat needs Deluxe or VIP on both sides of a match.
       </p>
       <div className="mt-auto">
-        <Purchase member={member} item={item} label={item === "free" ? "Join free" : "Continue · " + PLANS[item].price + " " + PLANS[item].period} />
+        <Purchase member={member} item={item} label={item === "free" ? "Join free" : <>Continue · <Price item={item} /> {PLANS[item].period}</>} />
         <Link className="mt-1 flex min-h-11 items-center justify-center gap-2 text-sm font-bold" href="#coins">
           <Coin small /> Open coin shop
         </Link>
@@ -197,7 +192,7 @@ export function MobileCoinShop({ member, balance }: { member: Access; balance: n
           <label key={key} className={"flex min-h-[73px] cursor-pointer items-center gap-3 rounded-[22px] border-2 bg-white px-4 text-sm font-extrabold shadow-soft transition " + (selected === key ? "border-blue" : "border-line")}>
             <span className="scale-150 px-1"><Coin small /></span>
             {COIN_PACKS[key].coins} coins
-            <span className="ml-auto">{COIN_PACKS[key].price}</span>
+            <span className="ml-auto"><Price item={key} /></span>
             <input className="size-5 accent-blue" type="radio" name="coinPack" checked={selected === key} onChange={() => setSelected(key)} />
           </label>
         ))}
@@ -231,9 +226,9 @@ export function MobileCoinShop({ member, balance }: { member: Access; balance: n
           </ul>
         </details>
       </section>
-      <p className="text-center text-xs text-steel">One-time purchases in USD. Coins have no cash value.</p>
+      <p className="text-center text-xs text-steel">One-time purchases. Coins have no cash value.</p>
       <div className="mt-auto">
-        <Purchase member={member} item={selected} label={`Continue with ${current.coins} coins · ${current.price}`} />
+        <Purchase member={member} item={selected} label={<>Continue with {current.coins} coins · <Price item={selected} /></>} />
         <Link href="#membership" className="mt-1 flex min-h-11 items-center justify-center text-sm font-bold text-blue">Compare memberships</Link>
       </div>
     </div>

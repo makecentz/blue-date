@@ -57,7 +57,8 @@ export default function Policy() {
             and processes ID images and selfies for identity comparison. Blue Date receives verification status,
             customer and transaction references. Hosting services process network and request data. Session cookies
             maintain sign-in and a referral cookie attributes eligible purchases. Referral partners can see commission
-            activity.
+            activity. Google Play handles payment for purchases made in the Android app and sends us purchase and renewal
+            references, not payment card details.
           </p>
         </PolicySection>
         <PolicySection title="Retention and choices">

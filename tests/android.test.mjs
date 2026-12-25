@@ -19,6 +19,8 @@ test("the site association, Android origin and launcher shortcuts agree", () => 
   const apk = read(dir + "AndroidManifest.xml");
   assert.ok(apk.includes('android:autoVerify="true"'));
   assert.deepEqual(Array.from(apk.matchAll(/android:host="([^"]+)"/g), m => m[1]), [new URL(site).host]);
+  // Google Play purchases need the payment screen and the class that answers the site.
+  assert.ok(apk.includes("https://play.google.com/billing") && apk.includes("app.bluedate.beta.PlayDelegationService"));
   const resources = read(dir + "res/values/strings.xml");
   const reverse = resources.match(/name="asset_statements"[^>]*>(.+?)<\/string>/)[1].replaceAll('\\"', '"');
   assert.equal(JSON.parse(reverse)[0].target.site, site);
@@ -27,6 +29,11 @@ test("the site association, Android origin and launcher shortcuts agree", () => 
   const paths = manifest().shortcuts.map(({ url }) => url);
   assert.deepEqual([...xml.matchAll(/android:data="([^"]+)"/g)].map(m => m[1]), paths.map(p => site + p));
   for (const path of paths) assert.ok(read("src/app/(app)" + path + "/page.tsx"));
+});
+
+test("Android app store links and detection use the published package", () => {
+  for (const path of ["src/lib/play.ts", "src/lib/android-app.ts", "src/app/pricing/Store.tsx"])
+    assert.ok(read(path).includes("com.ecomex.bluedate"), path);
 });
 
 test("signup email uses the public Blue Date PNG without exposing credentials to email image proxies", () => {
