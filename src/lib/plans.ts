@@ -166,6 +166,7 @@ export function errorMessage(e: unknown): string {
   if (msg.includes("ALREADY_CONNECTED")) return "You’re already connected. Open Chats to find your conversation.";
   if (msg.includes("NOT_APPROVED")) return "Your profile is still being reviewed.";
   if (msg.includes("NOTHING_TO_UNDO")) return "There's nothing to undo.";
+  if (msg.includes("TOO_MANY_REQUESTS")) return "You’re doing that too often. Wait a little and try again.";
   if (msg.includes("BLOCKED")) return "You can't message this member.";
   return "Something went wrong. Please try again.";
 }

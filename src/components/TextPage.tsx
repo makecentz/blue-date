@@ -8,6 +8,7 @@ const pages = [
   ["Stay safe", "/safety"],
   ["Community guidelines", "/guidelines"],
   ["Billing and refunds", "/refunds"],
+  ["Security and compliance", "/security"],
   ["Privacy policy", "/privacy"],
   ["Terms of service", "/terms"],
 ] as const;
