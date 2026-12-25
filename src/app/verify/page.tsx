@@ -52,7 +52,7 @@ export default async function VerificationPage() {
         </div>
         <h2 className="text-[2.0625rem] leading-tight font-extrabold tracking-[-.045em]">Verify it’s you</h2>
         <p className="mx-auto mt-2 max-w-xs text-[15px] leading-relaxed text-steel">
-          {testMode ? "This beta uses a simulated identity check. Keep your real ID and selfie private." : "An identity check helps keep Blue Date an adults-only community."}
+          {testMode ? "This site is in test mode and uses a simulated identity check. Keep your real ID and selfie private." : "An identity check helps keep Blue Date an adults-only community."}
         </p>
         {available ? (
           <div className="mt-6 divide-y divide-line rounded-3xl border border-line bg-white px-4 py-2 text-left shadow-card">

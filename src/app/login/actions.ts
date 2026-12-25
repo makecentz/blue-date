@@ -18,7 +18,7 @@ export async function requestEmail(input: string) {
   if (email.length > 254 || !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email))
     return "Enter a valid email address.";
   if ((testRecipient || from.endsWith("@resend.dev")) && email !== testRecipient)
-    return "Sign-in is limited to the beta owner while we set up email delivery.";
+    return "Sign-in isn’t open to everyone yet. Please check back soon.";
 
   let stage = "configuration";
   try {
