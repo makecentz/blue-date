@@ -3,6 +3,7 @@ import Image from "next/image";
 import ideas from "../(app)/home/date-ideas.png";
 import { CarIcon, UsersIcon, FlagIcon, ProhibitIcon, CaretRightIcon, ShieldCheckIcon, HandPalmIcon, MapPinIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
 import { TextPage } from "@/components/TextPage";
+import { IPhoneButton } from "@/components/IPhone";
 import { btn } from "@/components/ui";
 
 export const metadata = { title: "Safety" };
@@ -95,6 +96,7 @@ export default function SafetyPage() {
         Arrange to meet in a busy public place. Tell someone you trust where you’ll be, make a check-in plan and
         arrange your own way home.
       </p>
+      <IPhoneButton opens="checkIn" className={btn.outline}>Set a date check-in</IPhoneButton>
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
         <Link href="/support?topic=Safety#new" className={btn.primary}>
           Get safety support

@@ -2,6 +2,7 @@
 
 import { useState, useTransition, useSyncExternalStore, type ReactNode } from "react";
 import { CalendarPlusIcon, ShareNetworkIcon, ShieldCheckIcon } from "@phosphor-icons/react";
+import { tellIPhone, useIPhoneApp } from "@/lib/iphone";
 
 const noEvents = () => () => {};
 export function useZone() {
@@ -140,6 +141,7 @@ export function CalendarTools({
 }) {
   const [feedback, setFeedback] = useState("");
   const zone = useZone();
+  const iPhone = useIPhoneApp();
   const details =
     "I’m meeting someone at " +
     venue +
@@ -161,7 +163,8 @@ export function CalendarTools({
   }
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2">
-      <button className={quiet} onClick={() => addToCalendar(id, title, venue, starts)}>
+      <button className={quiet} onClick={() =>
+        iPhone ? tellIPhone({ type: "calendar", title, venue, starts }) : addToCalendar(id, title, venue, starts)}>
         <CalendarPlusIcon size={18} /> Add to calendar
       </button>
       {datePlan && (
@@ -172,16 +175,19 @@ export function CalendarTools({
             <button className={secondary} onClick={() => share(details)}>
               <ShareNetworkIcon size={18} /> Share with a friend
             </button>
-            <button className={quiet} onClick={() => addToCalendar(id, title, venue, starts, true)}>
-              Save check-in reminder
+            <button className={quiet} onClick={() =>
+              iPhone ? tellIPhone({ type: "checkIn", title, venue, starts }) : addToCalendar(id, title, venue, starts, true)}>
+              {iPhone ? "Set a check-in" : "Save check-in reminder"}
             </button>
             <button className={quiet} onClick={() => share("Just checking in. I’m safe.")}>
               Share “I’m safe”
             </button>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-steel">
-            Import the reminder into your calendar for an alert one hour after the date starts. Blue Date doesn’t
-            monitor your location or contact anyone automatically.
+            {iPhone
+              ? "Your iPhone will ask if you’re OK at the time you choose."
+              : "Import the reminder into your calendar for an alert one hour after the date starts."}{" "}
+            Blue Date doesn’t monitor your location or contact anyone automatically.
           </p>
           {feedback && (
             <p role="status" className="mt-2 break-words text-sm font-bold">

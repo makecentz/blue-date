@@ -50,7 +50,7 @@ export default function SecurityPage() {
       <ul>
         <li>Members must be 18 or older and live in the United States.</li>
         <li>
-          You can <Link className="font-semibold text-blue underline" href="/settings">download your data or ask us to delete it</Link>. The{" "}
+          You can <Link className="font-semibold text-blue underline" href="/settings">download your data or delete your account</Link>. The{" "}
           <Link className="font-semibold text-blue underline" href="/privacy">privacy policy</Link> explains what we keep and who processes it.
         </li>
         <li>

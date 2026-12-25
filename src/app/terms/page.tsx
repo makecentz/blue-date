@@ -35,7 +35,7 @@ export default function Policy() {
         <PolicySection title="Rules, suspension and closure">
           <p>Follow the <Link className="font-semibold text-blue underline" href="/guidelines">community guidelines</Link>. Do not break the law, scrape or copy the service, interfere with its security or use it for business solicitation.</p>
           <p>We may remove content, restrict features, or suspend or close accounts for misconduct, unsafe activity or false information. You can ask for another look by choosing Review a decision in <Link className="font-semibold text-blue underline" href="/support?topic=Appeal#new">Support</Link>.</p>
-          <p>You can stop using Blue Date at any time and ask to delete your account in Settings.</p>
+          <p>You can stop using Blue Date at any time and <Link className="font-semibold text-blue underline" href="/delete-account">delete your account</Link> in Settings. Deleting it ends any membership immediately, without an automatic refund.</p>
         </PolicySection>
         <PolicySection title="Disclaimers and liability">
           <p>Blue Date is provided as is and as available. To the extent the law allows, we make no implied warranties and do not promise that the service will be uninterrupted or that members’ statements are true.</p>

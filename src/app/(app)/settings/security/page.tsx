@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CameraIcon, LockKeyIcon, ProhibitIcon, ShieldCheckIcon, AddressBookIcon, EyeIcon, EnvelopeSimpleIcon, DeviceMobileIcon } from "@phosphor-icons/react/ssr";
 import { requireMember } from "@/lib/session";
 import { Row, SettingsHeader, list } from "../Rows";
-import { ActivitySwitch, DeleteRequest } from "../Settings";
+import { ActivitySwitch } from "../Settings";
 import { SafetySettings } from "./SafetySettings";
 
 export const metadata = { title: "Account security" };
@@ -12,16 +12,9 @@ const heading = "flex items-center gap-2 text-xl font-extrabold tracking-tight";
 
 export default async function Security() {
   const { profile, user, supabase } = await requireMember();
-  const [presence, calls, request] = await Promise.all([
+  const [presence, calls] = await Promise.all([
     supabase.from("blue_date_presence").select("show_activity").eq("member_id", profile.id).maybeSingle(),
     supabase.from("blue_date_call_preferences").select("receive_calls").eq("member", profile.id).maybeSingle(),
-    supabase
-      .from("support_cases")
-      .select("id")
-      .eq("member", profile.id)
-      .eq("topic", "Deletion")
-      .is("response", null)
-      .limit(1),
   ]);
   return (
     <div className="space-y-6">
@@ -54,7 +47,7 @@ export default async function Security() {
               <Row icon={<AddressBookIcon />} label="Hidden contacts" href="/settings/contacts" />
             </div>
           </section>
-          <Link className="block py-2 text-center text-sm font-bold text-blue" href="#deletion">Request account deletion</Link>
+          <Link className="block py-2 text-center text-sm font-bold text-blue" href="/delete-account">Delete my account</Link>
         </div>
         <div className="space-y-6">
           <section className={panel + " scroll-mt-24"} id="email">
@@ -80,17 +73,10 @@ export default async function Security() {
             <a download className="block font-bold text-blue" href="/settings/export">
               Download account data
             </a>
-            <p>
-              Request removal of your Blue Date profile through Support. Subscription cancellation is separate.
-              Your profile stays visible until review unless access is restricted.
-            </p>
-            {request.error ? (
-              <Link className="font-bold text-blue" href="/support?topic=Deletion">
-                Open a deletion case
-              </Link>
-            ) : (
-              <DeleteRequest openRequest={Boolean(request.data?.length)} />
-            )}
+            <p>Deleting your account removes your profile, photos, matches and messages, and ends any membership.</p>
+            <Link className="font-bold text-red-700" href="/delete-account">
+              Delete my account
+            </Link>
           </section>
         </div>
       </div>

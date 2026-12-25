@@ -32,30 +32,6 @@ export async function unblock(id: string) {
   return null;
 }
 
-export async function requestDeletion(confirm: string) {
-  const { supabase, profile } = await requireMember();
-  if (confirm !== "DELETE") return "Type DELETE to continue.";
-  const existing = await supabase
-    .from("support_cases")
-    .select("id")
-    .eq("member", profile.id)
-    .eq("topic", "Deletion")
-    .is("response", null)
-    .limit(1);
-  if (existing.error) return "Couldn’t check open requests. Please contact Support.";
-  if (!existing.data?.length) {
-    const { error } = await supabase.from("support_cases").insert({
-      member: profile.id,
-      topic: "Deletion",
-      details: "I request permanent removal of my Blue Date profile and associated personal data.",
-    });
-    if (error) return "Couldn’t submit the request. Please contact Support.";
-  }
-  revalidatePath("/settings");
-  revalidatePath("/support");
-  return null;
-}
-
 export async function setFeaturePermission(enabled: boolean) {
   const { supabase } = await requireMember();
   const { error } = await supabase.rpc("blue_date_feature_permission", { enabled: enabled === true });

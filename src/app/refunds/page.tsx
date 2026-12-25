@@ -16,6 +16,7 @@ export default function Policy() {
         <PolicySection title="How to cancel">
           <p>Open Account, choose the billing portal, select your subscription and confirm the cancellation. Cancel before your renewal date to avoid the next charge. Your access normally continues to the end of the period you paid for.</p>
           <p>Closing the site or sending a support request does not cancel billing. If you can’t reach the portal, contact <Link className="font-semibold text-blue underline" href="/support">Support</Link> before your renewal date.</p>
+          <p>Deleting your account ends your membership immediately, without an automatic refund.</p>
         </PolicySection>
         <PolicySection title="Request a refund">
           <p>Open <Link className="font-semibold text-blue underline" href="/support?topic=Refund#new">Billing or refund in Support</Link> with your receipt ID, charge date, amount and reason. Report charges you don’t recognize right away.</p>

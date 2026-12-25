@@ -1,0 +1,52 @@
+name: iPhone app
+
+on:
+  pull_request:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      # Signed-out pages need these set. Nothing listens at this address.
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Build the app and the site
+        run: |
+          (npm ci && npm run build) > site.log 2>&1 &
+          site=$!
+          device=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+          xcodebuild build-for-testing -project ios/BlueDate.xcodeproj -scheme BlueDate \
+            -destination "id=$device" -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO -quiet
+          wait $site || { cat site.log; exit 1; }
+      - name: Test in the iPhone simulator
+        run: |
+          npm start -- --port 3100 > server.log 2>&1 &
+          curl --retry 30 --retry-delay 1 --retry-connrefused -fsS -o /dev/null http://localhost:3100/login
+          xcodebuild test-without-building -project ios/BlueDate.xcodeproj -scheme BlueDate \
+            -destination "id=$DEVICE" -derivedDataPath ios/build -resultBundlePath ios/build/tests.xcresult
+      - name: Export screenshots
+        if: ${{ !cancelled() }}
+        run: xcrun xcresulttool export attachments --path ios/build/tests.xcresult --output-path screenshots
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: iphone-screenshots
+          path: screenshots

@@ -106,6 +106,9 @@ export default async function PendingPage() {
           </section>
         )}
       </main>
+      <p className="mt-8 text-center">
+        <Link href="/delete-account" className="inline-flex min-h-11 items-center text-sm font-bold text-steel">Delete my account</Link>
+      </p>
     </div>
   );
 }

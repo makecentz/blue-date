@@ -44,10 +44,11 @@ export default function Policy() {
           <p>We use cookies to keep you signed in. If you arrive through a creator’s link, a referral cookie lasting up to 60 days credits that creator. We do not use advertising cookies.</p>
         </PolicySection>
         <PolicySection title="How long we keep it">
-          <p>We keep profile data and chat history while your account is active. Trade evidence stays in private storage for review. After an account is deleted, we may keep billing, abuse, dispute and legal records for as long as we need them for those purposes.</p>
+          <p>We keep profile data and chat history while your account is active. Trade evidence stays in private storage for review. </p>
+          <p>Deleting your account removes your profile, photos, other uploads, matches and messages, and asks Stripe to erase your ID check and customer record. Our team reviews accounts with an open safety report before they are deleted. After deletion, we may keep billing, abuse, dispute and legal records for as long as we need them for those purposes.</p>
         </PolicySection>
         <PolicySection title="Your choices and rights">
-          <p>In Settings you can download a copy of your data, change your privacy choices and ask us to delete your account. Contact <Link className="font-semibold text-blue underline" href="/support">Support</Link> to access or correct information you can’t change yourself. We may need to verify that the account is yours.</p>
+          <p>In Settings you can download a copy of your data, change your privacy choices and <Link className="font-semibold text-blue underline" href="/delete-account">delete your account</Link>. Contact <Link className="font-semibold text-blue underline" href="/support">Support</Link> to access or correct information you can’t change yourself. We may need to verify that the account is yours.</p>
           <p>Depending on your state, you may have more rights over your personal information. We will not treat you unfairly for using them. If we decline a request, choose Review a decision in <Link className="font-semibold text-blue underline" href="/support?topic=Appeal#new">Support</Link> to appeal.</p>
         </PolicySection>
         <PolicySection title="Security, age limit and changes">

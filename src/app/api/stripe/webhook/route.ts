@@ -42,7 +42,9 @@ export async function POST(request: NextRequest) {
         const priceId = sub.items.data[0]?.price.id;
         const plan = (Object.keys(PLANS) as PlanKey[]).find((k) => process.env[PLANS[k].envPrice] === priceId);
         const active = event.type !== "customer.subscription.deleted" && ["active", "trialing", "past_due"].includes(sub.status);
-        await db.from("profiles").update({ tier: active && plan ? PLANS[plan].tier : "free" }).eq("id", userId).select("id").single().throwOnError();
+        const { data: updated } = await db.from("profiles").update({ tier: active && plan ? PLANS[plan].tier : "free" }).eq("id", userId).select("id").maybeSingle().throwOnError();
+        // Deleting an account cancels its subscription, so the profile may already be gone.
+        if (!updated && sub.status !== "canceled") throw new Error("Missing member for subscription");
         break;
       }
       case "invoice.paid": {
@@ -84,6 +86,9 @@ export async function POST(request: NextRequest) {
         const invoiceId = typeof invoice === "string" ? invoice : invoice?.id;
         const receipt = invoiceId ?? (await stripe.checkout.sessions.list({ payment_intent: pi })).data[0]?.id;
         if (!receipt) break;
+        // A refund after account deletion has no coins left to adjust.
+        const { data: credited } = await db.from("coin_ledger").select("id").eq("ref", receipt).limit(1).throwOnError();
+        if (!credited?.length && ch.customer && !(await userFromCustomer(db, ch.customer as string))) break;
         await db.rpc("apply_refund", {
           receipt_id: receipt, commission_id: invoiceId ?? pi, paid: ch.amount, returned: ch.amount_refunded,
         }).throwOnError();

@@ -88,7 +88,7 @@ export function MobileMembership({ member }: { member: Access }) {
   const prices: PlanKey[] = view === "vip" ? ["vip_monthly"] : ["deluxe_monthly", "deluxe_6mo"];
   const circle = "grid size-11 place-items-center rounded-full border border-white/15 bg-[#142b4c]";
   return (
-    <section id="membership" className="flex min-h-dvh flex-col gap-4 bg-[#091930] px-5 pt-5 pb-6 text-white md:hidden">
+    <section id="membership" className="flex min-h-dvh flex-col gap-4 bg-[#091930] px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white md:hidden">
       <header className="flex items-center justify-between">
         <Link href={member.tier ? "/account" : "/"} className={circle} aria-label="Back">
           <CaretLeftIcon size={19} weight="bold" />
@@ -175,7 +175,7 @@ export function MobileCoinShop({ member, balance }: { member: Access; balance: n
   const current = COIN_PACKS[selected];
   const costs = COIN_ACTIONS.filter((a) => a.key !== "priority_verification");
   return (
-    <div className="flex min-h-dvh flex-col gap-4 px-5 pt-5 pb-6 md:hidden">
+    <div className="flex min-h-dvh flex-col gap-4 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] md:hidden">
       <MemberHeader
         title="Coin shop"
         back={member.tier ? "/account" : "/"}
