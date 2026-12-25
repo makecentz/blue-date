@@ -38,6 +38,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Only the owner's homepage picture is resized. Member photos never pass through the image optimizer.
+  images: { remotePatterns: supabase ? [new URL("/storage/v1/object/public/photos/home/**", supabase)] : [] },
   // Keep the readable source out of the browser's developer tools.
   productionBrowserSourceMaps: false,
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],

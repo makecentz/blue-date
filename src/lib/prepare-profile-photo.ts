@@ -1,7 +1,7 @@
 // A fresh canvas exports pixels, without the camera's EXIF, GPS or embedded thumbnail.
-export async function prepareProfilePhoto(file: File): Promise<File> {
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 ** 2) {
-    throw new Error("Choose a JPG, PNG or WebP photo up to 5 MB.");
+export async function prepareProfilePhoto(file: File, maxMb = 5): Promise<File> {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > maxMb * 1024 ** 2) {
+    throw new Error(`Choose a JPG, PNG or WebP photo up to ${maxMb} MB.`);
   }
   const source = URL.createObjectURL(file);
   try {

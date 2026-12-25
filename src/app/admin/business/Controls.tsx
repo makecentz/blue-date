@@ -1,23 +1,65 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useState } from "react";
 import { Field, inputCls } from "@/components/ui";
 import { useChange, panel, primary, secondary, quiet } from "@/app/(app)/plans/Schedule";
 import type { HomepageCopy } from "@/lib/homepage-copy";
-import { checkRevenue, grantPromotion, publish } from "./actions";
+import { createClient } from "@/lib/supabase/client";
+import { prepareProfilePhoto } from "@/lib/prepare-profile-photo";
+import { publicPhoto } from "@/lib/profile-details";
+import { checkRevenue, grantPromotion, homepageImageTicket, publish } from "./actions";
 
 export function HomepageEditor({ copy }: { copy: HomepageCopy & { revision: number } }) {
   const [headline, setHeadline] = useState(copy.headline ?? "");
   const [intro, setIntro] = useState(copy.intro ?? "");
   const [announcement, setAnnouncement] = useState(copy.announcement ?? "");
+  // undefined keeps the published picture, null goes back to the built-in ones.
+  const [picture, setPicture] = useState<{ file: File; url: string } | null>();
+  const [pictureError, setPictureError] = useState("");
+  const [preparing, setPreparing] = useState(false);
   const { save, pending, status } = useChange();
+  const shown = picture ? picture.url : picture === undefined && copy.image ? publicPhoto(copy.image) : null;
+
+  useEffect(() => () => {
+    if (picture) URL.revokeObjectURL(picture.url);
+  }, [picture]);
+
+  async function choose(file: File) {
+    setPreparing(true);
+    setPictureError("");
+    try {
+      const clean = await prepareProfilePhoto(file, 20);
+      setPicture({ file: clean, url: URL.createObjectURL(clean) });
+    } catch {
+      setPictureError("Choose a JPG, PNG or WebP picture up to 20 MB.");
+    } finally {
+      setPreparing(false);
+    }
+  }
+
+  async function publishAll() {
+    let image = picture === undefined ? copy.image : null;
+    if (picture) {
+      const failed = "The picture didn’t upload. Try again.";
+      const ticket = await homepageImageTicket();
+      if (!ticket) return failed;
+      const { error } = await createClient()
+        .storage.from("photos")
+        .uploadToSignedUrl(ticket.path, ticket.token, picture.file, { contentType: picture.file.type });
+      if (error) return failed;
+      image = ticket.path;
+    }
+    return publish({ headline, intro, announcement, image }, copy.revision);
+  }
+
   return (
     <form
       className={panel + " space-y-4"}
       onSubmit={(e) => {
         e.preventDefault();
-        if (window.confirm("Publish the previewed text to the Blue Date homepage?")) {
-          save(() => publish({ headline, intro, announcement }, copy.revision), "Homepage updated.");
+        if (window.confirm("Publish these changes to the Blue Date homepage?")) {
+          save(publishAll, "Homepage updated.", () => setPicture(undefined));
         }
       }}
     >
@@ -50,6 +92,56 @@ export function HomepageEditor({ copy }: { copy: HomepageCopy & { revision: numb
           onChange={(e) => setAnnouncement(e.target.value)}
         />
       </Field>
+      <fieldset className="space-y-3">
+        <legend className="mb-1.5 text-sm font-semibold text-navy">Main picture</legend>
+        <div className="flex items-end gap-3">
+          {[
+            { name: "Computer", width: "min-w-0 flex-1", shape: "aspect-[1.12]" },
+            { name: "Phone", width: "w-[32%] shrink-0", shape: "aspect-[.75]" },
+          ].map(({ name, width, shape }) => (
+            <figure key={name} className={width}>
+              <div className={"relative overflow-hidden rounded-2xl bg-ice " + shape}>
+                <Image
+                  src={shown ?? "/after-work.webp"}
+                  alt={name + " preview"}
+                  fill
+                  unoptimized
+                  className="object-cover object-[50%_32%]"
+                />
+              </div>
+              <figcaption className="mt-1 text-xs text-steel">{name}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className="text-xs leading-5 text-steel">
+          {shown
+            ? "The edges are cropped to fit, so keep faces near the middle."
+            : "This is the built-in picture. Phones show a similar one until you upload your own."}{" "}
+          JPG, PNG or WebP, up to 20 MB.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <label className={secondary + " cursor-pointer focus-within:ring-2 focus-within:ring-blue"}>
+            {preparing ? "Preparing…" : shown ? "Change picture" : "Upload picture"}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="sr-only"
+              disabled={pending || preparing}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) void choose(file);
+              }}
+            />
+          </label>
+          {shown && (
+            <button type="button" className={quiet} disabled={pending || preparing} onClick={() => setPicture(null)}>
+              Use built-in picture
+            </button>
+          )}
+        </div>
+        {pictureError && <p role="alert" className="text-sm font-semibold text-red-600">{pictureError}</p>}
+      </fieldset>
       <div className="rounded-2xl bg-mist p-4 [overflow-wrap:anywhere]">
         <p className="mb-3 text-xs font-bold tracking-wide text-steel uppercase">Text preview</p>
         {announcement.trim() && (
@@ -64,7 +156,7 @@ export function HomepageEditor({ copy }: { copy: HomepageCopy & { revision: numb
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button className={primary} disabled={pending}>
+        <button className={primary} disabled={pending || preparing}>
           {pending ? "Publishing…" : "Publish changes"}
         </button>
         <button
@@ -75,6 +167,7 @@ export function HomepageEditor({ copy }: { copy: HomepageCopy & { revision: numb
             setHeadline("");
             setIntro("");
             setAnnouncement("");
+            setPicture(null);
           }}
         >
           Preview defaults

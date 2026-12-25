@@ -40,7 +40,7 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
   const db = createServiceClient();
   const [metrics, home, history, person, consent, stats] = await Promise.all([
     db.rpc("blue_date_business_report"),
-    db.from("blue_date_homepage").select("headline,intro,announcement,revision").single(),
+    db.from("blue_date_homepage").select("headline,intro,announcement,image,revision").single(),
     db
       .from("blue_date_promotions")
       .select("id,recipient,kind,amount,reason,awarded_at,withdrawn_at")

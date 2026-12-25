@@ -88,8 +88,6 @@ export async function createProfile(input: OnboardingInput): Promise<{ error: st
   }
   const worksTrade = input.gender === "man" ? true : input.works_trade;
   if (worksTrade && !input.trade) return { error: "Tell us your trade." };
-  if (input.gender === "man" && !input.proof_path)
-    return { error: "Upload proof of your trade, like a license, union card or work badge." };
   if (
     input.proof_path &&
     (!input.proof_path.startsWith(user.id + "/") || !/^[\w-]+\/[\w-]+\.\w+$/.test(input.proof_path))
