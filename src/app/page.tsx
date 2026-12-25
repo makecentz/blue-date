@@ -11,6 +11,7 @@ import {
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { Logo } from "@/components/ui";
 import { homepageCopy } from "@/lib/homepage-copy";
+import { publicPhoto } from "@/lib/profile-details";
 import dateIdeas from "./(app)/home/date-ideas.png";
 
 // Keep staff-published copy fresh. The public fallback works without a database.
@@ -46,7 +47,7 @@ const steps = [
 const questions = [
   [
     "Who can join Blue Date?",
-    "Blue Date is for singles age 18 and older in the United States. Men must work in a trade or blue-collar job and provide proof. Other members can join whether or not they work in the trades.",
+    "Blue Date is for singles age 18 and older in the United States. Men must work in a trade or blue-collar job, and we may ask for proof. Other members can join whether or not they work in the trades.",
   ],
   [
     "What if I work nights or rotating shifts?",
@@ -58,12 +59,13 @@ const questions = [
   ],
   [
     "What does verification mean?",
-    "New applicants complete an identity check. Our team also reviews work documents for the Trade Verified badge. Neither check is a background check. Always take precautions when meeting someone new.",
+    "New applicants complete an identity check. The Trade Verified badge means our team also checked that person’s work. Neither check is a background check. Always take precautions when meeting someone new.",
   ],
 ];
 
 export default async function Home() {
-  const { headline, intro, announcement } = await homepageCopy();
+  const { headline, intro, announcement, image } = await homepageCopy();
+  const picture = image && publicPhoto(image);
   return (
     <div className="bg-white text-ink">
       <a
@@ -83,10 +85,14 @@ export default async function Home() {
       <main id="main">
         <section className="relative isolate flex min-h-svh flex-col justify-between overflow-hidden bg-[#061743] px-5 pt-[max(1.375rem,env(safe-area-inset-top))] pb-[max(1.875rem,env(safe-area-inset-bottom))] text-white md:hidden">
           <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[62%] overflow-hidden">
-            {/* The couple occupies the upper left of the shared 2×2 lifestyle artwork. */}
-            <div className="absolute top-0 left-1/2 aspect-square h-full min-w-full -translate-x-1/2">
-              <Image src={dateIdeas} alt="" loading="eager" sizes="(max-width: 767px) max(202vw, 126vh), 1px" className="absolute top-0 left-0 w-[201%] max-w-none" />
-            </div>
+            {picture ? (
+              <Image src={picture} alt="" fill loading="eager" sizes="(max-width: 767px) max(100vw, 62vh), 1px" className="object-cover object-[50%_32%]" />
+            ) : (
+              // The couple occupies the upper left of the shared 2×2 lifestyle artwork.
+              <div className="absolute top-0 left-1/2 aspect-square h-full min-w-full -translate-x-1/2">
+                <Image src={dateIdeas} alt="" loading="eager" sizes="(max-width: 767px) max(202vw, 126vh), 1px" className="absolute top-0 left-0 w-[201%] max-w-none" />
+              </div>
+            )}
             <div className="absolute inset-0 bg-[linear-gradient(180deg,#031634aa,transparent_35%,#06174312_58%,#061743_99%)]" />
           </div>
           <Logo light className="self-start drop-shadow-md" />
@@ -172,8 +178,8 @@ export default async function Home() {
             <Image
               preload
               fill
-              src="/after-work.webp"
-              alt="Two people laughing together over coffee after work"
+              src={picture || "/after-work.webp"}
+              alt={picture ? "" : "Two people laughing together over coffee after work"}
               sizes="(min-width:1280px) 590px, (min-width:768px) 49vw, 100vw"
               className="object-cover object-[50%_32%]"
             />

@@ -18,6 +18,7 @@ import {
   resolveReport,
   reviewProfile,
   reviewTrade,
+  setTradeVerified,
 } from "./actions";
 
 export const metadata = { title: "Admin" };
@@ -43,7 +44,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
     .slice(0, 80);
   const search = db
     .from("profiles")
-    .select("id,display_name,status,tier,coins,stripe_customer_id")
+    .select("id,display_name,status,tier,coins,stripe_customer_id,works_trade,trade_verified")
     .eq("is_admin", false);
   if (/^[a-f0-9-]{36}$/i.test(term)) search.eq("id", term);
   else search.ilike("display_name", "%" + term + "%");
@@ -83,7 +84,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
   ] = await Promise.all([
     db
       .from("profiles")
-      .select("id, display_name, gender, id_verified, trade_verified, city, state, trade, bio, photos, created_at")
+      .select("id, display_name, gender, id_verified, trade_verified, works_trade, city, state, trade, bio, photos, created_at")
       .eq("status", "pending")
       .order("created_at")
       .limit(50),
@@ -183,6 +184,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
                   >
                     {m.status === "approved" ? "Suspend" : "Approve or reinstate after verification"}
                   </button>
+                  {m.works_trade && <> · <TradeButton verified={m.trade_verified} /></>}
                 </form>
               )}
             </div>
@@ -238,9 +240,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
                       {p.trade_verified ? "Trade verified" : "Trade unchecked"}
                     </span>
                     <button
-                      disabled={
-                        !p.id_verified || p.photos.some((url) => !url) || (p.gender === "man" && !p.trade_verified)
-                      }
+                      disabled={!p.id_verified || p.photos.some((url) => !url)}
                       name="decision"
                       value="approved"
                       className={`${btn.primary} !py-2 text-sm`}
@@ -250,6 +250,7 @@ export default async function AdminPage(props: PageProps<"/admin">) {
                     <button name="decision" value="rejected" className={`${btn.outline} !py-2 text-sm`}>
                       Reject
                     </button>
+                    {p.works_trade && <TradeButton verified={p.trade_verified} />}
                   </form>
                 </div>
               ))}
@@ -456,5 +457,18 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <h2 className="text-lg font-extrabold">{title}</h2>
       {children}
     </section>
+  );
+}
+
+/** Goes inside a form with the member's id. Records a staff check that didn't need an uploaded document. */
+function TradeButton({ verified }: { verified: boolean }) {
+  return (
+    <>
+      {/* React drops a button's own name and value when it has a server action. The note also reaches the staff log. */}
+      <input type="hidden" name="note" value={verified ? "remove" : "verify"} />
+      <button formAction={setTradeVerified} className="min-h-9 text-sm font-bold text-blue">
+        {verified ? "Remove trade badge" : "Mark trade verified"}
+      </button>
+    </>
   );
 }

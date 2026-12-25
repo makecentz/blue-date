@@ -23,8 +23,9 @@ export default async function PendingPage() {
         .limit(1)
         .maybeSingle()
     : { data: null };
-  const needsProof = profile.gender === "man" || !!proof;
-  const missingProof = needsProof && !profile.trade_verified && (!proof || proof.status === "rejected");
+  // Proof is optional, so only show the trade step once there is something to report.
+  const showTrade = profile.trade_verified || !!proof;
+  const declinedProof = !profile.trade_verified && proof?.status === "rejected";
   const BannerIcon = rejected ? WarningCircleIcon : HourglassMediumIcon;
   return (
     <div className="min-h-dvh bg-mist px-5 pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8">
@@ -71,18 +72,18 @@ export default async function PendingPage() {
                 complete={profile.id_verified}
                 detail="Complete your check with Stripe."
               />
-              {needsProof && (
+              {showTrade && (
                 <Step
                   icon={BriefcaseIcon}
                   title="Trade verification"
                   complete={profile.trade_verified}
-                  detail={missingProof ? "Contact support about your trade proof." : "Awaiting review"}
+                  detail={declinedProof ? "We couldn’t accept your proof. Contact support for help." : "Awaiting review"}
                 />
               )}
               <Step icon={ImagesIcon} title="Profile & photo review" complete={false} detail="In progress" />
             </div>
             <div className="mt-3 flex flex-col gap-3">
-              {missingProof && <Link href="/support" className="text-center text-sm font-bold text-blue">Get help with trade proof</Link>}
+              {declinedProof && <Link href="/support" className="text-center text-sm font-bold text-blue">Get help with trade proof</Link>}
               <details className="group">
                 <summary className="grid min-h-11 cursor-pointer list-none place-items-center text-sm font-extrabold text-blue [&::-webkit-details-marker]:hidden">
                   What happens next?

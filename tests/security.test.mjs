@@ -80,6 +80,17 @@ or has_any_column_privilege('anon',c.oid,'select,insert,update'))`);
     assert.deepEqual(rows, [{ relname: "blue_date_homepage" }]);
   });
 
+  await t.test("only the server can change the homepage picture", async () => {
+    const path = "home/" + crypto.randomUUID() + ".jpg";
+    await denied(`select blue_date_publish_homepage('${me}',0,'','','','${path}')`);
+    await denied(`update blue_date_homepage set image='${path}'`);
+    await db.query(`select blue_date_publish_homepage('${me}',0,'Hi','','','${path}')`);
+    const { rows } = await db.query("select headline,intro,image,revision from blue_date_homepage");
+    assert.deepEqual(rows, [{ headline: "Hi", intro: null, image: path, revision: 1 }]);
+    await assert.rejects(db.query(`select blue_date_publish_homepage('${me}',0,'','','',null)`), /STALE_COPY/);
+    await assert.rejects(db.query(`select blue_date_publish_homepage('${me}',1,'','','','${me}/a.jpg')`), /check constraint/);
+  });
+
   await t.test("members have write access to no view and every table has row security", async () => {
     const { rows } = await db.query(`select relname from pg_class c where relnamespace='public'::regnamespace and
 ((relkind='v' and has_table_privilege('authenticated',c.oid,'insert,update,delete')) or (relkind='r' and not relrowsecurity))`);

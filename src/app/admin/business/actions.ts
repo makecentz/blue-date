@@ -13,6 +13,16 @@ async function owner() {
   return { db: createServiceClient(), actor: staff.id };
 }
 
+const homeImage = /^home\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.jpg$/;
+
+/** A one-time upload link for a new homepage picture. Nothing changes until the owner publishes. */
+export async function homepageImageTicket() {
+  const { db } = await owner();
+  const path = "home/" + crypto.randomUUID() + ".jpg";
+  const { data, error } = await db.storage.from("photos").createSignedUploadUrl(path);
+  return error ? null : { path, token: data.token };
+}
+
 export async function publish(copy: HomepageCopy, version: number) {
   const { db, actor } = await owner();
   if (
@@ -24,16 +34,27 @@ export async function publish(copy: HomepageCopy, version: number) {
     )
   )
     return "Use plain text and stay within each field’s limit.";
-  const { error } = await db.rpc("blue_date_publish_copy", {
+  const current = await db.from("blue_date_homepage").select("image").single<{ image: string | null }>();
+  if (current.error) return "Couldn’t publish the homepage. Try again.";
+  const previous = current.data.image;
+  if (copy.image !== null && copy.image !== previous) {
+    if (typeof copy.image !== "string" || !homeImage.test(copy.image)) return "Choose the picture again.";
+    const { data: file } = await db.storage.from("photos").info(copy.image);
+    if (file?.contentType !== "image/jpeg" || !file.size) return "The picture didn’t upload. Try again.";
+  }
+  const { error } = await db.rpc("blue_date_publish_homepage", {
     owner_id: actor,
     prior_revision: version,
     heading: copy.headline,
     summary: copy.intro,
     banner: copy.announcement,
+    picture: copy.image,
   });
   if (error?.message.includes("STALE_COPY"))
     return "Another update was published. Refresh and check the current text.";
   if (error) return "Couldn’t publish the homepage. Try again.";
+  // The replaced picture is no longer shown anywhere.
+  if (previous && previous !== copy.image) await db.storage.from("photos").remove([previous]);
   revalidatePath("/");
   revalidatePath("/admin/business");
   return null;

@@ -143,7 +143,6 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
         (!Number.isInteger(f.years_in_trade) || f.years_in_trade < 0 || f.years_in_trade > 60)
       )
         return "Enter whole years in the trade, between 0 and 60.";
-      if (isMan && !f.proof_path) return "Upload proof of your trade.";
     }
     return null;
   }
@@ -293,7 +292,7 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
               </Field>
               {isMan && (
                 <p className="rounded-2xl bg-ice p-3 text-xs font-medium text-navy">
-                  Men on Blue Date work in the trades or a blue-collar job. You’ll add proof in step 3.
+                  Men on Blue Date work in the trades or a blue-collar job. We may ask you for proof.
                 </p>
               )}
               <div>
@@ -400,12 +399,8 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
               {worksTrade && (
                 <>
                   <Field
-                    label={
-                      isMan
-                        ? "Proof of your trade (required)"
-                        : "Proof of your trade (for the Trade Verified badge)"
-                    }
-                    hint="A license, union card, certification, work badge or recent pay stub. Only our membership team sees it."
+                    label="Proof of your trade (optional)"
+                    hint="Add it to earn the Trade Verified badge. A license, union card, certification, work badge or recent pay stub. Only our membership team sees it."
                   >
                     <div className="flex flex-wrap gap-2">
                       <select

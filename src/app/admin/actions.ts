@@ -34,7 +34,7 @@ export async function reviewProfile(formData: FormData) {
       .eq("id", id)
       .eq("is_admin", false);
     if (previous) query.eq("status", previous);
-    if (decision === "approved") query.eq("id_verified", true).or("gender.neq.man,trade_verified.eq.true");
+    if (decision === "approved") query.eq("id_verified", true);
     await query.select("id").single().throwOnError();
   };
   if (decision === "approved") {
@@ -44,7 +44,6 @@ export async function reviewProfile(formData: FormData) {
       .eq("id", id)
       .eq("is_admin", false)
       .eq("id_verified", true)
-      .or("gender.neq.man,trade_verified.eq.true")
       .single()
       .throwOnError();
     const photos = application.photos as string[];
@@ -75,6 +74,22 @@ export async function reviewTrade(formData: FormData) {
     .single()
     .throwOnError();
   if (approve) await db.from("profiles").update({ trade_verified: true }).eq("id", proof.user_id).throwOnError();
+  revalidatePath("/admin");
+}
+
+/** Staff can grant or remove the Trade Verified badge after their own check, with or without an uploaded document. */
+export async function setTradeVerified(formData: FormData) {
+  const { db } = await admin("moderator", "setTradeVerified", formData);
+  const decision = String(formData.get("note"));
+  if (!["verify", "remove"].includes(decision)) throw new Error("Invalid decision");
+  await db
+    .from("profiles")
+    .update({ trade_verified: decision === "verify" })
+    .eq("id", String(formData.get("id")))
+    .eq("works_trade", true)
+    .select("id")
+    .single()
+    .throwOnError();
   revalidatePath("/admin");
 }
 

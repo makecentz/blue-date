@@ -15,11 +15,11 @@ export default function Policy() {
           <PolicyContact />
         </PolicySection>
         <PolicySection title="Your account">
-          <p>Use your own identity, give accurate information and keep only one account. Men must work in a trade or blue-collar job and provide evidence of it. We review every application and may decline membership.</p>
+          <p>Use your own identity, give accurate information and keep only one account. Men must work in a trade or blue-collar job. We check some applications and may ask for evidence of it. We review every application and may decline membership.</p>
           <p>Keep your email account and sign-in codes private. You are responsible for activity on your account, so tell us promptly if you think someone else has used it.</p>
         </PolicySection>
         <PolicySection title="Verification and safety">
-          <p>New members complete a photo ID and selfie check through Stripe before approval. A Trade Verified badge means our team reviewed evidence of someone’s work.</p>
+          <p>New members complete a photo ID and selfie check through Stripe before approval. A Trade Verified badge means our team checked someone’s work.</p>
           <p><strong>Blue Date does not run criminal background checks on members.</strong> No badge or review confirms a person’s character, criminal history, intentions or future conduct.</p>
           <p>You decide who to contact and meet, and you are responsible for your own interactions. Meet in public, arrange your own transportation and read our <Link className="font-semibold text-blue underline" href="/safety">safety advice</Link>. We do not guarantee matches or dates.</p>
         </PolicySection>
