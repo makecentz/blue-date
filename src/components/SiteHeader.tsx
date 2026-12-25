@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ListIcon, XIcon } from "@phosphor-icons/react/ssr";
+import { LockKeyIcon, CreditCardIcon, ListIcon, UserCheckIcon, XIcon } from "@phosphor-icons/react/ssr";
 import { Logo } from "./ui";
 
 const links = [
@@ -101,6 +101,7 @@ const footerLinks = [
       ["Safety center", "/safety"],
       ["Guidelines", "/guidelines"],
       ["Get support", "/support"],
+      ["Make a complaint", "/security#complaints"],
     ],
   ],
   [
@@ -108,9 +109,17 @@ const footerLinks = [
     [
       ["Terms of service", "/terms"],
       ["Privacy", "/privacy"],
+      ["Security and compliance", "/security"],
       ["Billing and refunds", "/refunds"],
     ],
   ],
+] as const;
+
+// Only list protections the app really has. Details are on /security.
+const assurances = [
+  [LockKeyIcon, "Encrypted connection"],
+  [CreditCardIcon, "Payments and ID checks by Stripe"],
+  [UserCheckIcon, "Applications reviewed by people"],
 ] as const;
 
 export function SiteFooter() {
@@ -139,6 +148,16 @@ export function SiteFooter() {
             </nav>
           ))}
         </div>
+        <ul
+          aria-label="How we protect you"
+          className="flex flex-wrap gap-x-8 gap-y-3 border-t border-white/15 py-6 text-sm font-semibold text-white/90"
+        >
+          {assurances.map(([Icon, label]) => (
+            <li key={label} className="flex items-center gap-2">
+              <Icon size={19} className="shrink-0" /> {label}
+            </li>
+          ))}
+        </ul>
         <div className="flex flex-wrap justify-between gap-2 border-t border-white/15 py-6 text-xs text-white/75">
           <span>© {new Date().getFullYear()} Blue Date</span>
           <div className="flex items-center gap-4">
