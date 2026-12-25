@@ -1,18 +1,36 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { prepareProfilePhoto } from "@/lib/prepare-profile-photo";
+import { PhotoConsent } from "@/components/PhotoConsent";
+import Link from "next/link";
+import { ProfilePhotos } from "./ProfilePhotos";
+import { Availability } from "./Availability";
+import { ArrowRightIcon, CalendarBlankIcon, CaretDownIcon, IdentificationCardIcon, LockKeyIcon, MapPinIcon, SunIcon, UserCircleIcon, UserIcon, ImagesIcon, BriefcaseIcon, HeartIcon, ShieldCheckIcon, WrenchIcon } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
-import { Button, CheckIcon, ChevronLeft, Field, Photo, XIcon, inputCls } from "@/components/ui";
+import { Button, CheckIcon, ChevronLeft, Field, inputCls } from "@/components/ui";
 import { GOALS, KIDS, PROMPTS, SCHEDULES, TRADES, US_STATES } from "@/lib/plans";
-import { createProfile, type OnboardingInput } from "./actions";
+import { createProfile, discardSignupPhotos, signupPhotoTickets, type OnboardingInput } from "./actions";
 
 const STEPS = ["About you", "Photos", "Your work", "What matters"] as const;
+const TITLES = ["Let’s start with you", "Show your personality", "When are you free?", "What matters to you?"];
+const LEADS = [
+  "This is how you’ll appear to other members.",
+  "Start with a clear portrait. Add up to nine photos that show what you love.",
+  "We’ll highlight people with time off that overlaps yours.",
+  "Share your goals and give a match something to ask you about.",
+];
+const iconInput = inputCls + " h-[52px] pl-12! text-base! font-medium";
+const fieldIcon = "pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-steel";
 const GENDERS = [
   { v: "man", l: "Man" },
   { v: "woman", l: "Woman" },
   { v: "nonbinary", l: "Nonbinary" },
 ] as const;
 
-export function OnboardingForm({ userId }: { userId: string }) {
+const MATCH_GENDERS = GENDERS.map(({ v, l }) => ({ v, l: v === "man" ? "Men" : v === "woman" ? "Women" : l }));
+
+export function OnboardingForm({ userId, screening }: { userId: string; screening: boolean }) {
+  const [screenPhotos, setScreenPhotos] = useState(false);
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -22,6 +40,7 @@ export function OnboardingForm({ userId }: { userId: string }) {
     birthdate: "",
     gender: "woman",
     interested_in: [],
+    availability: [],
     city: "",
     state: "",
     bio: "",
@@ -41,41 +60,89 @@ export function OnboardingForm({ userId }: { userId: string }) {
   const isMan = f.gender === "man";
   const worksTrade = isMan || f.works_trade;
 
-  async function uploadPhoto(file: File) {
+  // Preview only local, sanitized copies. Abandoning the application leaves no uploaded photos.
+  const files = useRef(new Map<string, File>());
+  useEffect(() => {
+    const localFiles = files.current;
+    return () => {
+      for (const url of localFiles.keys()) URL.revokeObjectURL(url);
+      localFiles.clear();
+    };
+  }, []);
+
+  async function preparePhotos(selection: File[]) {
+    if (uploading) return;
     setUploading(true);
     setError(null);
-    const supabase = createClient();
-    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage.from("photos").upload(path, file, { contentType: file.type, upsert: false });
-    setUploading(false);
-    if (error) return setError("That photo didn't upload. Try a JPG or PNG under 5 MB.");
-    const { data } = supabase.storage.from("photos").getPublicUrl(path);
-    set("photos", [...f.photos, data.publicUrl].slice(0, 6));
+    try {
+      for (const file of selection) {
+        if (files.current.size >= 9) {
+          setError("Your profile has room for nine photos. Remove a photo to add another.");
+          break;
+        }
+        const clean = await prepareProfilePhoto(file);
+        const url = URL.createObjectURL(clean);
+        files.current.set(url, clean);
+        setScreenPhotos(false);
+        setF((previous) => ({ ...previous, photos: [...previous.photos, url] }));
+      }
+    } catch {
+      setError("Choose a valid JPG, PNG or WebP image up to 5 MB.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function discardPhoto(url: string) {
+    files.current.delete(url);
+    setScreenPhotos(false);
+    URL.revokeObjectURL(url);
+    set(
+      "photos",
+      f.photos.filter((p) => p !== url),
+    );
   }
 
   async function uploadProof(file: File) {
     setUploading(true);
     setError(null);
-    const supabase = createClient();
-    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage.from("verifications").upload(path, file, { contentType: file.type });
-    setUploading(false);
-    if (error) return setError("That file didn't upload. Try a photo or PDF under 10 MB.");
-    set("proof_path", path);
+    if (
+      !["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type) ||
+      file.size > 10 * 1024 ** 2
+    ) {
+      setUploading(false);
+      return setError("Choose a photo or PDF under 10 MB.");
+    }
+    try {
+      const path = userId + "/" + crypto.randomUUID() + "." + file.type.split("/")[1];
+      const { error } = await createClient().storage.from("verifications").upload(path, file, { contentType: file.type });
+      if (error) throw error;
+      set("proof_path", path);
+    } catch {
+      setError("That file didn’t upload. Try a photo or PDF under 10 MB.");
+    } finally {
+      setUploading(false);
+    }
   }
 
   function validate(): string | null {
     if (step === 0) {
       if (f.display_name.trim().length < 2) return "Enter your first name.";
       if (!f.birthdate) return "Enter your birthday.";
+      const cutoff = new Date();
+      cutoff.setFullYear(cutoff.getFullYear() - 18);
+      if (new Date(f.birthdate) > cutoff) return "You must be at least 18 to join.";
       if (!f.interested_in.length) return "Choose who you'd like to meet.";
       if (!f.city.trim() || !f.state) return "Enter your city and state.";
     }
     if (step === 1 && !f.photos.length) return "Add at least one clear photo of yourself.";
     if (step === 2) {
       if (worksTrade && !f.trade) return "Choose your trade.";
+      if (
+        f.years_in_trade !== null &&
+        (!Number.isInteger(f.years_in_trade) || f.years_in_trade < 0 || f.years_in_trade > 60)
+      )
+        return "Enter whole years in the trade, between 0 and 60.";
       if (isMan && !f.proof_path) return "Upload proof of your trade.";
     }
     return null;
@@ -85,184 +152,401 @@ export function OnboardingForm({ userId }: { userId: string }) {
     const v = validate();
     if (v) return setError(v);
     setError(null);
-    if (step < STEPS.length - 1) return setStep(step + 1);
+    if (step < STEPS.length - 1) {
+      window.scrollTo({ top: 0 });
+      return setStep(step + 1);
+    }
     start(async () => {
-      const res = await createProfile({ ...f, works_trade: worksTrade });
-      if (res?.error) setError(res.error);
+      let photos: string[] = [];
+      try {
+        const tickets = await signupPhotoTickets(f.photos.length);
+        if (tickets.length !== f.photos.length) throw new Error("No upload tickets.");
+        photos = tickets.map((t) => t.path);
+        const storage = createClient().storage.from("blue-date-profiles");
+        const uploads = await Promise.allSettled(
+          tickets.map(async ({ path, token }, i) => {
+            const file = files.current.get(f.photos[i]);
+            if (!file) throw new Error("Missing photo.");
+            const { error } = await storage.uploadToSignedUrl(path, token, file, { contentType: file.type });
+            if (error) throw error;
+          }),
+        );
+        if (uploads.some((result) => result.status === "rejected")) throw new Error("Photo upload failed.");
+      } catch {
+        setError("We couldn’t upload your photos. Check your connection and try again.");
+        if (photos.length) await discardSignupPhotos(photos);
+        return;
+      }
+      const res = await createProfile({
+        ...f,
+        photos,
+        screenPhotos: screening && screenPhotos,
+        works_trade: worksTrade,
+        proof_path: worksTrade ? f.proof_path : null,
+      });
+      if (res?.error) {
+        setScreenPhotos(false);
+        setError(res.error);
+        await discardSignupPhotos(photos);
+      }
     });
   }
 
   return (
-    <div>
-      {/* progress */}
-      <div className="flex items-center gap-3">
-        {step > 0 ? (
-          <button onClick={() => setStep(step - 1)} aria-label="Back" className="grid size-10 place-items-center rounded-full bg-white shadow-soft">
-            <ChevronLeft className="size-5" />
-          </button>
-        ) : (
-          <span className="size-10" />
-        )}
-        <div className="flex flex-1 gap-1.5">
+    <div className="grid items-start gap-6 lg:grid-cols-[.77fr_1.45fr] lg:gap-10">
+      <aside className="sticky top-8 hidden rounded-[2rem] bg-navy p-8 text-white lg:block">
+        <span className="text-xs font-bold uppercase tracking-widest text-sky">Member application</span>
+        <p className="mt-4 text-3xl font-extrabold tracking-tight">Create your profile</p>
+        <ol className="my-8 space-y-2">
+          {STEPS.map((name, i) => {
+            const Icon = [UserCircleIcon, ImagesIcon, BriefcaseIcon, HeartIcon][i];
+            return (
+              <li
+                key={name}
+                aria-current={step === i ? "step" : undefined}
+                className={
+                  "flex items-center gap-3 rounded-2xl p-3 font-bold " +
+                  (step === i ? "bg-white/15" : step < i ? "text-white" : "text-white/60")
+                }
+              >
+                <Icon size={22} /> {name} {step > i && <CheckIcon className="ml-auto size-5" />}
+              </li>
+            );
+          })}
+        </ol>
+        <div className="border-t border-white/20 pt-5 text-sm leading-relaxed text-white/80">
+          <ShieldCheckIcon size={26} className="mb-2" />
+          Our team reviews each application before members can appear in Discover.
+        </div>
+      </aside>
+      <div className="flex min-w-0 flex-col max-lg:mx-auto max-lg:min-h-[calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-lg:w-full max-lg:max-w-lg lg:rounded-3xl lg:border lg:border-line lg:bg-white lg:p-8 lg:shadow-soft">
+        <div className="flex min-h-[62px] items-center justify-between lg:mb-3 lg:min-h-11">
+          {step > 0 ? (
+            <button
+              disabled={pending || uploading}
+              onClick={() => {
+                setError(null);
+                window.scrollTo({ top: 0 });
+                setStep(step - 1);
+              }}
+              aria-label="Back"
+              className="grid size-11 place-items-center rounded-full border border-line bg-white"
+            >
+              <ChevronLeft className="size-5" />
+            </button>
+          ) : (
+            <Link href="/" aria-label="Back to welcome" className="grid size-11 place-items-center rounded-full border border-line bg-white">
+              <ChevronLeft className="size-5" />
+            </Link>
+          )}
+          <span className="text-xl font-extrabold tracking-tight">Your profile</span>
+          <span className="text-sm font-extrabold text-blue" aria-label={"Step " + (step + 1) + " of " + STEPS.length}>
+            {step + 1} / {STEPS.length}
+          </span>
+        </div>
+        <div className="flex gap-1.5" aria-hidden>
           {STEPS.map((s, i) => (
-            <span key={s} className={`h-1.5 flex-1 rounded-full transition ${i <= step ? "bg-blue" : "bg-line"}`} />
+            <span key={s} className={"h-[5px] flex-1 rounded-full transition " + (i <= step ? "bg-blue" : "bg-line")} />
           ))}
         </div>
-      </div>
-      <p className="mt-6 text-sm font-bold text-blue">Step {step + 1} of {STEPS.length}</p>
-      <h1 className="text-2xl font-extrabold">{STEPS[step]}</h1>
-
-      <div key={step} className="pop-in mt-6 space-y-5">
-        {step === 0 && (
-          <>
-            <Field label="First name">
-              <input className={inputCls} value={f.display_name} onChange={(e) => set("display_name", e.target.value)} maxLength={40} />
-            </Field>
-            <Field label="Birthday" hint="You must be 18 or older. Only your age is shown.">
-              <input type="date" className={inputCls} value={f.birthdate} onChange={(e) => set("birthdate", e.target.value)} />
-            </Field>
-            <Field label="I am a">
-              <Choice options={GENDERS} value={[f.gender]} onToggle={(v) => set("gender", v as OnboardingInput["gender"])} />
-            </Field>
-            {isMan && (
-              <p className="rounded-2xl bg-ice p-3 text-xs font-medium text-navy">
-                Men on Blue Date work a trade or blue collar job, and verify it. You&apos;ll add proof in step 3.
-              </p>
-            )}
-            <Field label="I want to meet">
-              <Choice
-                options={GENDERS}
-                value={f.interested_in}
-                onToggle={(v) => set("interested_in", f.interested_in.includes(v) ? f.interested_in.filter((x) => x !== v) : [...f.interested_in, v])}
-              />
-            </Field>
-            <div className="grid grid-cols-[1fr_96px] gap-3">
-              <Field label="City">
-                <input className={inputCls} value={f.city} onChange={(e) => set("city", e.target.value)} />
+        <div aria-live="polite">
+          <h1 className="mt-7 text-[clamp(1.7rem,8.1vw,2.0625rem)] leading-[1.12] font-extrabold tracking-[-.045em]">{TITLES[step]}</h1>
+          <p className="mt-2.5 text-[15px] leading-relaxed text-steel">{LEADS[step]}</p>
+        </div>
+        <div key={step} className="pop-in mt-6 space-y-4">
+          {step === 0 && (
+            <>
+              <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+                <Field label="First name">
+                  <span className="relative block">
+                    <UserIcon className={fieldIcon} size={20} />
+                    <input
+                      className={iconInput}
+                      value={f.display_name}
+                      autoComplete="given-name"
+                      onChange={(e) => set("display_name", e.target.value)}
+                      maxLength={40}
+                      placeholder="Your first name"
+                    />
+                  </span>
+                </Field>
+                <Field label="Birthday">
+                  <span className="relative block">
+                    <CalendarBlankIcon className={fieldIcon} size={20} />
+                    <input
+                      type="date"
+                      className={iconInput + " min-w-0"}
+                      autoComplete="bday"
+                      value={f.birthdate}
+                      onChange={(e) => set("birthdate", e.target.value)}
+                    />
+                  </span>
+                </Field>
+              </div>
+              <Field label="I am">
+                <span className="relative block">
+                  <IdentificationCardIcon className={fieldIcon} size={20} />
+                  <select className={iconInput} value={f.gender} onChange={(e) => set("gender", e.target.value as OnboardingInput["gender"])}>
+                    {GENDERS.map(({ v, l }) => <option key={v} value={v}>{l}</option>)}
+                  </select>
+                </span>
               </Field>
-              <Field label="State">
-                <select className={inputCls} value={f.state} onChange={(e) => set("state", e.target.value)}>
-                  <option value="">--</option>
-                  {US_STATES.map((s) => <option key={s}>{s}</option>)}
-                </select>
-              </Field>
-            </div>
-          </>
-        )}
-
-        {step === 1 && (
-          <>
-            <p className="text-sm text-steel">Add up to 6 clear photos. Your face should be visible in the first one. Our team checks every photo.</p>
-            <div className="grid grid-cols-3 gap-3">
-              {Array.from({ length: 6 }).map((_, i) => {
-                const src = f.photos[i];
-                return src ? (
-                  <div key={i} className="relative">
-                    <Photo src={src} className="aspect-[3/4] rounded-2xl" />
-                    <button
-                      onClick={() => set("photos", f.photos.filter((p) => p !== src))}
-                      aria-label="Remove photo"
-                      className="absolute -top-2 -right-2 grid size-7 place-items-center rounded-full bg-ink text-white"
-                    >
-                      <XIcon className="size-4" />
-                    </button>
-                    {i === 0 && <span className="absolute bottom-2 left-2 rounded-full bg-blue px-2 py-0.5 text-[10px] font-bold text-white">Main</span>}
+              {isMan && (
+                <p className="rounded-2xl bg-ice p-3 text-xs font-medium text-navy">
+                  Men on Blue Date work in the trades or a blue-collar job. You’ll add proof in step 3.
+                </p>
+              )}
+              <div>
+                <div className="mb-1.5 text-sm font-semibold text-navy">Interested in</div>
+                <details className="group">
+                  <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-3 rounded-2xl border border-line bg-white px-4 [&::-webkit-details-marker]:hidden">
+                    <HeartIcon size={20} className="shrink-0 text-steel" />
+                    <span className="flex-1">{MATCH_GENDERS.filter(({ v }) => f.interested_in.includes(v)).map(({ l }) => l).join(", ") || "Choose who to meet"}</span>
+                    <CaretDownIcon size={17} className="text-steel group-open:rotate-180" />
+                  </summary>
+                  <div className="pt-3">
+                    <Choice
+                      options={MATCH_GENDERS}
+                      value={f.interested_in}
+                      onToggle={(v) =>
+                        set("interested_in", f.interested_in.includes(v) ? f.interested_in.filter((x) => x !== v) : [...f.interested_in, v])
+                      }
+                    />
                   </div>
-                ) : (
-                  <label key={i} className="grid aspect-[3/4] cursor-pointer place-items-center rounded-2xl border-2 border-dashed border-line bg-white text-3xl text-blue transition hover:border-blue hover:bg-ice">
-                    +
-                    <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} disabled={uploading} />
-                  </label>
-                );
-              })}
-            </div>
-            {uploading && <p className="text-sm font-semibold text-blue">Uploading…</p>}
-            <Field label="About me" hint={`${f.bio.length}/600`}>
-              <textarea className={`${inputCls} min-h-28`} maxLength={600} value={f.bio} onChange={(e) => set("bio", e.target.value)} placeholder="What should people know about you?" />
-            </Field>
-          </>
-        )}
-
-        {step === 2 && (
-          <>
-            {!isMan && (
-              <Field label="Do you work a trade or blue collar job?">
-                <Choice options={[{ v: "yes", l: "Yes" }, { v: "no", l: "No" }]} value={[f.works_trade ? "yes" : "no"]} onToggle={(v) => set("works_trade", v === "yes")} />
-              </Field>
-            )}
-            {worksTrade && (
-              <>
-                <Field label="Your trade">
-                  <select className={inputCls} value={f.trade ?? ""} onChange={(e) => set("trade", e.target.value || null)}>
-                    <option value="">Choose your trade</option>
-                    {TRADES.map((t) => <option key={t}>{t}</option>)}
+                </details>
+              </div>
+              <div className="grid grid-cols-[minmax(0,1fr)_96px] gap-3">
+                <Field label="City">
+                  <span className="relative block">
+                    <MapPinIcon className={fieldIcon} size={20} />
+                    <input className={iconInput} value={f.city} maxLength={60} placeholder="Your city" autoComplete="address-level2" onChange={(e) => set("city", e.target.value)} />
+                  </span>
+                </Field>
+                <Field label="State">
+                  <select className={inputCls + " h-[52px]"} value={f.state} autoComplete="address-level1" onChange={(e) => set("state", e.target.value)}>
+                    <option value="">–</option>
+                    {US_STATES.map((s) => <option key={s}>{s}</option>)}
                   </select>
                 </Field>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label="Years in the trade">
-                    <input type="number" min={0} max={60} className={inputCls} value={f.years_in_trade ?? ""} onChange={(e) => set("years_in_trade", e.target.value === "" ? null : Number(e.target.value))} />
-                  </Field>
-                  <Field label="Union member?">
-                    <select className={inputCls} value={f.union_member == null ? "" : f.union_member ? "yes" : "no"} onChange={(e) => set("union_member", e.target.value === "" ? null : e.target.value === "yes")}>
-                      <option value="">Prefer not to say</option>
-                      <option value="yes">Yes</option>
-                      <option value="no">No</option>
-                    </select>
+              </div>
+              <p className="flex items-start gap-2 text-[13px] leading-relaxed text-steel">
+                <LockKeyIcon size={17} className="mt-0.5 shrink-0" />
+                You must be 18 or older. Your profile shows your age and city, never your birthday.
+              </p>
+            </>
+          )}
+          {step === 1 && (
+            <>
+              <ProfilePhotos photos={f.photos} busy={uploading} add={preparePhotos} remove={discardPhoto} reorder={(photos) => set("photos", photos)} />
+              {uploading && <p role="status" className="text-sm font-semibold text-blue">Preparing photos…</p>}
+              <details open={!!f.bio}>
+                <summary className="cursor-pointer text-sm font-bold text-blue">Add a bio (optional)</summary>
+                <div className="mt-2">
+                  <Field label="About me" hint={f.bio.length + "/600"}>
+                    <textarea
+                      className={inputCls + " min-h-28"}
+                      maxLength={600}
+                      value={f.bio}
+                      onChange={(e) => set("bio", e.target.value)}
+                      placeholder="What should people know about you?"
+                    />
                   </Field>
                 </div>
-                <Field label={isMan ? "Proof of your trade (required)" : "Proof of your trade (for the Trade Verified badge)"} hint="A license, union card, certification, work badge or recent pay stub. Only our membership team sees it.">
-                  <div className="flex gap-2">
-                    <select className={`${inputCls} !w-40`} value={f.proof_type ?? "license"} onChange={(e) => set("proof_type", e.target.value)}>
-                      <option value="license">License</option>
-                      <option value="union_card">Union card</option>
-                      <option value="certification">Certification</option>
-                      <option value="work_badge">Work badge</option>
-                      <option value="pay_stub">Pay stub</option>
-                      <option value="other">Other</option>
-                    </select>
-                    <label className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-3 text-sm font-bold transition ${f.proof_path ? "border-blue bg-ice text-blue" : "border-line bg-white text-navy hover:border-blue"}`}>
-                      {f.proof_path ? (<><CheckIcon className="size-4" /> Uploaded</>) : uploading ? "Uploading…" : "Upload file"}
-                      <input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => e.target.files?.[0] && uploadProof(e.target.files[0])} disabled={uploading} />
-                    </label>
-                  </div>
+              </details>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              {!isMan && (
+                <Field label="Do you work a trade or blue collar job?">
+                  <Choice
+                    options={[
+                      { v: "yes", l: "Yes" },
+                      { v: "no", l: "No" },
+                    ]}
+                    value={[f.works_trade ? "yes" : "no"]}
+                    onToggle={(v) => set("works_trade", v === "yes")}
+                  />
                 </Field>
-              </>
-            )}
-            <Field label="Your schedule">
-              <Choice options={Object.entries(SCHEDULES).map(([v, l]) => ({ v, l }))} value={f.schedule ? [f.schedule] : []} onToggle={(v) => set("schedule", v)} />
-            </Field>
-          </>
-        )}
-
-        {step === 3 && (
-          <>
-            <Field label="Looking for">
-              <Choice options={Object.entries(GOALS).map(([v, l]) => ({ v, l }))} value={f.relationship_goal ? [f.relationship_goal] : []} onToggle={(v) => set("relationship_goal", v)} />
-            </Field>
-            <Field label="Kids">
-              <Choice options={Object.entries(KIDS).map(([v, l]) => ({ v, l }))} value={f.wants_kids ? [f.wants_kids] : []} onToggle={(v) => set("wants_kids", v)} />
-            </Field>
-            {PROMPTS.slice(0, 3).map((p) => (
-              <Field key={p} label={p}>
-                <textarea className={`${inputCls} min-h-20`} maxLength={300} value={f.prompts[p] ?? ""} onChange={(e) => set("prompts", { ...f.prompts, [p]: e.target.value })} />
+              )}
+              {worksTrade && (
+                <>
+                  <Field label="Your trade">
+                    <span className="relative block">
+                      <WrenchIcon className={fieldIcon} size={20} />
+                      <select
+                        className={iconInput}
+                        value={f.trade ?? ""}
+                        onChange={(e) => set("trade", e.target.value || null)}
+                      >
+                        <option value="">Choose your trade</option>
+                        {TRADES.map((t) => <option key={t}>{t}</option>)}
+                      </select>
+                    </span>
+                  </Field>
+                </>
+              )}
+              <Field label="Typical shift">
+                <span className="relative block">
+                  <SunIcon className={fieldIcon} size={20} />
+                  <select className={iconInput} value={f.schedule ?? ""} onChange={(e) => set("schedule", e.target.value || null)}>
+                    <option value="">Choose a shift (optional)</option>
+                    {Object.entries(SCHEDULES).map(([v,l]) => <option key={v} value={v}>{l}</option>)}
+                  </select>
+                </span>
               </Field>
-            ))}
-            <p className="rounded-2xl bg-ice p-4 text-sm text-navy">
-              By applying you agree to our community values: <b>work ethic, respect, loyalty and family</b>. Profiles that don&apos;t meet them are turned away.
-            </p>
-          </>
-        )}
-      </div>
+              <Availability value={f.availability} change={(v) => set("availability", v)} />
+              {worksTrade && (
+                <>
+                  <Field
+                    label={
+                      isMan
+                        ? "Proof of your trade (required)"
+                        : "Proof of your trade (for the Trade Verified badge)"
+                    }
+                    hint="A license, union card, certification, work badge or recent pay stub. Only our membership team sees it."
+                  >
+                    <div className="flex flex-wrap gap-2">
+                      <select
+                        className={inputCls + " w-36!"}
+                        value={f.proof_type ?? "license"}
+                        onChange={(e) => set("proof_type", e.target.value)}
+                      >
+                        <option value="license">License</option>
+                        <option value="union_card">Union card</option>
+                        <option value="certification">Certification</option>
+                        <option value="work_badge">Work badge</option>
+                        <option value="pay_stub">Pay stub</option>
+                        <option value="other">Other</option>
+                      </select>
+                      <label
+                        className={`flex min-h-12 min-w-28 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-3 text-sm font-bold transition ${f.proof_path ? "border-blue bg-ice text-blue" : "border-line bg-white text-navy hover:border-blue"}`}
+                      >
+                        {f.proof_path ? (
+                          <>
+                            <CheckIcon className="size-4" /> Uploaded
+                          </>
+                        ) : uploading ? (
+                          "Uploading…"
+                        ) : (
+                          "Upload file"
+                        )}
+                        <input
+                          type="file"
+                          aria-label="Add proof of trade"
+                          accept="image/jpeg,image/png,image/webp,application/pdf"
+                          className="sr-only"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            if (file) void uploadProof(file);
+                          }}
+                          disabled={uploading}
+                        />
+                      </label>
+                    </div>
+                  </Field>
+                  <details>
+                    <summary className="mb-3 cursor-pointer text-sm font-bold text-blue">Trade experience &amp; union membership (optional)</summary>
+                      <div className="grid grid-cols-2 gap-3">
+                        <Field label="Years in the trade">
+                          <input
+                            type="number"
+                            min={0}
+                            max={60}
+                            className={inputCls}
+                            value={f.years_in_trade ?? ""}
+                            onChange={(e) =>
+                              set("years_in_trade", e.target.value === "" ? null : Number(e.target.value))
+                            }
+                          />
+                        </Field>
+                        <Field label="Union member?">
+                          <select
+                            className={inputCls}
+                            value={f.union_member == null ? "" : f.union_member ? "yes" : "no"}
+                            onChange={(e) =>
+                              set("union_member", e.target.value === "" ? null : e.target.value === "yes")
+                            }
+                          >
+                            <option value="">Prefer not to say</option>
+                            <option value="yes">Yes</option>
+                            <option value="no">No</option>
+                          </select>
+                        </Field>
+                      </div>
+                  </details>
+                </>
+              )}
+            </>
+          )}
 
-      {error && <p className="mt-5 rounded-2xl bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
-      <Button className="mt-6 w-full" onClick={nextStep} disabled={pending || uploading}>
-        {pending ? "Submitting…" : step === STEPS.length - 1 ? "Submit my application" : "Continue"}
-      </Button>
+          {step === 3 && (
+            <>
+              <Field label="Looking for">
+                <Choice
+                  options={Object.entries(GOALS).map(([v, l]) => ({ v, l }))}
+                  value={f.relationship_goal ? [f.relationship_goal] : []}
+                  onToggle={(v) => set("relationship_goal", v)}
+                />
+              </Field>
+              <Field label="Kids">
+                <Choice
+                  options={Object.entries(KIDS).map(([v, l]) => ({ v, l }))}
+                  value={f.wants_kids ? [f.wants_kids] : []}
+                  onToggle={(v) => set("wants_kids", v)}
+                />
+              </Field>
+              {PROMPTS.slice(0, 3).map((p) => (
+                <Field key={p} label={p}>
+                  <textarea
+                    className={`${inputCls} min-h-20`}
+                    maxLength={300}
+                    value={f.prompts[p] ?? ""}
+                    onChange={(e) => set("prompts", { ...f.prompts, [p]: e.target.value })}
+                  />
+                </Field>
+              ))}
+              {screening && (
+                <PhotoConsent application checked={screenPhotos} disabled={pending} onChange={setScreenPhotos} />
+              )}
+              <p className="rounded-2xl bg-ice p-4 text-sm text-navy">
+                Our community values <b>work ethic, respect, loyalty and family</b>. You can add more details and
+                conversation starters after approval.
+              </p>
+            </>
+          )}
+        </div>
+
+        {error && (
+          <p role="alert" className="mt-5 rounded-2xl bg-red-50 p-3 text-sm font-semibold text-red-700">
+            {error}
+          </p>
+        )}
+        <div className="mt-auto pt-6">
+          <Button className="min-h-[54px] w-full bg-linear-to-br from-[#4084ff] via-blue to-[#104ad9] text-base! font-extrabold!" onClick={nextStep} disabled={pending || uploading}>
+            {pending ? "Submitting…" : step === STEPS.length - 1 ? "Submit my application" : "Continue"}
+            {!pending && <ArrowRightIcon size={19} weight="bold" />}
+          </Button>
+          <form className="mt-1 text-center lg:hidden" method="post" action="/auth/signout">
+            <button disabled={pending || uploading} className="min-h-11 text-sm font-bold text-steel">Sign out</button>
+          </form>
+        </div>
+      </div>
     </div>
   );
 }
 
-function Choice({ options, value, onToggle }: { options: readonly { v: string; l: string }[]; value: string[]; onToggle: (v: string) => void }) {
+function Choice({
+  options,
+  value,
+  onToggle,
+}: {
+  options: readonly { v: string; l: string }[];
+  value: string[];
+  onToggle: (v: string) => void;
+}) {
   return (
     <div className="flex flex-wrap gap-2">
       {options.map((o) => {
@@ -271,6 +555,7 @@ function Choice({ options, value, onToggle }: { options: readonly { v: string; l
           <button
             type="button"
             key={o.v}
+            aria-pressed={on}
             onClick={() => onToggle(o.v)}
             className={`rounded-full px-4 py-2.5 text-sm font-semibold transition active:scale-95 ${on ? "bg-blue text-white shadow-soft" : "bg-white text-navy ring-1 ring-line hover:ring-blue"}`}
           >

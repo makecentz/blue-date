@@ -25,11 +25,12 @@ export type Profile = {
   tier: "free" | "deluxe" | "vip";
   coins: number;
   last_free_reveal: string | null;
-  chat_pass_until: string | null;
+  availability: string[];
   incognito_until: string | null;
   boost_until: string | null;
   stripe_customer_id: string | null;
   is_admin: boolean;
+  staff_role: string;
 };
 
 export type PublicProfile = {
@@ -66,10 +67,29 @@ export async function getSession() {
   return { supabase, user, profile };
 }
 
+// Bind staff access to the verified Auth identity, independent of dating membership.
+export function isStaffOwner(user: { id: string; email_confirmed_at?: string } | null) {
+  return Boolean(user?.email_confirmed_at && user.id === process.env.BLUE_DATE_OWNER_ID);
+}
+
+export async function getStaffSession() {
+  const { user, profile, supabase } = await getSession();
+  // Only the configured, email-confirmed owner can use single-factor admin access.
+  if (user && isStaffOwner(user)) {
+    return { staff: { id: user.id, staff_role: "owner" }, needsMfa: false };
+  }
+  if (!profile?.is_admin || profile.status !== "approved") {
+    return { staff: null, needsMfa: false };
+  }
+  const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  return { staff: profile, needsMfa: data?.currentLevel !== "aal2" };
+}
+
 /** For member pages: must be signed in, onboarded and approved. */
 export async function requireMember() {
   const s = await getSession();
   if (!s.user) redirect("/login");
+  if (isStaffOwner(s.user)) redirect("/admin");
   if (!s.profile) redirect("/onboarding");
   if (s.profile.status !== "approved") redirect("/pending");
   return { ...s, user: s.user, profile: s.profile };

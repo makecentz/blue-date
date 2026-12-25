@@ -1,0 +1,4 @@
+<resources>
+    <string name="live_name">Blue Date Live</string>
+    <string name="live_retry">Start the local server and reconnect port 3100, then tap to retry</string>
+</resources>

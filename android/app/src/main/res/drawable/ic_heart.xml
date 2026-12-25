@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="1100" android:viewportHeight="1100">
+    <!-- Transparent collar and button keep their shape under notification and themed icon tints. -->
+    <group android:translateX="50" android:translateY="112">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M500,175C452,68 370,0 264,0C111,0 0,129 0,282C0,467 183,616 453,833Q500,873 547,833C817,616 1000,467 1000,282C1000,129 889,0 736,0C630,0 548,68 500,175Z
+                M119,109L500,356L881,109L583,376L697,520L540,409L500,475L460,409L303,520L417,376Z
+                M438,595a62,62 0,1 0,124 0a62,62 0,1 0,-124 0Z" />
+    </group>
+</vector>

@@ -1,15 +1,19 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 export function Logo({ light = false, className = "" }: { light?: boolean; className?: string }) {
   return (
-    <Link href="/" className={`inline-flex items-center gap-2 font-extrabold tracking-tight ${className}`}>
-      <span className={`grid size-9 place-items-center rounded-xl ${light ? "bg-white text-blue" : "bg-blue-gradient text-white"} shadow-soft`}>
-        <HeartIcon className="size-5" />
-      </span>
-      <span className={`text-xl ${light ? "text-white" : "text-ink"}`}>
-        Blue<span className={light ? "text-sky" : "text-blue"}>Date</span>
-      </span>
+    <Link href="/" className={`inline-flex min-h-11 min-w-0 max-w-full items-center ${className}`}>
+      <Image
+        src={light ? "/brand/blue-date-on-dark.svg" : "/brand/blue-date.svg"}
+        alt="Blue Date"
+        width={4220}
+        height={874}
+        unoptimized
+        loading="eager"
+        className="h-auto w-[148px] max-w-full sm:w-[164px]"
+      />
     </Link>
   );
 }

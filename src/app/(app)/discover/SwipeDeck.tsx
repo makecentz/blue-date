@@ -1,190 +1,324 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
-import type { PublicProfile } from "@/lib/session";
+import { useRef, useState, type PointerEvent, type ReactNode } from "react";
+import {
+  ArrowCounterClockwiseIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  ClockIcon,
+  HeartIcon,
+  LightningIcon,
+  MapPinIcon,
+  SealCheckIcon,
+  StarIcon,
+  XIcon,
+} from "@phosphor-icons/react";
+import { Photo, VerifiedBadge } from "@/components/ui";
+import { Favorite } from "@/components/Favorite";
+import type { Person } from "@/lib/discovery";
 import { SCHEDULES } from "@/lib/plans";
-import { MatchOverlay } from "@/components/MatchOverlay";
-import { BoltIcon, ClockIcon, HardHatIcon, HeartIcon, MapPinIcon, Photo, StarIcon, UndoIcon, VerifiedBadge, XIcon } from "@/components/ui";
-import { buyTimedAction, likeAction, rewindAction } from "../actions";
+import { swipeDecision, swipeThreshold, type Decision } from "./swipe";
 
-export function SwipeDeck({ profiles, me, coins }: { profiles: PublicProfile[]; me: { name: string; photo?: string }; coins: number }) {
-  const router = useRouter();
-  const [queue, setQueue] = useState(profiles);
-  const [photoIdx, setPhotoIdx] = useState(0);
-  const [drag, setDrag] = useState({ x: 0, y: 0, active: false });
-  const [leaving, setLeaving] = useState<null | "left" | "right" | "up">(null);
-  const [toast, setToast] = useState<string | null>(null);
-  const [match, setMatch] = useState<PublicProfile | null>(null);
-  const [, start] = useTransition();
-  const startPt = useRef({ x: 0, y: 0 });
+export type CardProfile = Pick<Person,
+  "id" | "display_name" | "age" | "photos" | "city" | "state" | "distance" | "favorite" |
+  "trade" | "trade_verified" | "id_verified" | "schedule" | "details" | "shared" |
+  "online" | "available" | "fresh" | "is_vip"
+>;
 
-  const current = queue[0];
-  const next = queue[1];
+type Props = {
+  profiles: CardProfile[];
+  busy: boolean;
+  leaving: Decision | null;
+} & (
+  | {
+      demo: true;
+      onDecision: (kind: "like" | "pass") => void;
+      onUndo?: never;
+      onBoost?: never;
+      paid?: never;
+    }
+  | {
+      demo?: false;
+      onDecision: (kind: Decision) => void;
+      onUndo?: () => void;
+      onBoost: () => void;
+      paid: boolean;
+    }
+);
 
-  function flash(msg: string) {
-    setToast(msg);
-    setTimeout(() => setToast(null), 3200);
-  }
-
-  function act(kind: "like" | "super" | "pass") {
-    if (!current || leaving) return;
-    const target = current;
-    setLeaving(kind === "pass" ? "left" : kind === "super" ? "up" : "right");
-    setTimeout(() => {
-      setQueue((q) => q.slice(1));
-      setLeaving(null);
-      setDrag({ x: 0, y: 0, active: false });
-      setPhotoIdx(0);
-    }, 280);
-    start(async () => {
-      const res = await likeAction(target.id, kind);
-      if (!res.ok) {
-        flash(res.error);
-        setQueue((q) => [target, ...q.filter((p) => p.id !== target.id)]);
-        return;
-      }
-      if (res.data) setMatch(target);
-      if (kind === "super") router.refresh();
-    });
-  }
-
-  function rewind() {
-    start(async () => {
-      const res = await rewindAction();
-      if (!res.ok) return flash(res.error);
-      flash("Brought back your last pass.");
-      router.refresh();
-    });
-  }
-
-  function boost() {
-    start(async () => {
-      const res = await buyTimedAction("boost_30m");
-      if (!res.ok) return flash(res.error);
-      flash("You're boosted for 30 minutes.");
-      router.refresh();
-    });
-  }
-
-  const onDown = (e: React.PointerEvent) => {
-    startPt.current = { x: e.clientX, y: e.clientY };
-    setDrag({ x: 0, y: 0, active: true });
-    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-  };
-  const onMove = (e: React.PointerEvent) => {
-    if (!drag.active) return;
-    setDrag({ x: e.clientX - startPt.current.x, y: e.clientY - startPt.current.y, active: true });
-  };
-  const onUp = () => {
-    if (!drag.active) return;
-    if (drag.x > 110) return act("like");
-    if (drag.x < -110) return act("pass");
-    if (drag.y < -130) return act("super");
-    setDrag({ x: 0, y: 0, active: false });
-  };
-
-  const transform = leaving
-    ? leaving === "left"
-      ? "translateX(-140%) rotate(-20deg)"
-      : leaving === "right"
-        ? "translateX(140%) rotate(20deg)"
-        : "translateY(-140%)"
-    : `translate(${drag.x}px, ${drag.y}px) rotate(${drag.x / 18}deg)`;
-
-  if (!current)
-    return (
-      <div className="mt-10 rounded-[var(--radius-card)] bg-white p-8 text-center shadow-card">
-        <span className="bg-blue-gradient mx-auto grid size-16 place-items-center rounded-full text-white"><HardHatIcon className="size-8" /></span>
-        <h2 className="mt-4 text-xl font-extrabold">You&apos;re all caught up</h2>
-        <p className="mt-2 text-sm text-steel">New members are approved every day. Check back soon, or boost your profile so more people see you.</p>
-        <button onClick={boost} className="mt-5 inline-flex items-center gap-2 rounded-full bg-ice px-5 py-3 text-sm font-bold text-blue">
-          <BoltIcon className="size-4" /> Boost for 3 coins
-        </button>
-      </div>
-    );
-
-  const photos = current.photos.length ? current.photos : [undefined];
-  const likeOpacity = Math.min(Math.max(drag.x / 110, 0), 1);
-  const passOpacity = Math.min(Math.max(-drag.x / 110, 0), 1);
-
+export function SwipeDeck({ demo, profiles, onDecision, onUndo, onBoost, busy, leaving, paid }: Props) {
+  const [current, next] = profiles;
+  if (!current) return null;
   return (
-    <div className="relative">
-      <div className="relative h-[min(64dvh,560px)]">
+    <section
+      aria-label={demo ? "Practice swiping on sample profiles" : "Swipe profiles"}
+      aria-describedby="swipe-help"
+      aria-keyshortcuts="ArrowLeft ArrowRight"
+      className="mx-auto max-w-md rounded-[28px] focus-visible:outline-offset-2"
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || busy) return;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        onDecision(event.key === "ArrowRight" ? "like" : "pass");
+      }}
+    >
+      <span role="status" className="sr-only">
+        {busy ? (demo ? "Next demo profile" : "Saving your choice") : current.display_name + ", " + current.age + ". " + profiles.length + " left."}
+      </span>
+      <div className={"relative isolate " + (demo ? "h-[clamp(350px,calc(100dvh-18rem),560px)]" : "h-[clamp(350px,calc(100dvh-22.5rem),560px)]")}>
         {next && (
-          <div className="absolute inset-0 scale-[0.94] opacity-60">
-            <Photo src={next.photos[0]} name={next.display_name} className="size-full rounded-[2rem]" />
+          <div aria-hidden className="absolute inset-0 scale-[0.94] opacity-65">
+            <Photo src={next.photos[0]} name={next.display_name} className="size-full rounded-[28px]" />
           </div>
         )}
-        <div
-          className={`absolute inset-0 touch-none ${drag.active ? "" : "transition-transform duration-300 ease-out"}`}
-          style={{ transform }}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
+        <SwipeCard demo={demo} key={current.id} person={current} busy={busy} leaving={leaving} onDecision={onDecision} />
+      </div>
+      <div className="relative z-10 -mt-7 flex items-center justify-center gap-2 @sm:gap-4">
+        {!demo && (
+          <ActionBtn
+            label={paid ? "Undo last pass" : "Undo last pass, 1 coin"}
+            disabled={busy || !onUndo}
+            onClick={onUndo}
+            className="size-11 bg-white text-amber"
+          >
+            <ArrowCounterClockwiseIcon size={21} weight="bold" />
+          </ActionBtn>
+        )}
+        <ActionBtn
+          label="Pass"
+          disabled={busy}
+          onClick={() => onDecision("pass")}
+          className="size-15 bg-white text-rose-500"
         >
-          <div className="relative size-full overflow-hidden rounded-[2rem] shadow-card">
-            <Photo src={photos[photoIdx]} name={current.display_name} className="size-full" />
-            {/* photo pager */}
-            <div className="absolute inset-x-4 top-3 flex gap-1">
+          <XIcon size={29} weight="bold" />
+        </ActionBtn>
+        {!demo && (
+          <ActionBtn
+            label="Super like, 1 coin"
+            disabled={busy}
+            onClick={() => onDecision("super")}
+            className="size-12 bg-white text-blue"
+          >
+            <StarIcon size={23} weight="fill" />
+          </ActionBtn>
+        )}
+        <ActionBtn
+          label="Like"
+          disabled={busy}
+          onClick={() => onDecision("like")}
+          className="size-16 bg-linear-to-br from-[#559eff] via-[#215aff] to-[#1039c3] text-white ring-4 ring-white/90"
+        >
+          <HeartIcon size={30} weight="fill" />
+        </ActionBtn>
+        {!demo && (
+          <ActionBtn label="Boost, 3 coins" disabled={busy} onClick={onBoost} className="size-11 bg-white text-blue">
+            <LightningIcon size={22} weight="fill" />
+          </ActionBtn>
+        )}
+      </div>
+      <div id="swipe-help" className="mt-4 flex items-center justify-center gap-3 text-xs font-bold text-steel">
+        <span className="flex items-center gap-1"><ArrowLeftIcon size={16} weight="bold" /> Left to pass</span>
+        <span aria-hidden className="h-3 w-px bg-line" />
+        <span className="flex items-center gap-1 text-blue">Right to like <ArrowRightIcon size={16} weight="bold" /></span>
+        <span className="sr-only">Or use the left and right arrow keys.</span>
+      </div>
+    </section>
+  );
+}
+
+type Start = { x: number; y: number; pointer: number; width: number };
+
+function SwipeCard({ person, busy, leaving, onDecision, demo }: Pick<Props, "busy" | "leaving" | "onDecision" | "demo"> & { person: CardProfile }) {
+  const [photoIdx, setPhotoIdx] = useState(0);
+  const [offset, setOffset] = useState(0);
+  const [stamp, setStamp] = useState(0);
+  const start = useRef<Start | null>(null);
+  const preventClick = useRef(false);
+
+  function onDown(e: PointerEvent<HTMLDivElement>) {
+    if (busy || e.button !== 0 || !e.isPrimary || start.current) return;
+    preventClick.current = false;
+    start.current = { x: e.clientX, y: e.clientY, pointer: e.pointerId, width: e.currentTarget.offsetWidth };
+    // Keep taps on the original link or photo control while tracking drags outside the card.
+    (e.target as Element).setPointerCapture(e.pointerId);
+  }
+
+  function onMove(e: PointerEvent<HTMLDivElement>) {
+    const origin = start.current;
+    if (!origin || e.pointerId !== origin.pointer || busy) return;
+    const x = e.clientX - origin.x;
+    const y = e.clientY - origin.y;
+    if (!preventClick.current && Math.hypot(x, y) < 8) return;
+    preventClick.current = true;
+    if (Math.abs(x) < Math.abs(y)) {
+      onCancel(e);
+      return;
+    }
+    setOffset(x);
+    setStamp(x / swipeThreshold(origin.width));
+  }
+
+  function onCancel(e: PointerEvent<HTMLDivElement>) {
+    if (e.pointerId !== start.current?.pointer) return;
+    start.current = null;
+    setOffset(0);
+    setStamp(0);
+  }
+
+  function onUp(e: PointerEvent<HTMLDivElement>) {
+    const origin = start.current;
+    if (!origin || e.pointerId !== origin.pointer) return;
+    // Read the release itself so fast swipes don't depend on a React render between pointer events.
+    const dx = e.clientX - origin.x;
+    const dy = e.clientY - origin.y;
+    if (Math.hypot(dx, dy) >= 8) preventClick.current = true;
+    onCancel(e);
+    const choice = swipeDecision(dx, dy, origin.width);
+    if (!busy && choice) onDecision(choice);
+  }
+
+  const move = leaving
+    ? leaving === "pass"
+      ? "translateX(-125%) rotate(-15deg)"
+      : leaving === "like"
+        ? "translateX(125%) rotate(15deg)"
+        : "translateY(-125%)"
+    : `translateX(${offset}px) rotate(${offset / 24}deg)`;
+  const photos = person.photos.length ? person.photos : [undefined];
+  const occupation = person.details?.occupation || person.trade;
+  const schedule = person.schedule && SCHEDULES[person.schedule];
+  const captionClass = "absolute inset-x-0 bottom-0 block bg-linear-to-t from-[#051534]/85 via-[#051534]/60 to-transparent px-5 pt-10 pb-12 text-white focus-visible:-outline-offset-4";
+  const caption = (
+    <>
+      <div className="flex items-center gap-2">
+        <h2 className="flex min-w-0 items-center gap-1.5 text-3xl font-extrabold tracking-tight">
+          <span className="truncate">{person.display_name}, {person.age}</span>
+          {person.id_verified && (
+            <SealCheckIcon aria-label="ID verified" size={23} weight="fill" className="shrink-0 text-[#73c3ff]" />
+          )}
+        </h2>
+        {!demo && (
+          <span className="ml-auto grid size-9 shrink-0 place-items-center rounded-full border border-white/40 bg-white/15 backdrop-blur">
+            <ArrowUpRightIcon weight="bold" size={19} /><span className="sr-only">View full profile</span>
+          </span>
+        )}
+      </div>
+      {occupation && <p className="mt-1 truncate text-sm font-semibold text-white/90">{occupation}</p>}
+      <p className="mt-1 flex items-center gap-1.5 text-sm text-white/90">
+        <MapPinIcon size={15} className="shrink-0" />
+        <span className="truncate">{person.city}, {person.state}</span>
+        {person.distance !== null && person.distance > 0 && <span className="shrink-0">· ~{person.distance} mi</span>}
+      </p>
+      {(person.shared[0] || schedule) && (
+        <p className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-2 text-xs font-bold text-white backdrop-blur">
+          <ClockIcon size={16} weight="bold" className="shrink-0" />
+          <span className="truncate">{person.shared[0] ? "Both free · " + person.shared[0] : schedule}</span>
+        </p>
+      )}
+    </>
+  );
+
+  return (
+    <div
+      className={"absolute inset-0 touch-pan-y touch-pinch-zoom select-none " +
+        (offset ? "cursor-grabbing" : "cursor-grab motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out")}
+      style={{ transform: move }}
+      onPointerDown={onDown}
+      onPointerMove={onMove}
+      onPointerUp={onUp}
+      onPointerCancel={onCancel}
+      onLostPointerCapture={onCancel}
+      onDragStart={(event) => event.preventDefault()}
+      onClickCapture={(event) => {
+        if (busy || (preventClick.current && event.detail !== 0)) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        preventClick.current = false;
+      }}
+    >
+      <div className="relative size-full overflow-hidden rounded-[28px] shadow-[0_12px_28px_-10px_#0c327544]">
+        <Photo src={photos[photoIdx]} name={person.display_name} className="size-full [&_img]:object-[50%_35%]" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#041235] via-[#041235]/20 via-50% to-[#041235]/15" />
+        {photos.length > 1 && (
+          <>
+            <div aria-hidden className="absolute inset-x-4 top-3 flex gap-1">
               {photos.map((_, i) => (
-                <span key={i} className={`h-1 flex-1 rounded-full ${i === photoIdx ? "bg-white" : "bg-white/40"}`} />
+                <span key={i} className={"h-1 flex-1 rounded-full " + (i === photoIdx ? "bg-white" : "bg-white/45")} />
               ))}
             </div>
-            <button aria-label="Previous photo" className="absolute inset-y-0 left-0 w-1/3" onClick={() => setPhotoIdx((i) => Math.max(0, i - 1))} />
-            <button aria-label="Next photo" className="absolute inset-y-0 right-0 w-1/3" onClick={() => setPhotoIdx((i) => Math.min(photos.length - 1, i + 1))} />
-            <div className="absolute top-6 left-4 flex flex-wrap gap-1.5">
-              {current.trade_verified && <VerifiedBadge trade />}
-              {current.is_vip && <span className="rounded-full bg-amber px-2 py-0.5 text-[11px] font-extrabold text-ink">VIP</span>}
-            </div>
-            <span style={{ opacity: likeOpacity }} className="absolute top-14 left-6 -rotate-12 rounded-xl border-4 border-sky px-3 py-1 text-3xl font-black text-sky">LIKE</span>
-            <span style={{ opacity: passOpacity }} className="absolute top-14 right-6 rotate-12 rounded-xl border-4 border-white px-3 py-1 text-3xl font-black text-white">PASS</span>
-            <Link href={`/profile/${current.id}`} className="bg-photo-fade absolute inset-x-0 bottom-0 block p-5 pt-24 text-white">
-              <p className="text-3xl font-extrabold">
-                {current.display_name}, {current.age}
-              </p>
-              {current.trade && (
-                <p className="mt-1 flex items-center gap-1.5 font-semibold text-sky">
-                  <HardHatIcon className="size-4" /> {current.trade}
-                  {current.years_in_trade ? ` · ${current.years_in_trade} yrs` : ""}
-                </p>
-              )}
-              <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-white/80">
-                <span className="flex items-center gap-1"><MapPinIcon className="size-3.5" /> {current.city}, {current.state}</span>
-                {current.schedule && <span className="flex items-center gap-1"><ClockIcon className="size-3.5" /> {SCHEDULES[current.schedule]}</span>}
-              </p>
-              {current.bio && <p className="mt-2 line-clamp-2 text-sm text-white/90">{current.bio}</p>}
-              <span className="mt-2 inline-block text-xs font-bold text-white/70 underline">View full profile</span>
-            </Link>
+            <span className="sr-only" aria-live="polite">Photo {photoIdx + 1} of {photos.length}</span>
+            <button
+              aria-label="Previous photo"
+              className="absolute inset-y-0 left-0 w-1/2 focus-visible:-outline-offset-4"
+              onClick={() => setPhotoIdx((i) => (i + photos.length - 1) % photos.length)}
+            />
+            <button
+              aria-label="Next photo"
+              className="absolute inset-y-0 right-0 w-1/2 focus-visible:-outline-offset-4"
+              onClick={() => setPhotoIdx((i) => (i + 1) % photos.length)}
+            />
+          </>
+        )}
+        <div className="pointer-events-none absolute inset-x-4 top-6 flex flex-wrap items-center gap-1.5 pr-11">
+          {(person.online || person.available || person.fresh) && (
+            <span className="flex items-center gap-1.5 rounded-full bg-[#041235]/65 px-3 py-1.5 text-xs font-bold text-white">
+              {(person.online || person.available) && <span className="size-2 rounded-full bg-emerald-400" />}
+              {person.available ? "Free now" : person.online ? "Online" : "New"}
+            </span>
+          )}
+          {person.trade_verified && <VerifiedBadge trade />}
+          {person.is_vip && <span className="rounded-full bg-amber px-2 py-1 text-xs font-extrabold text-[#041235]">VIP</span>}
+        </div>
+        {!demo && (
+          <div
+            className="absolute top-6 right-4 z-10"
+            onPointerDown={(event) => {
+              preventClick.current = false;
+              event.stopPropagation();
+            }}
+          >
+            <Favorite id={person.id} initial={person.favorite} />
           </div>
-        </div>
+        )}
+        {demo ? (
+          <div className={captionClass}>{caption}</div>
+        ) : (
+          <Link href={"/profile/" + person.id} className={captionClass}>{caption}</Link>
+        )}
+        {stamp !== 0 && (
+          <span
+            aria-hidden
+            style={{ opacity: Math.min(Math.abs(stamp), 1) }}
+            className={"pointer-events-none absolute top-1/4 rounded-2xl border-[3px] border-white px-4 py-1 text-2xl font-extrabold tracking-wide text-white shadow-lg " +
+              (stamp > 0 ? "left-6 -rotate-12 bg-[#215aff]" : "right-6 rotate-12 bg-[#c93758]")}
+          >
+            {stamp > 0 ? "LIKE" : "PASS"}
+          </span>
+        )}
       </div>
-
-      <div className="mt-5 flex items-center justify-center gap-3">
-        <ActionBtn label="Undo" onClick={rewind} className="size-12 bg-white text-amber"><UndoIcon className="size-5" /></ActionBtn>
-        <ActionBtn label="Pass" onClick={() => act("pass")} className="size-16 bg-white text-steel"><XIcon className="size-7" /></ActionBtn>
-        <ActionBtn label="Super like, 1 coin" onClick={() => act("super")} className="size-12 bg-white text-blue"><StarIcon className="size-5" /></ActionBtn>
-        <ActionBtn label="Like" onClick={() => act("like")} className="bg-blue-gradient size-16 text-white"><HeartIcon className="size-7" /></ActionBtn>
-        <ActionBtn label="Boost, 3 coins" onClick={boost} className="size-12 bg-white text-sky"><BoltIcon className="size-5" /></ActionBtn>
-      </div>
-      <p className="mt-2 text-center text-xs text-steel">Swipe or tap. Super like costs 1 coin, boost 3. You have {coins}.</p>
-
-      {toast && (
-        <div className="pop-in fixed inset-x-0 bottom-28 z-50 mx-auto w-fit max-w-[90%] rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-card">
-          {toast}
-        </div>
-      )}
-      {match && (
-        <MatchOverlay me={me} them={{ name: match.display_name, photo: match.photos[0] }} onClose={() => setMatch(null)} />
-      )}
     </div>
   );
 }
 
-function ActionBtn({ label, onClick, className, children }: { label: string; onClick: () => void; className: string; children: React.ReactNode }) {
+function ActionBtn({ label, onClick, disabled, className, children }: {
+  label: string;
+  onClick?: () => void;
+  disabled: boolean;
+  className: string;
+  children: ReactNode;
+}) {
   return (
-    <button aria-label={label} title={label} onClick={onClick} className={`grid place-items-center rounded-full shadow-card transition hover:scale-105 active:scale-90 ${className}`}>
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      disabled={disabled}
+      className={"grid shrink-0 place-items-center rounded-full shadow-[0_8px_20px_-5px_#0c327542] transition hover:enabled:scale-105 active:scale-90 disabled:grayscale [&:disabled>svg]:opacity-40 " + className}
+    >
       {children}
     </button>
   );

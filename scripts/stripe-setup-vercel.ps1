@@ -4,7 +4,7 @@
 # Windows PowerShell treats CLI progress on stderr as errors, so check exit codes instead.
 $ErrorActionPreference = "Continue"
 Set-Location (Split-Path $PSScriptRoot -Parent)
-$site = "https://blue-date.vercel.app"
+$site = "https://www.bluedate.app"
 
 $secure = Read-Host "Paste your Stripe secret key (starts with sk_) and press Enter" -AsSecureString
 $env:STRIPE_SECRET_KEY = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))

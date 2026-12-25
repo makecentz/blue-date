@@ -8,7 +8,9 @@ export async function startIdVerification() {
   const { user, profile } = await getSession();
   if (!user) redirect("/login?next=/pending");
   if (!profile) redirect("/onboarding");
-  if (profile.id_verified) redirect("/account");
+  if (profile.status === "banned" || profile.status === "rejected") redirect("/pending");
+  if (profile.id_verified) redirect(profile.status === "approved" ? "/account" : "/pending");
+  if (!process.env.STRIPE_SECRET_KEY) redirect("/verify");
 
   const session = await getStripe().identity.verificationSessions.create({
     type: "document",

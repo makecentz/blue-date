@@ -1,0 +1,25 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ecomex.bluedate",
+      "sha256_cert_fingerprints": [
+        "8F:23:4F:EF:60:0C:F7:A8:7B:86:A9:AD:8A:11:D4:89:FD:8F:5D:D0:1A:49:A4:70:15:7C:D6:69:08:A2:1B:54",
+        "56:65:F4:34:CE:8D:65:3A:D0:BF:F1:56:E8:07:1B:DB:F1:7F:33:A2:A3:97:55:98:2C:36:71:B5:6F:51:50:74",
+        "6E:24:CF:33:08:DA:29:B1:0E:73:AE:5C:76:31:A8:53:CE:DD:0A:A1:D5:52:37:66:37:F3:1B:FE:37:90:94:7E",
+        "54:C8:C5:31:63:BF:C2:CF:2D:0D:2A:94:73:00:5A:17:55:31:8C:61:1D:BD:9E:63:BA:15:5B:7A:F8:36:A4:0D"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.bluedate.beta",
+      "sha256_cert_fingerprints": [
+        "54:C8:C5:31:63:BF:C2:CF:2D:0D:2A:94:73:00:5A:17:55:31:8C:61:1D:BD:9E:63:BA:15:5B:7A:F8:36:A4:0D"
+      ]
+    }
+  }
+]

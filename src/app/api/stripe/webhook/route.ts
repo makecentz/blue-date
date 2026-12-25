@@ -16,19 +16,18 @@ export async function POST(request: NextRequest) {
   }
 
   const db = createServiceClient();
-  // Skip events we've already handled (Stripe retries)
-  const { error: dupe } = await db.from("stripe_events").insert({ id: event.id, type: event.type });
-  if (dupe) return NextResponse.json({ received: true, duplicate: true });
-
   try {
+    const { data: processed } = await db.from("stripe_events").select("id").eq("id", event.id).maybeSingle().throwOnError();
+    if (processed) return NextResponse.json({ received: true });
     switch (event.type) {
+      case "checkout.session.async_payment_succeeded":
       case "checkout.session.completed": {
         const s = event.data.object as Stripe.Checkout.Session;
         const userId = s.metadata?.user_id;
         const item = s.metadata?.item;
         if (s.mode === "payment" && userId && item && item in COIN_PACKS && s.payment_status === "paid") {
           const pack = COIN_PACKS[item as CoinPackKey];
-          await db.rpc("credit_coins", { uid: userId, amount: pack.coins, reason: `purchase_${item}`, stripe_ref: s.id });
+          await db.rpc("credit_coins", { uid: userId, amount: pack.coins, reason: `purchase_${item}`, stripe_ref: s.id }).throwOnError();
           const pi = typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id;
           await recordCommission(db, userId, pi ?? s.id, "coins", s.amount_total ?? 0);
         }
@@ -37,28 +36,37 @@ export async function POST(request: NextRequest) {
       case "customer.subscription.created":
       case "customer.subscription.updated":
       case "customer.subscription.deleted": {
-        const sub = event.data.object as Stripe.Subscription;
+        const sub = await stripe.subscriptions.retrieve(event.data.object.id);
         const userId = sub.metadata?.user_id ?? (await userFromCustomer(db, sub.customer));
-        if (!userId) break;
+        if (!userId) throw new Error("Missing customer mapping");
         const priceId = sub.items.data[0]?.price.id;
         const plan = (Object.keys(PLANS) as PlanKey[]).find((k) => process.env[PLANS[k].envPrice] === priceId);
         const active = event.type !== "customer.subscription.deleted" && ["active", "trialing", "past_due"].includes(sub.status);
-        await db.from("profiles").update({ tier: active && plan ? PLANS[plan].tier : "free" }).eq("id", userId);
+        const { data: updated } = await db.from("profiles").update({ tier: active && plan ? PLANS[plan].tier : "free" }).eq("id", userId).select("id").maybeSingle().throwOnError();
+        // Deleting an account cancels its subscription, so the profile may already be gone.
+        if (!updated && sub.status !== "canceled") throw new Error("Missing member for subscription");
         break;
       }
       case "invoice.paid": {
         const inv = event.data.object as Stripe.Invoice;
         if (!inv.amount_paid) break;
         const userId = await userFromCustomer(db, inv.customer);
-        if (!userId) break;
+        if (!userId) throw new Error("Missing customer mapping");
+        if (!["subscription_create", "subscription_cycle"].includes(inv.billing_reason ?? "")) break;
         // Monthly coin allowance for Deluxe and VIP
-        const { data: p } = await db.from("profiles").select("tier").eq("id", userId).maybeSingle();
+
         const linePrice = inv.lines.data[0]?.pricing?.price_details?.price;
         const priceId = typeof linePrice === "string" ? linePrice : linePrice?.id;
         const plan = (Object.keys(PLANS) as PlanKey[]).find((k) => process.env[PLANS[k].envPrice] === priceId);
-        const tier = (plan ? PLANS[plan].tier : p?.tier) as string | undefined;
+        if (!plan) throw new Error("Unknown subscription price");
+        const tier = PLANS[plan].tier;
+        if (plan === "deluxe_6mo") {
+          await db.rpc("schedule_allowances", {
+            uid: userId, invoice: inv.id, starts: new Date(inv.lines.data[0].period.start * 1000).toISOString(),
+          }).throwOnError();
+        }
         if (tier === "deluxe" || tier === "vip") {
-          await db.rpc("credit_coins", { uid: userId, amount: MONTHLY_PLAN_COINS[tier], reason: `plan_${tier}_monthly`, stripe_ref: inv.id });
+          await db.rpc("credit_coins", { uid: userId, amount: MONTHLY_PLAN_COINS[tier], reason: `plan_${tier}_monthly`, stripe_ref: inv.id }).throwOnError();
         }
         await recordCommission(db, userId, inv.id!, "subscription", inv.amount_paid);
         break;
@@ -66,21 +74,30 @@ export async function POST(request: NextRequest) {
       case "identity.verification_session.verified": {
         const vs = event.data.object as Stripe.Identity.VerificationSession;
         const userId = vs.metadata?.user_id ?? vs.client_reference_id;
-        if (userId) await db.from("profiles").update({ id_verified: true }).eq("id", userId);
+        if (userId) await db.from("profiles").update({ id_verified: true }).eq("id", userId).select("id").single().throwOnError();
         break;
       }
       case "charge.refunded": {
         const ch = event.data.object as Stripe.Charge;
-        // Reverse unpaid coin-pack commissions on refund. Subscription refunds are
-        // caught by the 30-day hold and reviewed in the admin area.
         const pi = typeof ch.payment_intent === "string" ? ch.payment_intent : ch.payment_intent?.id;
-        if (pi) await db.from("commissions").update({ status: "reversed" }).eq("stripe_ref", pi).neq("status", "paid");
+        if (!pi) break;
+        const payments = await stripe.invoicePayments.list({ payment: { type: "payment_intent", payment_intent: pi } });
+        const invoice = payments.data[0]?.invoice;
+        const invoiceId = typeof invoice === "string" ? invoice : invoice?.id;
+        const receipt = invoiceId ?? (await stripe.checkout.sessions.list({ payment_intent: pi })).data[0]?.id;
+        if (!receipt) break;
+        // A refund after account deletion has no coins left to adjust.
+        const { data: credited } = await db.from("coin_ledger").select("id").eq("ref", receipt).limit(1).throwOnError();
+        if (!credited?.length && ch.customer && !(await userFromCustomer(db, ch.customer as string))) break;
+        await db.rpc("apply_refund", {
+          receipt_id: receipt, commission_id: invoiceId ?? pi, paid: ch.amount, returned: ch.amount_refunded,
+        }).throwOnError();
         break;
       }
     }
+    await db.from("stripe_events").upsert({ id: event.id, type: event.type }, { ignoreDuplicates: true }).throwOnError();
   } catch (e) {
-    // Let Stripe retry
-    await db.from("stripe_events").delete().eq("id", event.id);
+
     console.error("stripe webhook failed", event.type, e);
     return NextResponse.json({ error: "Handler failed" }, { status: 500 });
   }
@@ -93,16 +110,16 @@ type Db = ReturnType<typeof createServiceClient>;
 async function userFromCustomer(db: Db, customer: string | Stripe.Customer | Stripe.DeletedCustomer | null) {
   const id = typeof customer === "string" ? customer : customer?.id;
   if (!id) return null;
-  const { data } = await db.from("profiles").select("id").eq("stripe_customer_id", id).maybeSingle();
+  const { data } = await db.from("profiles").select("id").eq("stripe_customer_id", id).maybeSingle().throwOnError();
   return data?.id ?? null;
 }
 
 /** Give the referring creator their share, if the member came from a creator link within the window. */
 async function recordCommission(db: Db, userId: string, ref: string, kind: "subscription" | "coins", amountCents: number) {
   if (!amountCents) return;
-  const { data: p } = await db.from("profiles").select("referred_by, referred_at").eq("id", userId).maybeSingle();
+  const { data: p } = await db.from("profiles").select("referred_by, referred_at").eq("id", userId).maybeSingle().throwOnError();
   if (!p?.referred_by) return;
-  const { data: c } = await db.from("creators").select("id, commission_rate, commission_months, active").eq("id", p.referred_by).maybeSingle();
+  const { data: c } = await db.from("creators").select("id, commission_rate, commission_months, active").eq("id", p.referred_by).maybeSingle().throwOnError();
   if (!c?.active) return;
   const windowEnd = new Date(p.referred_at ?? 0);
   windowEnd.setMonth(windowEnd.getMonth() + c.commission_months);
@@ -117,5 +134,5 @@ async function recordCommission(db: Db, userId: string, ref: string, kind: "subs
       commission_cents: Math.floor(amountCents * Number(c.commission_rate)),
     },
     { onConflict: "stripe_ref", ignoreDuplicates: true },
-  );
+  ).throwOnError();
 }

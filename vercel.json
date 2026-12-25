@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "blue-date-push": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/blue-date-push",
+      "requestMethod": "GET"
+    },
+    "blue-date-digest": {
+      "schedule": "17 * * * *",
+      "path": "/api/blue-date-digest",
+      "requestMethod": "GET"
+    }
+  }
+}
