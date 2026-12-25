@@ -26,8 +26,8 @@ export function PolicyReader({ page, children }: { page: keyof typeof documents;
       <div className="flex items-center gap-3">
         <span className="bg-blue-gradient grid size-14 shrink-0 place-items-center rounded-full text-white shadow-card"><Icon size={26} /></span>
         <div>
-          <p className="text-[11px] font-extrabold tracking-widest text-blue uppercase">Blue Date / Web beta</p>
-          <p className="text-xs text-steel">Draft for review · December 22, 2026</p>
+          <p className="text-[11px] font-extrabold tracking-widest text-blue uppercase">Blue Date</p>
+          <p className="text-xs text-steel">Last updated December 25, 2026</p>
         </div>
       </div>
       <h2 className="my-3 tracking-tight">{heading}</h2>

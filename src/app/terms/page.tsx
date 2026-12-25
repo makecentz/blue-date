@@ -19,7 +19,7 @@ export default function Policy() {
           <p>Chat between matches requires both people to have an active Deluxe or VIP membership. A Direct Hello sends one message before a match and does not include replies. Optional plans renew at the interval shown at checkout until canceled. Coins buy in-service features, have no cash value, cannot be transferred or redeemed and do not expire while the account remains open. Virtual gifts convey no payment to recipients. See Billing and refunds for cancellation and purchase review.</p>
         </PolicySection>
         <PolicySection title="Enforcement and changes">
-          <p>We may restrict access, remove content or close accounts for misconduct, unsafe activity or false information. Ask Support for review or account closure. We may update these beta terms as features change and will present material changes before they take effect. Applicable consumer rights remain available.</p>
+          <p>We may restrict access, remove content or close accounts for misconduct, unsafe activity or false information. Ask Support for review or account closure. We may update these terms as features change and will present material changes before they take effect. Applicable consumer rights remain available.</p>
         </PolicySection>
       </PolicyReader>
       <Link className="block py-3 text-center text-sm font-bold text-blue" href="/support">Contact Blue Date support</Link>
