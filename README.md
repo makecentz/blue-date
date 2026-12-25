@@ -35,6 +35,13 @@ Keep secrets server-side and scoped to the Blue Date deployment. Leave unused se
 - vercel.json declares the blue-date-push and blue-date-digest GET schedules, every 15 minutes and hourly respectively. Enable them on the intended Preview branch after deployment. Vercel attaches CRON_SECRET as a bearer token. Check execution history and response status after rotating credentials. New Preview schedules start inactive. The optional scripts/blue-date-scheduler.sql is an alternative for deployments without Vercel Schedules. Never enable both schedulers.
 - Keep the store and Blue Date separate. On a shared database check which migrations were already applied before pushing. SQL editor runs do not update CLI migration tracking. Never reset the shared database.
 
+### Security
+
+- `20261225000000_security.sql` removes the default write access Supabase gives to new tables and views, limits uploads by type and size, and slows down spam. After adding a table or view, revoke everything from anon and authenticated, then grant only what the app needs. `tests/security.test.mjs` fails if a view is writable or a table has no row security.
+- `next.config.ts` sets the browser security headers. Add a new outside service there or the browser will block it.
+- Browser code is always visible through developer tools. Keep secrets, prices, permissions and membership checks in server code or the database.
+- List a protection on /security or in the footer only if the app really has it.
+
 ### Local verification
 
 Use Node 24. Run npm ci, npm test, npm run lint and npm run build. The tests provision a disposable in-memory PostgreSQL database with mocked Supabase roles and apply the migrations in order. No accounts, outgoing mail, subscriptions or external database are used. Before a public launch, test two independent member sessions and Stripe webhooks in test mode and review the legal drafts and manual moderation process.

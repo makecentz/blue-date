@@ -109,7 +109,7 @@ test("the database lets a profile go and takes the member's records with it", as
   await db.exec(`create role authenticated;create role anon;create role service_role bypassrls;
 create schema auth;create table auth.users(id uuid primary key,email text);
 create function auth.uid() returns uuid language sql as $$select '${me}'::uuid$$;
-create schema storage;create table storage.objects(name text,bucket_id text);create table storage.buckets(id text,name text,public boolean);
+create schema storage;create table storage.objects(name text,bucket_id text);create table storage.buckets(id text,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
 create function storage.foldername(text) returns text[] language sql as $$select array[$1]$$;
 create publication supabase_realtime;`);
   for (const file of fs.readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort())

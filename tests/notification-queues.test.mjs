@@ -13,7 +13,7 @@ test("Both delivery queues respect consent, categories, quiet hours and seen act
 create schema auth;create table auth.users(id uuid primary key,email text);
 create function auth.uid() returns uuid language sql as $$select '00000000-0000-0000-0000-000000000001'::uuid$$;
 grant usage on schema auth to authenticated;
-create schema storage;create table storage.objects(name text,bucket_id text);create table storage.buckets(id text,name text,public boolean);
+create schema storage;create table storage.objects(name text,bucket_id text);create table storage.buckets(id text,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
 create function storage.foldername(text) returns text[] language sql as $$select array[$1]$$;
 create publication supabase_realtime;`);
   for (const file of fs
