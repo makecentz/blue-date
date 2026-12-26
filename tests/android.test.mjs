@@ -29,6 +29,22 @@ test("the site association, Android origin and launcher shortcuts agree", () => 
   for (const path of paths) assert.ok(read("src/app/(app)" + path + "/page.tsx"));
 });
 
+test("Android preview, signed app and installed web app share the member dashboard entry", () => {
+  const app = manifest();
+  assert.equal(app.id, "/discover", "keep the existing install identity");
+  assert.equal(app.start_url, "/home");
+  const root = "android/app/src/";
+  const strings = read(root + "main/res/values/strings.xml");
+  const launch = strings.match(/name="launch_url"[^>]*>([^<]+)</)[1];
+  assert.equal(launch, site + app.start_url);
+  assert.ok(read(root + "debug/java/app/bluedate/beta/LivePreviewActivity.java")
+    .includes('LOCAL + "' + app.start_url + '"'));
+  assert.ok(read("src/app/(app)" + app.start_url + "/page.tsx"));
+  const mist = strings.match(/name="mist">(#[0-9a-fA-F]+)</)[1].toLowerCase();
+  assert.equal(app.background_color, mist);
+  assert.equal(app.theme_color, mist);
+});
+
 test("signup email uses the public Blue Date PNG without exposing credentials to email image proxies", () => {
   const logo = "/brand/blue-date-email-v1.png";
   const png = readFileSync(new URL("../public" + logo, import.meta.url));
@@ -96,6 +112,7 @@ test("offline navigation serves a private retry page without caching or replayin
   assert.equal(response.headers.get("cache-control"), "no-store");
   const page = await response.text();
   assert.match(page, /Try again/);
+  assert.ok(page.includes('<form action="' + manifest().start_url + '">'));
   assert.doesNotMatch(page, /matches|private|<script>/);
   assert.equal(offline({ method: "POST" }), undefined);
   assert.equal(offline({ mode: "cors" }), undefined);

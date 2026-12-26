@@ -1,6 +1,10 @@
 # Blue Date for Android
 
-The installable beta uses [Android Browser Helper](https://github.com/GoogleChrome/android-browser-helper) and a [Trusted Web Activity](https://developer.chrome.com/docs/android/trusted-web-activity) to run the same Next.js app as the web beta. It opens Discover or a verified link. Members use the existing profiles, matches, schedules, messages, settings, moderation and billing flows. Staff access remains server-controlled. The installed site requires a connection. The offline screen stores no member content and retries Discover.
+The installable beta uses [Android Browser Helper](https://github.com/GoogleChrome/android-browser-helper) and a [Trusted Web Activity](https://developer.chrome.com/docs/android/trusted-web-activity) to run the same Next.js app as the web beta. It opens the member dashboard at `/home` or the destination of a verified link. Signed-out visitors are directed to sign in. Members use the existing profiles, matches, schedules, messages, settings, moderation and billing flows. Staff access remains server-controlled. The installed site requires a connection. The offline screen stores no member content and retries the dashboard.
+
+## 0.1.0-beta.5 (version code 5)
+
+The store and direct APK builds use `com.ecomex.bluedate`. The redesigned dashboard, signup, chat and profiles come from the same beta site as the website. The Android splash, system bars, and connection recovery use the same mist, navy, and cobalt palette. Long-press shortcuts and verified deep links still jump straight to their destinations.
 
 ## Install and test
 

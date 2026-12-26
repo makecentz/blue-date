@@ -90,12 +90,27 @@
   .menuButton, .theme { display: flex; width: 44px; min-height: 44px; flex-shrink: 0; }
   .railItem { min-height: 46px; }
   .dock {
-    display: flex; flex-shrink: 0; z-index: 30; position: fixed; inset: auto 0 0;
-    padding-top: 9px; padding-bottom: max(11px,env(safe-area-inset-bottom));
-    border-radius: 25px 25px 0 0; box-shadow: 0 -8px 35px -10px #0a377826;
+    display: flex; flex-shrink: 0; z-index: 30; position: fixed;
+    inset-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    bottom: max(10px,env(safe-area-inset-bottom));
+    width: min(30rem,calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    margin-inline: auto; padding: 7px; border-radius: 38px;
+    box-shadow: 0 8px 32px -7px #0c377838, 0 2px 5px #0b2a660b;
+  }
+  .dock > a {
+    border-radius: 28px; gap: 2px; padding-block: 6px;
+    transition: background-color .2s, color .2s, transform .18s;
+    -webkit-tap-highlight-color: transparent;
   }
   .dock > a[aria-current] { font-weight: 800; }
-  .dock > a:active { transform: scale(.95); }
+  .dock > a[aria-current]:not(:has(span)) { background: var(--color-ice); }
+  .dock > a > span {
+    border-color: var(--member-surface);
+    background-image: linear-gradient(140deg,#3989ff,#1e5eff 55%,#103ab0);
+    box-shadow: 0 7px 15px -6px #1355ff99, inset 0 2px 3px #ffffff60;
+  }
+  .dock > a[aria-current] > span { outline: 2px solid var(--color-blue); }
+  .dock > a:active { transform: scale(.94); }
 }
 @media (width < 40rem) {
   .tier { display: none; }

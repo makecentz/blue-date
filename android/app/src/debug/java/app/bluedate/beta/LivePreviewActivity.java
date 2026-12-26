@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
 import android.provider.DocumentsContract;
+import android.view.View;
 import android.view.WindowInsets;
 import android.view.ViewGroup;
 import android.webkit.JsResult;
@@ -21,7 +22,6 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Button;
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -39,6 +39,7 @@ public final class LivePreviewActivity extends ComponentActivity {
             "application/pdf" // Optional proof of trade.
     };
     private WebView page;
+    private View reconnect;
     private ValueCallback<Uri[]> pendingUpload;
     private final Set<String> requestedTypes = new HashSet<>();
     private int selectionLimit;
@@ -59,7 +60,13 @@ public final class LivePreviewActivity extends ComponentActivity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        page = new WebView(this);
+        setContentView(R.layout.live_preview);
+        page = findViewById(R.id.preview);
+        reconnect = findViewById(R.id.reconnect);
+        findViewById(R.id.retry).setOnClickListener(button -> {
+            reconnect.setVisibility(View.GONE);
+            page.loadUrl(START);
+        });
         WebSettings settings = page.getSettings();
         settings.setAllowContentAccess(false);
         settings.setAllowFileAccess(false);
@@ -67,7 +74,7 @@ public final class LivePreviewActivity extends ComponentActivity {
         settings.setJavaScriptEnabled(true);
         page.setWebViewClient(new PreviewClient());
         page.setWebChromeClient(new PreviewChromeClient());
-        setContentView(page);
+        page.setBackgroundColor(getColor(R.color.mist));
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
             findViewById(android.R.id.content).setOnApplyWindowInsetsListener((view, windowInsets) -> {
@@ -199,13 +206,15 @@ public final class LivePreviewActivity extends ComponentActivity {
         @Override
         public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
             if (!request.isForMainFrame()) return;
-            Button retry = new Button(LivePreviewActivity.this);
-            retry.setText(R.string.live_retry);
-            retry.setOnClickListener(button -> {
-                setContentView(view);
-                view.loadUrl(START);
-            });
-            setContentView(retry);
+            view.setVisibility(View.INVISIBLE);
+            reconnect.setVisibility(View.VISIBLE);
+        }
+
+        @Override
+        public void onPageCommitVisible(WebView view, String url) {
+            if (isLocalPage(url) && reconnect.getVisibility() == View.GONE) {
+                view.setVisibility(View.VISIBLE);
+            }
         }
     }
 

@@ -253,9 +253,6 @@ body {
   .member:is([data-compact],:has(#new-plan)) > .member-page:not(:has(.member-inbox[data-thread])) {
     padding-top: env(safe-area-inset-top);
   }
-  .member > nav {
-    padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
-  }
   .member .member-page > main {
     padding-bottom: calc(7rem + env(safe-area-inset-bottom));
   }
@@ -273,6 +270,11 @@ body {
   }
   .member:has(.member-inbox) > :is(header, nav) {
     position: relative;
+  }
+  .member:has(.member-inbox) > nav {
+    inset: auto;
+    width: min(30rem,calc(100% - 24px));
+    margin-block: 19px max(10px,env(safe-area-inset-bottom));
   }
   .member:has(.member-inbox) > .member-page {
     width: 100%;

@@ -61,32 +61,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 export const inputCls =
   "w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-[15px] font-medium text-ink shadow-[0_2px_3px_#0a316806] outline-none transition placeholder:text-steel/75 hover:border-blue/35 focus:border-blue focus:ring-4 focus:ring-blue/15";
 
-/** A member photo, or a blue gradient with initials when there is none. */
-export function Photo({
-  src,
-  name,
-  className = "",
-  blur = false,
-}: {
-  src?: string | null;
-  name?: string | null;
-  className?: string;
-  blur?: boolean;
-}) {
-  const initials = (name ?? "?").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  return (
-    <div className={`relative overflow-hidden bg-blue-gradient ${className}`}>
-      {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={blur ? "Hidden member" : (name ?? "Member")} className={`size-full object-cover ${blur ? "blur-face" : ""}`} />
-      ) : (
-        <div className={`grid size-full place-items-center text-3xl font-extrabold text-white/90 ${blur ? "blur-face" : ""}`}>
-          {blur ? "" : initials}
-        </div>
-      )}
-    </div>
-  );
-}
+export { Photo } from "./Photo";
 
 export function VerifiedBadge({ trade = false }: { trade?: boolean }) {
   return (

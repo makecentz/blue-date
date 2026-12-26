@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>BDStartURL</key>
-	<string>https://blue-date-git-beta-ecomexperts.vercel.app/discover</string>
+	<string>https://blue-date-git-beta-ecomexperts.vercel.app/home</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>

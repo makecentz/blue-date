@@ -1,4 +1,8 @@
 <resources>
     <string name="live_name">Blue Date Live</string>
-    <string name="live_retry">Start the local server and reconnect port 3100, then tap to retry</string>
+    <string name="live_title">Preview disconnected</string>
+    <string name="live_help">Start the local server and reconnect port 3100 to see your changes.</string>
+    <string name="live_retry">Try again</string>
+    <color name="ink">#091C40</color>
+    <color name="steel">#485E7D</color>
 </resources>
