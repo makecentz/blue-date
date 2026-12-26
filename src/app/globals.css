@@ -12,7 +12,7 @@
   --color-steel: #546781;
   --color-line: #dce6f9;
   --color-amber: #ffb020;
-  --radius-card: 1.25rem;
+  --radius-card: 1.55rem;
   --shadow-card: 0 12px 32px -12px rgb(14 46 120 / 0.12);
   --shadow-soft: 0 6px 20px -8px rgb(14 46 120 / 0.2);
 }
@@ -26,6 +26,31 @@ body {
   color: var(--color-ink);
 }
 
+.bd-action {
+  background-image: linear-gradient(118deg, #2979fc, #1855f9 75%);
+  box-shadow: inset 0 1px 1px #ffffff70, 0 10px 23px -10px #1559efab;
+}
+@media (hover: hover) {
+  .bd-action:is(a,button:enabled):hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 1px #ffffff70, 0 14px 27px -10px #1559ef9e;
+  }
+}
+.bd-action:is(a,button:enabled):active { transform: scale(.98); }
+.bd-workspace {
+  padding: max(1rem,env(safe-area-inset-top)) clamp(12px,3vw,36px) max(2rem,env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse 48% 24rem at 85% 0%,#c9e3ff,transparent),
+    linear-gradient(135deg,#ffffff,#f4f8ff 60%) var(--color-mist);
+  background-size: 100% 38rem;
+  background-repeat: no-repeat;
+}
+.bd-workspace main { overflow-wrap: anywhere; }
+.bd-workspace main :where(h1,h2) { letter-spacing: -.035em; }
+.bd-workspace main :where(section,div,form).bg-white { box-shadow: var(--shadow-card); }
+.bd-workspace main :where(form).flex { flex-wrap: wrap; }
+.bd-workspace main form.flex > input { flex: 1 1 12rem; }
+.bd-workspace header a:hover { text-decoration: underline; }
 .bg-blue-gradient {
   background-image: linear-gradient(150deg, #2f74ff 0%, #1e5eff 40%, #0b2a66 100%);
 }
@@ -153,6 +178,36 @@ body {
     }
   }
 }
+/* Decorative backgrounds keep foreground colors theme-aware, including at night. */
+.member-wash {
+  background: radial-gradient(ellipse at 88% 32%,var(--member-cloud),transparent 58%),
+    linear-gradient(140deg,var(--member-surface),var(--color-ice));
+}
+.member-orbits {
+  background: repeating-radial-gradient(circle at 83% 42%,transparent 0 38px,#ffffff70 38px 39px),
+    radial-gradient(circle at 83% 42%,var(--member-cloud),transparent 52%),
+    linear-gradient(116deg,var(--member-surface) 20%,var(--color-ice));
+}
+.member[data-theme="dark"] .member-orbits {
+  background: repeating-radial-gradient(circle at 83% 42%,transparent 0 38px,#aad0ff14 38px 39px),
+    linear-gradient(120deg,var(--member-surface),var(--member-cloud));
+}
+.member-tabs {
+  display: grid; border-radius: 30px; background: var(--member-surface); padding: 5px;
+  border: 1px solid var(--color-line); box-shadow: var(--member-shadow);
+}
+.member-tabs > :is(button,a) {
+  display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 25px;
+  font-weight: 750; transition: color .2s,background-color .2s;
+}
+.member-tabs > :is(button,a):not([aria-pressed="true"],[aria-current="page"]):hover { color: var(--color-blue); background: var(--color-mist); }
+.member-tabs > :is([aria-pressed="true"],[aria-current="page"]) {
+  background: linear-gradient(108deg,#2877ff,#1752ec); color: white; box-shadow: 0 5px 14px -7px #165cef88;
+}
+.member-action {
+  border-radius: 99px; box-shadow: 0 3px 10px -4px #143b791a; transition: box-shadow .25s, transform .25s;
+}
+.member-action:hover { transform: translateY(-2px); box-shadow: 0 7px 16px -5px #10388430; }
 .member[data-theme="dark"] {
   color-scheme: dark;
   --color-mist: #0b1427;
@@ -178,6 +233,10 @@ body {
 .member[data-theme="dark"] :is(.bg-amber, .bg-amber-50, .bg-red-50, .bg-emerald-50, .bg-green-50, .bg-pink-50) {
   color: #112549;
 }
+.member[data-theme="dark"] button.bg-white[aria-pressed="true"].member-choice {
+  background-color: #2057cb;
+  color: white;
+}
 .member[data-theme="dark"] .bg-photo-fade {
   color: white;
 }
@@ -191,7 +250,7 @@ body {
   .member {
     padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
-  .member:not([data-home]) > .member-page:not(:has(.member-inbox[data-thread])) {
+  .member:is([data-compact],:has(#new-plan)) > .member-page:not(:has(.member-inbox[data-thread])) {
     padding-top: env(safe-area-inset-top);
   }
   .member > nav {

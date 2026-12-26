@@ -2,9 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
-export function Logo({ light = false, className = "" }: { light?: boolean; className?: string }) {
+export function Logo({ light = false, className = "", href = "/" }: { light?: boolean; className?: string; href?: string }) {
   return (
-    <Link href="/" className={`inline-flex min-h-11 min-w-0 max-w-full items-center ${className}`}>
+    <Link href={href} className={`inline-flex min-h-11 min-w-0 max-w-full items-center ${className}`}>
       <Image
         src={light ? "/brand/blue-date-on-dark.svg" : "/brand/blue-date.svg"}
         alt="Blue Date"
@@ -19,9 +19,9 @@ export function Logo({ light = false, className = "" }: { light?: boolean; class
 }
 
 const btnBase =
-  "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-bold transition active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-extrabold transition duration-200 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none";
 export const btn = {
-  primary: `${btnBase} bg-blue text-white shadow-[0_10px_24px_-10px_rgb(30_94_255/0.8)] hover:bg-blue-600`,
+  primary: `${btnBase} bd-action bg-blue text-white`,
   outline: `${btnBase} border-2 border-blue text-blue bg-white hover:bg-ice`,
   white: `${btnBase} bg-white text-blue hover:bg-ice`,
   ghost: `${btnBase} text-blue hover:bg-ice`,
@@ -51,7 +51,7 @@ export function Chip({ children, active = false, className = "" }: { children: R
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold text-navy">{label}</span>
+      <span className="mb-2 block text-sm font-bold text-navy">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-steel">{hint}</span>}
     </label>
@@ -59,7 +59,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export const inputCls =
-  "w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-[15px] outline-none transition placeholder:text-steel/70 focus:border-blue focus:ring-4 focus:ring-blue/15";
+  "w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-[15px] font-medium text-ink shadow-[0_2px_3px_#0a316806] outline-none transition placeholder:text-steel/75 hover:border-blue/35 focus:border-blue focus:ring-4 focus:ring-blue/15";
 
 /** A member photo, or a blue gradient with initials when there is none. */
 export function Photo({
@@ -90,7 +90,7 @@ export function Photo({
 
 export function VerifiedBadge({ trade = false }: { trade?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-sky/90 px-2 py-0.5 text-[11px] font-bold text-white">
+    <span className="inline-flex items-center gap-1 rounded-full bg-[#1556d7] px-2 py-0.5 text-[11px] font-bold text-white">
       <CheckIcon className="size-3" /> {trade ? "Trade Verified" : "ID Verified"}
     </span>
   );

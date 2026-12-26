@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MapPinIcon } from "@phosphor-icons/react/ssr";
 import { lookupByName } from "zipcodes";
 import { isPaid, requireMember, type PublicProfile } from "@/lib/session";
 import { completion, type Details } from "@/lib/profile-details";
@@ -125,17 +126,18 @@ export async function Discover({
   const busy = !!(me.incognito_until && Date.parse(me.incognito_until) > now) || me.tier === "vip";
   return (
     <div className="@container">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2 sm:mb-6 sm:gap-4">
-        <div className="max-sm:flex max-sm:w-full max-sm:flex-wrap max-sm:items-center max-sm:justify-between max-sm:gap-1.5">
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-6 sm:gap-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5 max-sm:w-full max-sm:justify-between">
+          <h1 className="text-[1.8rem] font-extrabold tracking-[-.045em] sm:text-[2.4rem]">
             {saved ? "Favorites" : "Discover"}
           </h1>
-          <p className="text-xs font-medium text-steel sm:mt-2 sm:text-sm">
+          <p className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-ice px-3 py-2 text-xs font-bold break-words text-blue sm:text-sm">
+            {!saved && <MapPinIcon weight="fill" size={16} className="shrink-0" />}
             {saved
               ? "Only you can see who you save."
               : travel
                 ? "Exploring from " + from
-                : <><span className="hidden sm:inline">Meet people around </span>{from}</>}
+                : <span className="min-w-0 truncate">{from}</span>}
           </p>
         </div>
         {travel && (

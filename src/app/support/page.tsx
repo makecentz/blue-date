@@ -90,14 +90,14 @@ export default async function Support(props: PageProps<"/support">) {
         </p>
       )}
       {!profile ? (
-        <div className="rounded-2xl bg-mist p-5">
-          <p className="mb-4">You’ll need a member profile to open a case and read replies here.</p>
+        <div className="rounded-3xl bg-linear-to-br from-mist to-ice p-5 sm:p-6">
+          <p className="mb-4 font-medium text-navy">You’ll need a member profile to open a case and read replies here.</p>
           <Link className={btn.primary} href={user ? "/onboarding" : "/login?next=/support"}>
             {user ? "Complete my profile" : "Sign in"}
           </Link>
         </div>
       ) : (
-        <details key={topic + Boolean(search.error)} open={!!search.topic || !!search.error} className="group scroll-mt-5" id="new">
+        <details key={topic + Boolean(search.error)} open={!!search.topic || !!search.error} className="group scroll-mt-5 open:rounded-3xl open:bg-mist open:p-4 sm:open:p-6" id="new">
           <summary className={btn.primary + " w-full cursor-pointer list-none"}>New support request <PlusIcon size={18} weight="bold" className="transition-transform group-open:rotate-45" /></summary>
           <p className="my-4 text-sm leading-relaxed text-steel">
             Choose a topic and tell us what happened. Leave out payment card numbers, passwords, verification links and ID photos.

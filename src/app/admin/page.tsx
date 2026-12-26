@@ -4,7 +4,8 @@ import { ProviderControls } from "@/components/ProviderControls";
 import { reviewHints } from "@/lib/photo-screening";
 import { applicationPreviews } from "@/lib/profile-media";
 import { notFound } from "next/navigation";
-import { Logo, Photo, btn, inputCls } from "@/components/ui";
+import { Photo, btn, inputCls } from "@/components/ui";
+import { Workspace } from "@/components/Workspace";
 import { nowMs } from "@/lib/plans";
 import { getStaffSession } from "@/lib/session";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -130,20 +131,20 @@ export default async function AdminPage(props: PageProps<"/admin">) {
   }
 
   return (
-    <div className="min-h-dvh bg-mist">
-      <div className="mx-auto max-w-5xl space-y-8 px-5 py-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Logo />
-          <span className="rounded-full bg-navy px-3 py-1 text-xs font-bold text-white">
+    <Workspace actions={
+        <>
+          <span className="rounded-full bg-ice px-3 py-2 text-xs font-extrabold text-blue">
             Admin · {profile.staff_role}
           </span>
           <form action="/auth/signout" method="post">
             <button className="text-sm font-bold text-blue">Sign out</button>
           </form>
-        </div>
-
+        </>
+      }>
+      <main className="mx-auto max-w-6xl space-y-7 py-8">
+        <h1 className="text-3xl font-extrabold sm:text-[2.65rem]">Member <span className="text-blue">administration</span></h1>
         {moderate && (
-          <nav className="flex flex-wrap gap-5 font-bold text-blue">
+          <nav aria-label="Administration" className="flex flex-wrap gap-3 text-sm font-bold text-blue [&_a]:rounded-full [&_a]:border [&_a]:border-line [&_a]:bg-white [&_a]:px-5 [&_a]:py-3 [&_a]:shadow-card [&_a:hover]:bg-ice">
             <Link href="/admin/community">Manage community</Link>
             {owner && <Link href="/admin/business">Business controls</Link>}
           </nav>
@@ -445,15 +446,15 @@ export default async function AdminPage(props: PageProps<"/admin">) {
             ))}
           </Section>
         )}
-      </div>
-    </div>
+      </main>
+    </Workspace>
   );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-extrabold">{title}</h2>
+    <section className="space-y-3 rounded-[26px] border border-line bg-white/60 p-3 sm:p-5">
+      <h2 className="text-xl font-extrabold">{title}</h2>
       {children}
     </section>
   );

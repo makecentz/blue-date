@@ -8,7 +8,7 @@ export function DeleteForm() {
   const [error, submit, pending] = useActionState(confirmDeletion, "");
   const [typed, setTyped] = useState("");
   return (
-    <form action={submit} className="space-y-4">
+    <form action={submit} className="space-y-4 rounded-3xl border border-red-100 bg-red-50/70 p-4 sm:p-6">
       <Field label="Type DELETE to confirm">
         <input
           name="confirm"
@@ -23,7 +23,7 @@ export function DeleteForm() {
       </Field>
       <button
         disabled={pending || typed.trim().toUpperCase() !== "DELETE"}
-        className={btn.primary + " w-full bg-red-700! shadow-none hover:bg-red-800!"}
+        className={btn.primary + " w-full bg-none! bg-red-700! shadow-none hover:bg-red-800!"}
       >
         {pending ? "Deleting…" : "Delete my account"}
       </button>

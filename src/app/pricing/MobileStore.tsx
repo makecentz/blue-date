@@ -49,7 +49,7 @@ function Purchase({ member, item, label }: {
   const { tier, account, access, preview, testMode } = member;
   const coins = Object.hasOwn(COIN_PACKS, item);
   const manage = !coins && tier && tier !== "free";
-  const variant = coins ? "primary" : "white";
+  const variant = "primary";
   if (!tier || (item === "free" && !manage)) {
     return <Link href={account} className={btn[variant] + " w-full"}>{access}</Link>;
   }
@@ -66,7 +66,7 @@ function Purchase({ member, item, label }: {
           {testMode && <p className="text-xs font-semibold">Stripe test mode. Use test payment details only.</p>}
           {manage ? (
             <form action={openBillingPortal}>
-              <CheckoutButton variant="white" label={title} />
+              <CheckoutButton variant={variant} label={title} />
             </form>
           ) : (
             <form action={startCheckout}>
@@ -86,9 +86,10 @@ export function MobileMembership({ member }: { member: Access }) {
   const plan = plans[view];
   const item = view === "vip" ? "vip_monthly" : view === "free" ? "free" : sixMonths ? "deluxe_6mo" : "deluxe_monthly";
   const prices: PlanKey[] = view === "vip" ? ["vip_monthly"] : ["deluxe_monthly", "deluxe_6mo"];
-  const circle = "grid size-11 place-items-center rounded-full border border-white/15 bg-[#142b4c]";
+  const circle = roundLink;
+  const PlanIcon = view === "vip" ? CrownIcon : view === "deluxe" ? LightningIcon : HeartIcon;
   return (
-    <section id="membership" className="flex min-h-dvh flex-col gap-4 bg-[#091930] px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white md:hidden">
+    <section id="membership" className="flex min-h-dvh flex-col gap-4 px-4 sm:px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink md:hidden">
       <header className="flex items-center justify-between">
         <Link href={member.tier ? "/account" : "/"} className={circle} aria-label="Back">
           <CaretLeftIcon size={19} weight="bold" />
@@ -96,14 +97,14 @@ export function MobileMembership({ member }: { member: Access }) {
         <h1 className={sectionTitle}>Membership</h1>
         <Link href="/refunds" className={circle} aria-label="Billing and refunds"><InfoIcon size={21} /></Link>
       </header>
-      <div className="grid grid-cols-3 gap-1 rounded-[17px] bg-[#e7efff] p-1" role="group" aria-label="Compare memberships">
+      <div className="grid grid-cols-3 gap-1 rounded-full border border-white bg-white/90 p-1 shadow-soft" role="group" aria-label="Compare memberships">
         {(Object.keys(plans) as (keyof typeof plans)[]).map((key) => (
           <button
             type="button"
             key={key}
             aria-pressed={view === key}
             onClick={() => setView(key)}
-            className={"min-h-11 rounded-[14px] text-sm font-extrabold transition " + (view === key ? "bg-[#fff] text-[#1e5eff] shadow-soft" : "text-[#495c7a]")}
+            className={"min-h-11 rounded-full text-sm font-extrabold transition " + (view === key ? "bg-blue-gradient text-white shadow-soft" : "text-steel hover:bg-ice")}
           >
             {plans[key].name}
           </button>
@@ -111,21 +112,21 @@ export function MobileMembership({ member }: { member: Access }) {
       </div>
       <BlueBanner className="p-5">
         <p className="flex items-center gap-2 text-[11px] font-extrabold tracking-widest uppercase">
-          <CrownIcon size={24} className="text-amber" weight="fill" /> Blue Date {view === member.tier && "· Current plan"}
+          <PlanIcon size={22} className={view === "vip" ? "text-amber" : "text-white"} weight="fill" /> Blue Date {view === member.tier && "· Current plan"}
         </p>
         <h2 className="my-2 text-[40px] leading-tight font-extrabold tracking-tight">{plan.name}</h2>
         <p className="text-sm leading-relaxed">{plan.caption}</p>
       </BlueBanner>
-      <ul className="space-y-2.5 text-sm">
+      <ul className={softPanel + " space-y-3 p-5 text-sm leading-relaxed"}>
         {plan.features.map((feature) => (
           <li key={feature} className="flex items-start gap-2.5">
-            <CheckCircleIcon size={21} weight="fill" className="shrink-0 text-[#579aff]" />
+            <CheckCircleIcon size={21} weight="fill" className="shrink-0 text-blue" />
             {feature}
           </li>
         ))}
       </ul>
       {view !== "free" && (
-        <fieldset className="divide-y divide-white/20 rounded-[22px] border border-white/15 bg-[#142b4c] px-4">
+        <fieldset className="divide-y divide-line rounded-[22px] border border-line bg-white px-4 shadow-soft">
           <legend className="sr-only">Billing frequency</legend>
           {prices.map((key) => (
             <label key={key} className="flex min-h-[50px] cursor-pointer items-center justify-between gap-2 text-sm font-bold">
@@ -139,20 +140,20 @@ export function MobileMembership({ member }: { member: Access }) {
                 />
                 {key === "deluxe_6mo" ? "6 months" : "Monthly"}
               </span>
-              <span className={key === item ? "text-[#83c1ff]" : ""}>
+              <span className={key === item ? "text-blue" : ""}>
                 {PLANS[key].price} / {key === "deluxe_6mo" ? "6 mo" : "mo"}
               </span>
             </label>
           ))}
         </fieldset>
       )}
-      <p className="text-center text-xs leading-relaxed text-blue-100">
+      <p className="text-center text-xs leading-relaxed text-steel">
         {view !== "free" && "Plans renew automatically in USD. Six months are billed in full. Cancel in your account before renewal. "}
         Chat needs Deluxe or VIP on both sides of a match.
       </p>
       <div className="mt-auto">
         <Purchase member={member} item={item} label={item === "free" ? "Join free" : "Continue · " + PLANS[item].price + " " + PLANS[item].period} />
-        <Link className="mt-1 flex min-h-11 items-center justify-center gap-2 text-sm font-bold" href="#coins">
+        <Link className="mt-1 flex min-h-11 items-center justify-center gap-2 text-sm font-bold text-blue" href="#coins">
           <Coin small /> Open coin shop
         </Link>
       </div>
@@ -175,7 +176,7 @@ export function MobileCoinShop({ member, balance }: { member: Access; balance: n
   const current = COIN_PACKS[selected];
   const costs = COIN_ACTIONS.filter((a) => a.key !== "priority_verification");
   return (
-    <div className="flex min-h-dvh flex-col gap-4 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] md:hidden">
+    <div className="flex min-h-dvh flex-col gap-4 bg-linear-to-b from-ice to-mist px-4 sm:px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] md:hidden">
       <MemberHeader
         title="Coin shop"
         back={member.tier ? "/account" : "/"}

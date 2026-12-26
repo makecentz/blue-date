@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
+import { HeartArt } from "@/components/MemberTitle";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { CoinIcon, EyeIcon, HardHatIcon, Photo, StarIcon } from "./ui";
+import { CoinIcon, HardHatIcon, Photo, StarIcon } from "./ui";
 
 export type RevealItem = {
   key: string; // timestamp used to reveal
@@ -40,13 +41,11 @@ export function RevealGrid({
 
   if (!items.length)
     return (
-      <div className="mt-6 rounded-[var(--radius-card)] bg-white p-8 text-center shadow-card">
-        <span className="bg-blue-gradient mx-auto grid size-16 place-items-center rounded-full text-white">
-          <EyeIcon className="size-8" />
-        </span>
+      <div className="member-wash mt-6 rounded-[28px] border border-line p-8 text-center shadow-card sm:py-14">
+        <HeartArt className="mx-auto w-20 -rotate-12 drop-shadow-lg" />
         <p className="mx-auto mt-4 max-w-sm leading-relaxed text-steel">{emptyText}</p>
-        <div className="mt-5 flex flex-wrap justify-center gap-4 text-sm font-bold text-blue">
-          <Link href="/discover">Discover people</Link>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-5 text-sm font-extrabold text-blue">
+          <Link className="bd-action rounded-full px-5 py-3 text-white" href="/discover">Discover people</Link>
           <Link href="/account/edit">Improve profile</Link>
         </div>
       </div>

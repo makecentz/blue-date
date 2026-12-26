@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MemberTitle } from "@/components/MemberTitle";
 import { useState, useSyncExternalStore } from "react";
 import {
   ArrowRightIcon, BookmarkSimpleIcon, CalendarBlankIcon, CaretDownIcon, MapPinIcon,
@@ -153,15 +154,15 @@ export function Events({ listings, city, state, enabled, me, now }: {
     return match && [e.title, e.venue, e.city, e.state].join(" ").toLowerCase().includes(query.trim().toLowerCase());
   });
   return (
-    <div className="space-y-5 rounded-[28px] bg-linear-to-br from-[#102955] via-[#0a1934] to-[#08152c] p-4 text-white shadow-soft max-sm:-mx-2 sm:p-7">
+    <div className="space-y-5">
       <header className="flex items-center justify-between gap-2">
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Local events</h1>
-        <button className="grid size-11 shrink-0 place-items-center rounded-full border border-[#fff3] bg-[#ffffff0e]"
+        <MemberTitle group="events">Local events</MemberTitle>
+        <button className="grid size-11 shrink-0 place-items-center member-action rounded-full bg-white text-blue border border-line"
           aria-label="Filter events" aria-expanded={options} onClick={() => showOptions(!options)}>
           <SlidersHorizontalIcon size={21} />
         </button>
       </header>
-      <button className="flex items-center gap-2 text-sm" onClick={() => showOptions(!options)} aria-expanded={options}>
+      <button className="flex items-center gap-2 text-sm font-bold text-blue" onClick={() => showOptions(!options)} aria-expanded={options}>
         <MapPinIcon size={16} weight="fill" /> {mode === "local" || mode === "week" ? city + ", " + state : "All cities"}
         <CaretDownIcon size={15} />
       </button>
@@ -169,7 +170,7 @@ export function Events({ listings, city, state, enabled, me, now }: {
         {(Object.keys(filters) as Mode[]).map((m) => (
           <button key={m} aria-pressed={mode === m}
             className={(m === "mine" || m === "all") && !options && mode !== m ? "hidden" :
-              "inline-flex min-h-10 items-center gap-1 rounded-full border border-[#fff4] bg-[#ffffff15] px-3 py-2 text-[13px] font-bold aria-pressed:border-transparent aria-pressed:bg-[#1e5eff]"}
+              "member-choice inline-flex min-h-10 items-center gap-1 rounded-full border border-line bg-white px-4 py-2 text-[13px] font-bold shadow-card aria-pressed:border-transparent aria-pressed:bg-[#1e5eff] aria-pressed:text-white"}
             onClick={() => { setMode(m); setQuery(""); }}>
             {m === "saved" && <BookmarkSimpleIcon size={16} />}{filters[m]}
           </button>
@@ -209,7 +210,7 @@ export function Events({ listings, city, state, enabled, me, now }: {
           )}
         </div>
         <div className="space-y-4 text-ink">
-          <aside className={panel}>
+          <aside className={panel + " member-wash"}>
             <h2 className="font-extrabold">Your RSVP is private</h2>
             <p className="mt-2 text-sm leading-6">
               Other members see how many spots are open. Only you and authorized staff can see your booking. Check
@@ -220,7 +221,7 @@ export function Events({ listings, city, state, enabled, me, now }: {
             </button>
           </aside>
           <SafetyNote />
-          <Link className="block text-center text-sm font-bold text-[#bed9ff]" href="/plans">Your plans</Link>
+          <Link className="block text-center text-sm font-bold text-blue" href="/plans">Your plans</Link>
         </div>
       </div>
     </div>

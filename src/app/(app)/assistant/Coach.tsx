@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { HeartArt } from "@/components/MemberTitle";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { nowMs } from "@/lib/plans";
@@ -410,11 +411,12 @@ export function Coach({ topic, ai, limit, matches, initial, me }: { topic: Topic
           <Link className="font-bold text-blue" href="/settings#privacy">Privacy settings</Link>
         </div>
       )}
-      <div className="relative isolate overflow-hidden rounded-3xl bg-[radial-gradient(circle_at_86%_28%,#428fff,#2164ff_38%,#1738c8)] px-5 py-6 text-white shadow-soft sm:px-8">
+      <div className="relative isolate overflow-hidden rounded-3xl blue-orbits px-5 py-6 text-white shadow-soft sm:px-8">
         <div aria-hidden className="absolute -top-1 -right-5 -z-10 size-40 rounded-full bg-linear-to-b from-[#027bff35] to-[#071c8899] ring-[27px] ring-[#ffffff0d] outline outline-offset-[52px] outline-[#ffffff40]" />
+        <HeartArt className="absolute top-1/2 right-[6%] hidden w-[18%] max-w-32 -translate-y-1/2 -rotate-12 drop-shadow-xl md:block" />
         <SparkleIcon weight="fill" size={18} className="absolute top-5 right-6" />
         <SparkleIcon weight="fill" size={32} />
-        <h2 className="mt-3 max-w-60 text-[26px] leading-[1.18] font-extrabold tracking-tight sm:max-w-lg sm:text-3xl">
+        <h2 className="mt-3 max-w-60 text-[26px] leading-[1.18] font-extrabold tracking-tight sm:max-w-[68%] sm:text-3xl">
           {first ? "A first message that sounds like you" : content.label}
         </h2>
       </div>

@@ -1,6 +1,7 @@
 import { activeMatches } from "@/lib/active-matches";
 import { timeAgo } from "@/lib/plans";
 import Link from "next/link";
+import { MemberTitle } from "@/components/MemberTitle";
 import { RevealGrid, type RevealItem } from "@/components/RevealGrid";
 import { btn, Photo } from "@/components/ui";
 import { isPaid, requireMember } from "@/lib/session";
@@ -60,8 +61,8 @@ export default async function LikesPage({ searchParams }: PageProps<"/likes">) {
   const visible = new Map(people.map(p => [p.id, p]));
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <header className="flex items-center justify-between">
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Likes you</h1>
+      <header className="flex items-center justify-between gap-3">
+        <MemberTitle group="connections">Likes you</MemberTitle>
         {view === "received" && (
           <details key={String(order)} className="relative z-10">
             <summary aria-label="Sort received likes" className="grid size-11 place-items-center rounded-full border border-line bg-white">
@@ -74,10 +75,10 @@ export default async function LikesPage({ searchParams }: PageProps<"/likes">) {
           </details>
         )}
       </header>
-      <nav aria-label="Likes and matches" className="grid grid-cols-3 rounded-2xl bg-ice p-1 text-center text-[13px] font-bold text-steel">
+      <nav aria-label="Likes and matches" className="member-tabs grid-cols-3 text-center text-[13px] text-steel">
         {["received","sent","matches"].map((key,i) =>
           <Link key={key} href={"/likes?tab=" + key} aria-current={key === view ? "page" : undefined}
-            className="rounded-xl py-3 aria-[current=page]:bg-white aria-[current=page]:text-blue aria-[current=page]:shadow-soft">
+            className="px-1 sm:text-sm">
             {["Received" + (items.length ? " " + items.length : ""), "Sent", "Matches"][i]}
           </Link>
         )}
@@ -101,7 +102,7 @@ export default async function LikesPage({ searchParams }: PageProps<"/likes">) {
             if (!p) return null;
             const Icon = c.match_id ? ChatCircleDotsIcon : c.kind === "super" ? StarIcon : HeartIcon;
             return <Link key={p.id} href={c.match_id ? "/matches/" + c.match_id : "/profile/" + p.id}
-              className="relative aspect-[.72] overflow-hidden rounded-[22px] bg-navy text-white shadow-card">
+              className="relative aspect-[.72] overflow-hidden rounded-[25px] bg-navy text-white shadow-card transition hover:-translate-y-1 hover:shadow-soft">
               <Photo name={p.display_name} src={p.photos[0]} className="size-full" />
               <span className="absolute top-3 right-3 rounded-full border border-white/40 bg-black/25 p-2 backdrop-blur-md">
                 <Icon size={19} weight="fill" />
@@ -114,7 +115,7 @@ export default async function LikesPage({ searchParams }: PageProps<"/likes">) {
             </Link>;
           })}
         </div>
-      ) : <section className="rounded-3xl border border-line bg-white p-7 text-center shadow-card">
+      ) : <section className="member-wash rounded-[28px] border border-line p-8 text-center shadow-card sm:py-16">
         <HeartIcon size={42} weight="duotone" className="mx-auto mb-4 text-blue" />
         <h2 className="text-xl font-extrabold">{view === "sent" ? "No recent likes to show" : "No active matches yet"}</h2>
         <Link href="/discover" className={btn.primary + " mt-5"}>Discover people</Link>

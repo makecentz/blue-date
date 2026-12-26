@@ -131,10 +131,10 @@ export function ActivityList({
       )}
       {!compact && (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 rounded-[20px] bg-ice p-1">
+          <div className="member-tabs grid-cols-2">
             {([false, true] as const).map((only) => (
               <button key={String(only)} aria-pressed={onlyUnread === only} onClick={() => setOnlyUnread(only)}
-                className="min-h-10 rounded-2xl text-sm font-bold text-steel aria-pressed:bg-white aria-pressed:text-blue aria-pressed:shadow-card">
+                className="text-sm text-steel">
                 {only ? "Unread " + count : "All"}
               </button>
             ))}

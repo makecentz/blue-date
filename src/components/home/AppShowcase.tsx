@@ -178,7 +178,7 @@ export function AppShowcase({ headline, intro }: { headline: string | null; intr
       const link = e.target instanceof Element && e.target.closest("a");
       if (link) link.closest<HTMLElement>("[popover]")?.hidePopover?.();
     }}>
-      <div className={s.nav}><SiteHeader tour={appMenu} /></div>
+      <SiteHeader tour={appMenu} />
       <div className={s.layout} id="main">
         <div className={s.copy}>
           <div className={s.eyebrow}><HardHatIcon weight="duotone" size={19} /> Dating for the trades</div>

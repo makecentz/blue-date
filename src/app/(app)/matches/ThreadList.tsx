@@ -57,9 +57,9 @@ export function ThreadList({ initial, me, selected }: { initial: Conversation[];
   const visible = archived ? filtered.filter((row) => row.archived) : folder === "Unread" ? inbox.filter(isUnread) : inbox;
   return (
     <div className="flex h-full flex-col overflow-y-auto overscroll-contain">
-      <div className="px-4 pt-4 sm:px-5">
+      <div className="bg-linear-to-b from-ice/65 to-transparent px-4 pt-4 sm:px-5">
         <div className="flex items-center justify-between">
-          <h1 className="text-[27px] font-extrabold tracking-tight">{archived ? "Archived" : "Messages"}</h1>
+          <h1 className="text-[28px] font-extrabold tracking-[-.045em]">{archived ? "Archived" : "Messages"}</h1>
           <button
             title={archived ? "Back to inbox" : "View archive"}
             aria-label={archived ? "Back to inbox" : "View archive"}
@@ -69,7 +69,7 @@ export function ThreadList({ initial, me, selected }: { initial: Conversation[];
             {archived ? <ChatCircleDotsIcon size={20} /> : <ArchiveIcon size={20} />}
           </button>
         </div>
-        <label className="mt-3 flex items-center gap-2 rounded-2xl bg-mist px-3 py-3 text-steel focus-within:ring-2 focus-within:ring-blue">
+        <label className="mt-3 flex items-center gap-2 rounded-full border border-line bg-white px-4 py-3 text-steel focus-within:ring-2 focus-within:ring-blue">
           <MagnifyingGlassIcon size={17} />
           <input
             type="search"
@@ -107,10 +107,10 @@ export function ThreadList({ initial, me, selected }: { initial: Conversation[];
             </div>
           </section>
         )}
-        <div role="group" aria-label="Filter conversations" className="mt-4 flex rounded-2xl bg-ice p-1">
+        <div role="group" aria-label="Filter conversations" className="member-tabs mt-4 grid-cols-3">
           {(["Inbox", "Unread", "Archived"] as const).map((label) => (
             <button key={label} aria-pressed={folder === label} onClick={() => setFolder(label)}
-              className="min-h-10 flex-1 rounded-[13px] px-1 text-xs font-bold text-steel aria-pressed:bg-white aria-pressed:text-blue aria-pressed:shadow-soft">
+              className="px-0.5 text-[11px] text-steel @sm:text-xs">
               {label}{label === "Unread" && unreadCount > 0 ? " " + unreadCount : ""}
             </button>
           ))}
@@ -125,7 +125,7 @@ export function ThreadList({ initial, me, selected }: { initial: Conversation[];
               <Link
                 href={"/matches/" + id}
                 aria-current={selected === id ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-2xl px-2 py-3.5 transition ${selected === id ? "bg-ice" : "hover:bg-mist"}`}
+                className={`flex items-center gap-3 rounded-2xl px-2 py-3.5 transition ${selected === id ? "bg-ice ring-1 ring-line" : "hover:bg-mist"}`}
               >
                 <Photo src={other.photos[0]} name={other.display_name} className="size-[52px] shrink-0 rounded-full" />
                 <div className="min-w-0 flex-1">

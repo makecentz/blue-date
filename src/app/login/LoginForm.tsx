@@ -2,15 +2,11 @@
 import { createClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRightIcon, CaretLeftIcon, ClockCountdownIcon, EnvelopeOpenIcon, EnvelopeSimpleIcon, QuestionIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, CaretLeftIcon, ClockCountdownIcon, EnvelopeOpenIcon, EnvelopeSimpleIcon, LockKeyIcon, HeartIcon } from "@phosphor-icons/react";
 import { requestEmail } from "./actions";
 import { createClient as createSessionClient } from "@/lib/supabase/client";
-import { Button, Logo, inputCls } from "@/components/ui";
-
-const primary = "h-[54px] w-full bg-linear-to-br from-[#4084ff] via-blue to-[#104ad9] text-base! font-extrabold! disabled:bg-none disabled:bg-ice! disabled:text-blue! disabled:opacity-100 disabled:shadow-none";
-const title = "text-[2.0625rem] leading-[1.1] font-extrabold tracking-[-.045em] md:text-5xl";
-const envelope = "mb-6 grid size-[5.625rem] place-items-center rounded-[1.94rem] bg-linear-to-br from-[#4084ff] via-blue to-[#104ad9] text-white shadow-[0_9px_19px_-7px_#124eff7a]";
-const wrap = "flex flex-col max-md:min-h-dvh max-md:pt-[env(safe-area-inset-top)] max-md:pb-[max(1.5rem,env(safe-area-inset-bottom))]";
+import { Button, inputCls } from "@/components/ui";
+import s from "@/components/auth/access.module.css";
 
 export function LoginForm({ signup = false, expired = false, next }: { signup?: boolean; expired?: boolean; next: string }) {
   const [resent, setResent] = useState(false);
@@ -129,24 +125,20 @@ export function LoginForm({ signup = false, expired = false, next }: { signup?: 
 
   if (sent || betaCode) {
     return (
-      <section className={wrap}>
-        <div className="flex h-[62px] items-center justify-between md:hidden">
-          <button
-            className="grid size-11 place-items-center rounded-full border border-line"
-            onClick={useAnotherEmail}
-            disabled={busy || verifying}
-            aria-label="Back to email"
-          >
-            <CaretLeftIcon size={18} weight="bold" />
-          </button>
-          <Logo />
-          <Link href="/support" aria-label="Help" className="grid size-11 place-items-center rounded-full border border-line">
-            <QuestionIcon size={20} />
-          </Link>
-        </div>
-        <div className="max-md:pt-[clamp(1rem,6svh,3.125rem)]">
-          <span className={envelope}><EnvelopeOpenIcon size={47} weight="duotone" /></span>
-          <h1 className={title}>Check your email</h1>
+      <section>
+        <div>
+          <div className="flex items-center gap-3">
+            <button
+              className="grid size-11 place-items-center rounded-full border border-line text-blue hover:bg-ice"
+              onClick={useAnotherEmail}
+              disabled={busy || verifying}
+              aria-label="Back to email"
+            >
+              <CaretLeftIcon size={18} weight="bold" />
+            </button>
+            <span className={s.eyebrow}><EnvelopeOpenIcon size={18} weight="duotone" /> Email verification</span>
+          </div>
+          <h1 className={s.title}>Check your <span>email</span></h1>
           <p className="mt-3 text-[15px] leading-relaxed text-steel" role="status">
             {betaCode ? (
               <>Request a code in Blue Date Beta for <b className="break-all text-ink">{email}</b>. Enter it here without opening the email link.</>
@@ -191,7 +183,7 @@ export function LoginForm({ signup = false, expired = false, next }: { signup?: 
                 </span>
               </span>
             </label>
-            <Button className={primary} disabled={busy || verifying || code.length !== codeLength}>
+            <Button className={s.primary} disabled={busy || verifying || code.length !== codeLength}>
               {verifying ? "Verifying…" : "Continue with code"}
               {!verifying && <ArrowRightIcon size={18} weight="bold" />}
             </Button>
@@ -206,7 +198,7 @@ export function LoginForm({ signup = false, expired = false, next }: { signup?: 
           Use another email
         </button>
         {!betaCode && (
-          <div className="mt-10">
+          <div className="mt-4">
             {resendIn > 0 ? (
               <p className="flex items-center gap-3 rounded-2xl bg-ice p-4 text-[13px] font-medium text-navy">
                 <ClockCountdownIcon size={23} className="shrink-0 text-blue" weight="duotone" />
@@ -227,18 +219,16 @@ export function LoginForm({ signup = false, expired = false, next }: { signup?: 
   }
 
   return (
-    <form method="post" className={wrap} onSubmit={sendLink}>
-      <div className="flex h-[67px] items-center justify-between md:hidden">
-        <Logo />
-        <Link className="grid min-h-11 place-items-center text-sm font-extrabold text-blue" href="/support">Help</Link>
-      </div>
-      <div className="max-md:pt-[clamp(1.5rem,9svh,4.625rem)]">
-        <span className={envelope}><EnvelopeSimpleIcon size={47} weight="duotone" /></span>
-        <h1 className={title}>{signup ? "Join Blue Date" : "Welcome back"}</h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-steel">
+    <form method="post" onSubmit={sendLink}>
+      <div>
+        <span className={s.eyebrow}>
+          {signup ? <><HeartIcon size={18} weight="fill" /> Free to join</> : <><LockKeyIcon size={18} weight="duotone" /> Secure sign-in</>}
+        </span>
+        <h1 className={s.title}>{signup ? <>Join <span>Blue Date</span></> : <>Welcome <span>back</span></>}</h1>
+        <p className="mt-3 text-[15px] font-medium leading-relaxed text-steel">
           {signup
-            ? "Enter your email to start your application. We’ll send a link to confirm it."
-            : "Enter your email and we’ll send a sign-in link. You can also use the code if one is included."}
+            ? "Enter your email to start your application. We’ll send a link to confirm your address."
+            : "We’ll send you a link to sign in. No password needed."}
         </p>
         {expired && (
           <p role="alert" className="mt-4 rounded-xl bg-ice px-4 py-3 text-sm font-medium text-navy">
@@ -264,8 +254,8 @@ export function LoginForm({ signup = false, expired = false, next }: { signup?: 
           </span>
         </label>
         {error && <p role="alert" className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
-        <Button className={primary + " mt-[18px]"} disabled={busy}>
-          {busy ? "Sending…" : "Send sign-in email"}
+        <Button className={s.primary + " mt-5"} disabled={busy}>
+          {busy ? "Sending…" : signup ? "Send confirmation email" : "Send sign-in email"}
           {!busy && <ArrowRightIcon size={18} weight="bold" />}
         </Button>
         {process.env.NODE_ENV === "development" && !signup && (
@@ -278,9 +268,9 @@ export function LoginForm({ signup = false, expired = false, next }: { signup?: 
           <Link href="/guidelines">Community Guidelines</Link>. Read our <Link href="/privacy">Privacy Policy</Link>.
         </p>
       </div>
-      <div className="mt-auto pt-8 text-center text-sm font-bold text-blue md:mt-5 md:border-t md:border-line md:pt-6">
+      <div className="mt-6 border-t border-line pt-3 text-center text-sm font-semibold text-steel">
         {signup ? "Already a member? " : "New to Blue Date? "}
-        <Link className="inline-flex min-h-11 items-center font-extrabold hover:underline"
+        <Link className="inline-flex min-h-11 items-center font-extrabold text-blue hover:underline"
           href={{ pathname: "/login", query: { ...(signup ? {} : { mode: "signup" }), ...(next !== "/home" ? { next } : {}) } }}>
           {signup ? "Sign in" : "Join free"}
         </Link>

@@ -1,40 +1,59 @@
+import Image from "next/image";
+import { CoinsIcon, HeartIcon, LinkIcon, MegaphoneIcon } from "@phosphor-icons/react/ssr";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
-import { CoinIcon, HeartIcon, UserIcon } from "@/components/ui";
+import s from "@/components/public-pages.module.css";
+import heart from "@/components/home/glass-heart.png";
 import { CreatorForm } from "./CreatorForm";
 
 export const metadata = { title: "Creator partners" };
 
+const benefits = [
+  { Icon: LinkIcon, title: "Share your own link", text: "Get a link like bluedate.app/r/yourname to share in your bio and videos." },
+  { Icon: HeartIcon, title: "Your audience joins free", text: "When someone signs up through your link, we count them as your referral." },
+  { Icon: CoinsIcon, title: "Earn 20% for 12 months", text: "Get paid monthly for subscriptions and coin packs your referrals buy during their first year." },
+];
+
 export default function CreatorsPage() {
   return (
-    <div className="bg-mist">
-      <div className="bg-blue-gradient pb-24 text-white">
-        <SiteHeader light />
-        <div className="mx-auto max-w-3xl px-5 pt-8 text-center">
-          <p className="text-sm font-bold uppercase tracking-wider text-sky">Creator partners</p>
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">Send your audience somewhere safe. Get paid for it.</h1>
-          <p className="mt-4 text-white/80">Talk about dating real men with real jobs? Partner with Blue Date and earn 20% of what your referrals pay for their first 12 months.</p>
-        </div>
-      </div>
-      <div className="mx-auto -mt-14 grid max-w-5xl gap-4 px-5 sm:grid-cols-3">
-        {[
-          { Icon: UserIcon, title: "Your own link", text: "Get a link like bluedate.app/r/yourname to share in your bio and videos." },
-          { Icon: HeartIcon, title: "They join free", text: "Anyone who signs up through your link is tied to you." },
-          { Icon: CoinIcon, title: "You earn 20%", text: "Of every subscription and coin pack they buy for 12 months, paid monthly." },
-        ].map(({ Icon, title, text }) => (
-          <div key={title} className="rounded-[var(--radius-card)] bg-white p-6 shadow-card">
-            <span className="bg-blue-gradient grid size-11 place-items-center rounded-2xl text-white"><Icon className="size-5" /></span>
-            <h3 className="mt-3 font-extrabold">{title}</h3>
-            <p className="mt-1 text-sm text-steel">{text}</p>
+    <div className={s.page}>
+      <SiteHeader />
+      <main className="mx-auto grid max-w-7xl items-start gap-9 px-4 pt-9 pb-16 sm:max-w-2xl sm:px-7 sm:pt-14 lg:max-w-7xl lg:grid-cols-[1fr_1.03fr] lg:gap-12 lg:px-12 lg:py-20 xl:gap-20">
+        <section className="min-w-0 px-1 lg:pt-6">
+          <p className={s.eyebrow}><MegaphoneIcon weight="duotone" size={19} /> Creator partners</p>
+          <h1 className={s.title + " mt-5"}>
+            Introduce your audience to <span className={s.accent}>Blue Date.</span>
+          </h1>
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-steel sm:text-lg">
+            Talk about dating or life in the trades? Share Blue Date with your followers and earn 20% of what your referrals pay in their first 12 months.
+          </p>
+          <a href="#apply" className="mt-3 inline-flex min-h-11 items-center font-bold text-blue hover:underline lg:hidden">
+            Go to the application
+          </a>
+          <ul className="mt-5 space-y-5 border-t border-line pt-6 lg:mt-8 lg:space-y-6 lg:pt-8">
+            {benefits.map(({ Icon, title, text }) => (
+              <li key={title} className="flex gap-4">
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ice text-blue">
+                  <Icon weight="duotone" size={26} />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-lg font-extrabold tracking-tight">{title}</h2>
+                  <p className="mt-1 max-w-sm text-sm leading-relaxed break-words text-steel">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section id="apply" className={s.surface + " min-w-0 scroll-mt-5 p-5 sm:p-9 lg:p-7 xl:p-10"}>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Apply to partner</h2>
+              <p className="mt-2 text-sm leading-relaxed text-steel">Payouts go out monthly through Stripe after a 30-day refund hold.</p>
+            </div>
+            <Image src={heart} alt="" sizes="76px" className="hidden h-auto w-[76px] shrink-0 -rotate-12 drop-shadow-lg min-[390px]:block" />
           </div>
-        ))}
-      </div>
-      <section className="mx-auto max-w-2xl px-5 py-16">
-        <div className="rounded-[var(--radius-card)] bg-white p-7 shadow-card">
-          <h2 className="text-2xl font-extrabold">Apply to partner</h2>
-          <p className="mt-1 text-sm text-steel">Payouts go out monthly through Stripe after a 30-day refund hold.</p>
           <div className="mt-6"><CreatorForm /></div>
-        </div>
-      </section>
+        </section>
+      </main>
       <SiteFooter />
     </div>
   );

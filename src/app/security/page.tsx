@@ -26,22 +26,22 @@ export default function SecurityPage() {
   const email = process.env.SUPPORT_EMAIL;
   return (
     <TextPage title="Security and compliance">
-      <p>How Blue Date protects your account, and how to tell us when something is wrong.</p>
+      <p className="text-base leading-relaxed text-steel sm:text-lg">How Blue Date protects your account, and how to tell us when something is wrong.</p>
       <h2>How we protect you</h2>
       <ul className="divide-y divide-line rounded-3xl border border-line bg-white px-4 [&>li]:ml-0! [&>li]:list-none!">
         {protections.map(([Icon, title, detail]) => (
           <li key={title} className="flex items-start gap-3 py-4!">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ice text-blue">
-              <Icon size={21} />
+            <span className="grid size-11 shrink-0 place-items-center rounded-[15px] bg-ice text-blue">
+              <Icon size={23} weight="duotone" />
             </span>
             <div>
-              <p className="text-sm font-extrabold">{title}</p>
+              <p className="text-[15px] font-extrabold text-ink">{title}</p>
               <p className="text-sm leading-6 text-steel">{detail}</p>
             </div>
           </li>
         ))}
       </ul>
-      <p className="text-sm text-steel">
+      <p className="rounded-2xl bg-mist p-5 text-sm leading-6 text-steel">
         No online service can promise perfect security. Chats aren’t end-to-end encrypted, and our team can review
         reported content. Never share a sign-in code, even with someone who says they work for Blue Date.
       </p>

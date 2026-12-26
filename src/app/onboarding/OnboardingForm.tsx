@@ -3,6 +3,10 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { prepareProfilePhoto } from "@/lib/prepare-profile-photo";
 import { PhotoConsent } from "@/components/PhotoConsent";
 import Link from "next/link";
+import Image from "next/image";
+import heart from "@/components/home/glass-heart.png";
+import { AccessFrame } from "@/components/auth/AccessFrame";
+import s from "@/components/auth/access.module.css";
 import { ProfilePhotos } from "./ProfilePhotos";
 import { Availability } from "./Availability";
 import { ArrowRightIcon, CalendarBlankIcon, CaretDownIcon, IdentificationCardIcon, LockKeyIcon, MapPinIcon, SunIcon, UserCircleIcon, UserIcon, ImagesIcon, BriefcaseIcon, HeartIcon, ShieldCheckIcon, WrenchIcon } from "@phosphor-icons/react";
@@ -192,12 +196,12 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
     });
   }
 
-  return (
-    <div className="grid items-start gap-6 lg:grid-cols-[.77fr_1.45fr] lg:gap-10">
-      <aside className="sticky top-8 hidden rounded-[2rem] bg-navy p-8 text-white lg:block">
-        <span className="text-xs font-bold uppercase tracking-widest text-sky">Member application</span>
-        <p className="mt-4 text-3xl font-extrabold tracking-tight">Create your profile</p>
-        <ol className="my-8 space-y-2">
+  const application = (
+    <main className="mx-auto grid w-full max-w-6xl items-start gap-6 pt-5 sm:pt-8 lg:grid-cols-[.8fr_1.42fr] lg:gap-14 lg:pt-14 lg:pb-8 xl:gap-20">
+      <aside className="sticky top-12 hidden px-3 pt-6 lg:block">
+        <span className={s.eyebrow}><UserCircleIcon size={18} weight="duotone" /> Member application</span>
+        <p className={s.title}>Create your <span>profile.</span></p>
+        <ol className="mt-8 space-y-2">
           {STEPS.map((name, i) => {
             const Icon = [UserCircleIcon, ImagesIcon, BriefcaseIcon, HeartIcon][i];
             return (
@@ -205,22 +209,27 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
                 key={name}
                 aria-current={step === i ? "step" : undefined}
                 className={
-                  "flex items-center gap-3 rounded-2xl p-3 font-bold " +
-                  (step === i ? "bg-white/15" : step < i ? "text-white" : "text-white/60")
+                  "flex items-center gap-4 rounded-3xl p-2.5 pr-5 font-bold transition-colors " +
+                  (step === i ? "bg-white text-blue shadow-soft" : step < i ? "text-ink" : "text-steel")
                 }
               >
-                <Icon size={22} /> {name} {step > i && <CheckIcon className="ml-auto size-5" />}
+                <span className={"grid size-11 place-items-center rounded-2xl " + (step === i ? "bg-blue-gradient text-white" : "bg-ice text-blue")}>
+                  <Icon size={23} weight="duotone" />
+                </span>
+                {name}
+                {step > i && <CheckIcon className="ml-auto size-5 text-blue" />}
               </li>
             );
           })}
         </ol>
-        <div className="border-t border-white/20 pt-5 text-sm leading-relaxed text-white/80">
-          <ShieldCheckIcon size={26} className="mb-2" />
+        <div className="mt-8 flex items-start gap-3 border-t border-line pt-6 text-sm font-medium leading-relaxed text-steel">
+          <ShieldCheckIcon size={25} weight="duotone" className="shrink-0 text-blue" />
           Our team reviews each application before members can appear in Discover.
         </div>
       </aside>
-      <div className="flex min-w-0 flex-col max-lg:mx-auto max-lg:min-h-[calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-lg:w-full max-lg:max-w-lg lg:rounded-3xl lg:border lg:border-line lg:bg-white lg:p-8 lg:shadow-soft">
-        <div className="flex min-h-[62px] items-center justify-between lg:mb-3 lg:min-h-11">
+      <div className={s.panel + " mx-auto flex w-full max-w-2xl flex-col lg:max-w-none"}>
+        <Image src={heart} alt="" className="absolute -top-8 -right-6 hidden h-auto w-20 rotate-12 drop-shadow-xl xl:block" sizes="80px" />
+        <div className="mb-3 flex min-h-11 items-center justify-between gap-2">
           {step > 0 ? (
             <button
               disabled={pending || uploading}
@@ -239,24 +248,24 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
               <ChevronLeft className="size-5" />
             </Link>
           )}
-          <span className="text-xl font-extrabold tracking-tight">Your profile</span>
+          <span className="text-base font-extrabold tracking-tight sm:text-lg">{STEPS[step]}</span>
           <span className="text-sm font-extrabold text-blue" aria-label={"Step " + (step + 1) + " of " + STEPS.length}>
             {step + 1} / {STEPS.length}
           </span>
         </div>
         <div className="flex gap-1.5" aria-hidden>
           {STEPS.map((s, i) => (
-            <span key={s} className={"h-[5px] flex-1 rounded-full transition " + (i <= step ? "bg-blue" : "bg-line")} />
+            <span key={s} className={"h-[5px] flex-1 rounded-full transition " + (i <= step ? "bg-blue-gradient" : "bg-line")} />
           ))}
         </div>
         <div aria-live="polite">
-          <h1 className="mt-7 text-[clamp(1.7rem,8.1vw,2.0625rem)] leading-[1.12] font-extrabold tracking-[-.045em]">{TITLES[step]}</h1>
+          <h1 className="mt-6 text-[clamp(1.65rem,7.4vw,2.1rem)] leading-[1.12] font-extrabold tracking-[-.04em] text-balance">{TITLES[step]}</h1>
           <p className="mt-2.5 text-[15px] leading-relaxed text-steel">{LEADS[step]}</p>
         </div>
         <div key={step} className="pop-in mt-6 space-y-4">
           {step === 0 && (
             <>
-              <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+              <div className="grid min-w-0 gap-4 sm:grid-cols-2">
                 <Field label="First name">
                   <span className="relative block">
                     <UserIcon className={fieldIcon} size={20} />
@@ -525,17 +534,16 @@ export function OnboardingForm({ userId, screening }: { userId: string; screenin
           </p>
         )}
         <div className="mt-auto pt-6">
-          <Button className="min-h-[54px] w-full bg-linear-to-br from-[#4084ff] via-blue to-[#104ad9] text-base! font-extrabold!" onClick={nextStep} disabled={pending || uploading}>
+          <Button className={s.primary} onClick={nextStep} disabled={pending || uploading}>
             {pending ? "Submitting…" : step === STEPS.length - 1 ? "Submit my application" : "Continue"}
             {!pending && <ArrowRightIcon size={19} weight="bold" />}
           </Button>
-          <form className="mt-1 text-center lg:hidden" method="post" action="/auth/signout">
-            <button disabled={pending || uploading} className="min-h-11 text-sm font-bold text-steel">Sign out</button>
-          </form>
         </div>
       </div>
-    </div>
+    </main>
   );
+
+  return <AccessFrame signOut busy={pending || uploading}>{application}</AccessFrame>;
 }
 
 function Choice({
@@ -557,7 +565,7 @@ function Choice({
             key={o.v}
             aria-pressed={on}
             onClick={() => onToggle(o.v)}
-            className={`rounded-full px-4 py-2.5 text-sm font-semibold transition active:scale-95 ${on ? "bg-blue text-white shadow-soft" : "bg-white text-navy ring-1 ring-line hover:ring-blue"}`}
+            className={`min-h-11 rounded-full px-4 py-2.5 text-sm font-bold transition active:scale-95 ${on ? "bg-blue-gradient text-white shadow-soft" : "bg-white text-navy ring-1 ring-line hover:bg-ice hover:ring-blue"}`}
           >
             {o.l}
           </button>

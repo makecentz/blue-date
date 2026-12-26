@@ -8,6 +8,8 @@ import {
   LockKeyIcon,
 } from "@phosphor-icons/react/ssr";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { PublicArt } from "@/components/PublicArt";
+import s from "@/components/public-pages.module.css";
 import { CheckIcon, CoinIcon, btn } from "@/components/ui";
 import {
   COIN_ACTIONS,
@@ -87,34 +89,33 @@ export default async function PricingPage() {
     { Icon: CrownIcon, ...PLANS.vip_monthly, caption: "Browse privately", features: VIP_FEATURES },
   ];
   return (
-    <div className="min-h-dvh bg-mist">
-      <div className="hidden border-b border-line bg-white md:block">
-        <SiteHeader />
-      </div>
-      <main className="mx-auto max-w-6xl md:px-6 md:py-10 lg:py-16">
+    <div className={s.page}>
+      <div className="hidden md:block"><SiteHeader /></div>
+      <main className="mx-auto max-w-6xl md:px-6 md:pb-16">
         <MobileMembership member={member} />
         <div className="hidden md:block">
-          <header className="flex flex-wrap items-end justify-between gap-5">
-            <div>
-              <p className="mb-3 flex items-center gap-2 text-sm font-bold text-blue">
-                <ChatCircleDotsIcon weight="fill" size={21} /> Members chat with members
+          <header className="flex items-center justify-between gap-6 pt-12 pb-2 lg:pt-14">
+            <div className="min-w-0">
+              <p className={s.eyebrow}>
+                <ChatCircleDotsIcon weight="duotone" size={19} /> Memberships
               </p>
-              <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Choose your plan</h1>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-steel">
+              <h1 className={s.title + " mt-4"}>Choose your <span className={s.accent}>plan.</span></h1>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-steel lg:text-lg">
                 Start free. Upgrade to chat, see who’s interested, refine your search or browse privately. Both people in a match need Deluxe or VIP to chat.
               </p>
+              <Link href="#coins" className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-blue hover:underline">
+                See coin packs <ArrowDownIcon size={17} weight="bold" />
+              </Link>
             </div>
-            <Link href="#coins" className={btn.ghost + " gap-2 !px-1"}>
-              See coin packs <ArrowDownIcon size={18} />
-            </Link>
+            <PublicArt />
           </header>
           {preview && (
-            <p role="status" className="mt-5 rounded-2xl bg-ice px-4 py-3 text-sm font-semibold text-navy">
+            <p role="status" className="mt-4 rounded-2xl border border-blue/15 bg-white/75 px-5 py-3 text-sm font-semibold text-navy">
               Billing is unavailable in this preview.
             </p>
           )}
           {testMode && !preview && (
-            <p role="status" className="mt-5 rounded-2xl bg-ice px-4 py-3 text-sm font-semibold text-navy">
+            <p role="status" className="mt-4 rounded-2xl border border-blue/15 bg-white/75 px-5 py-3 text-sm font-semibold text-navy">
               Stripe test mode is active. Use test payment details only.
             </p>
           )}
@@ -126,7 +127,7 @@ export default async function PricingPage() {
               </Link>
             </p>
           )}
-          <section aria-label="Memberships" className="mt-8 grid gap-5 md:grid-cols-3">
+          <section aria-label="Memberships" className="mt-7 grid gap-3 md:grid-cols-3 lg:gap-5">
             {plans.map(({ name, Icon, price, period, features, caption }) => {
               const accent = name === "Deluxe";
               const current = approved && name.toLowerCase() === profile.tier;
@@ -134,17 +135,16 @@ export default async function PricingPage() {
                 <article
                   key={name}
                   className={
-                    "flex min-w-0 flex-col rounded-3xl border p-6 md:p-4 lg:p-7 " +
-                    (accent ? "border-navy bg-navy text-white shadow-card" : "border-line bg-white")
+                    "flex min-w-0 flex-col p-4 lg:p-7 " +
+                    (accent ? "rounded-[1.85rem] bg-[radial-gradient(ellipse_at_100%_0%,#4088ff,transparent_42%),linear-gradient(150deg,#1858e9,#0b2c77)] text-white shadow-[0_24px_55px_-24px_#1256d96b]" : s.surface)
                   }
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="flex items-center gap-2 text-xl font-extrabold">
-                      <Icon
-                        weight="fill"
-                        size={24}
-                        className={name === "VIP" ? "text-amber" : accent ? "text-sky" : "text-blue"}
-                      />{" "}
+                    <h2 className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight lg:text-2xl">
+                      <span className={"grid size-11 shrink-0 place-items-center rounded-[15px] " +
+                        (name === "VIP" ? "bg-amber-50 text-amber-600" : accent ? "bg-white/15 text-white" : "bg-ice text-blue")}>
+                        <Icon weight="fill" size={24} />
+                      </span>
                       {name}
                     </h2>
                     {current && (
@@ -157,9 +157,9 @@ export default async function PricingPage() {
                       </span>
                     )}
                   </div>
-                  <p className={"mt-2 text-sm " + (accent ? "text-white/80" : "text-steel")}>{caption}</p>
-                  <p className="my-6 flex flex-wrap items-baseline gap-2">
-                    <span className="text-4xl font-extrabold tracking-tight">{price}</span>
+                  <p className={"mt-4 min-h-10 text-sm font-medium " + (accent ? "text-white/95" : "text-steel")}>{caption}</p>
+                  <p className="mt-3 mb-6 flex flex-wrap items-baseline gap-2">
+                    <span className="text-4xl font-extrabold tracking-[-.045em] lg:text-[2.75rem]">{price}</span>
                     <span className="text-sm">{period}</span>
                   </p>
                   <ul
@@ -170,7 +170,7 @@ export default async function PricingPage() {
                   >
                     {features.map((feature) => (
                       <li key={feature} className="flex items-start gap-2.5">
-                        <CheckIcon className={"mt-1 size-4 shrink-0 " + (accent ? "text-sky" : "text-blue")} />
+                        <CheckIcon className={"mt-1 size-4 shrink-0 " + (accent ? "text-cyan-100" : "text-blue")} />
                         {feature}
                       </li>
                     ))}
@@ -219,7 +219,7 @@ export default async function PricingPage() {
           <div className="hidden md:block">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="text-3xl font-extrabold tracking-tight">Coin packs</h2>
+                <h2 className="text-4xl font-extrabold tracking-[-.04em]">Coin <span className={s.accent}>packs</span></h2>
                 <p className="mt-2 text-steel">
                   One-time purchases for individual extras. Coins have no cash value.
                 </p>
@@ -236,7 +236,7 @@ export default async function PricingPage() {
                 return (
                   <article
                     key={k}
-                    className="flex flex-col justify-between gap-5 rounded-3xl border border-line bg-white p-5 lg:p-6"
+                    className={s.surface + " flex flex-col justify-between gap-5 p-5 lg:p-6"}
                   >
                     <div>
                       <h3 className="flex flex-wrap items-center gap-2 text-xl font-extrabold">
@@ -257,7 +257,7 @@ export default async function PricingPage() {
                 );
               })}
             </div>
-            <div className="mt-6 grid items-start gap-6 rounded-3xl border border-line bg-white p-6 lg:grid-cols-[1fr_2fr] lg:p-8">
+            <div className={s.surface + " mt-6 grid items-start gap-6 p-6 lg:grid-cols-[1fr_2fr] lg:p-8"}>
               <div>
                 <h3 className="text-xl font-extrabold">Using your coins</h3>
                 <p className="mt-2 text-sm leading-relaxed text-steel">
@@ -268,7 +268,7 @@ export default async function PricingPage() {
                 {COIN_ACTIONS.filter((a) => String(a.key) !== "priority_verification").map((a) => (
                   <li key={a.key} className="flex items-center justify-between gap-3 py-3 text-sm">
                     <span>{a.label}</span>
-                    <span className="flex shrink-0 items-center gap-2 font-bold">
+                    <span className="flex shrink-0 items-center gap-2 rounded-full bg-amber-50 px-3 py-1.5 font-bold">
                       <CoinIcon className="size-4" />
                       {a.cost}
                     </span>
