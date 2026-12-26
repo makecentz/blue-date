@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { LockKeyIcon, CreditCardIcon, ListIcon, UserCheckIcon, XIcon } from "@phosphor-icons/react/ssr";
 import { Logo } from "./ui";
 
@@ -9,11 +10,12 @@ const links = [
   ["Creators", "/creators"],
 ] as const;
 
-export function SiteHeader({ light = false }: { light?: boolean }) {
+export function SiteHeader({ light = false, tour }: { light?: boolean; tour?: ReactNode }) {
   return (
     <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-4 sm:px-8 sm:py-5 lg:px-12">
       <Logo light={light} />
-      <nav aria-label="Main" className="hidden items-center gap-6 text-sm font-semibold md:flex lg:gap-10">
+      <nav aria-label="Main" className={`hidden items-center gap-6 text-sm font-semibold ${tour ? "lg:flex xl:gap-8" : "md:flex lg:gap-10"}`}>
+        {tour}
         {links.map(([title, href]) => (
           <Link
             key={href}
@@ -47,7 +49,8 @@ export function SiteHeader({ light = false }: { light?: boolean }) {
           popoverTarget="site-menu"
           aria-label="Open navigation"
           className={
-            "grid size-10 place-items-center rounded-full md:hidden " +
+            "grid size-10 place-items-center rounded-full " +
+            (tour ? "lg:hidden " : "md:hidden ") +
             (light ? "text-white hover:bg-white/10" : "hover:bg-ice")
           }
         >
@@ -57,7 +60,7 @@ export function SiteHeader({ light = false }: { light?: boolean }) {
           popover="auto"
           id="site-menu"
           aria-label="Mobile menu"
-          className="fixed inset-auto top-3 right-3 m-0 w-[min(20rem,calc(100%-1.5rem))] rounded-3xl border border-line bg-white p-3 text-ink shadow-card backdrop:bg-black/20 md:hidden"
+          className={`fixed inset-auto top-3 right-3 m-0 w-[min(20rem,calc(100%-1.5rem))] rounded-3xl border border-line bg-white p-3 text-ink shadow-card backdrop:bg-black/20 ${tour ? "lg:hidden" : "md:hidden"}`}
         >
           <div className="flex items-center justify-between px-3">
             <Logo />
@@ -70,6 +73,7 @@ export function SiteHeader({ light = false }: { light?: boolean }) {
               <XIcon size={20} />
             </button>
           </div>
+          {tour && <a className="block rounded-xl px-3 py-3 text-sm font-bold text-blue hover:bg-mist" href="#app-tour">App tour</a>}
           {[...links, ["Get support", "/support"], ["Join free", "/login?mode=signup"]].map(([title, href]) => (
             <a
               key={href}
