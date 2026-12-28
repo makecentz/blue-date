@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRightIcon, CaretLeftIcon, ClockCountdownIcon, EnvelopeOpenIcon, EnvelopeSimpleIcon, LockKeyIcon, HeartIcon } from "@phosphor-icons/react";
 import { requestEmail } from "./actions";
+import { ReviewerSignIn } from "./ReviewerSignIn";
 import { createClient as createSessionClient } from "@/lib/supabase/client";
 import { Button, inputCls } from "@/components/ui";
 import s from "@/components/auth/access.module.css";
@@ -13,6 +14,7 @@ export function LoginForm({ signup = false, expired = false, next }: { signup?: 
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [betaCode, setBetaCode] = useState(false);
+  const [reviewer, setReviewer] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [codeLength, setCodeLength] = useState(0);
@@ -77,6 +79,10 @@ export function LoginForm({ signup = false, expired = false, next }: { signup?: 
     setError(null);
     try {
       const result = await requestEmail(address);
+      if (result === "reviewer") {
+        setReviewer(true);
+        return;
+      }
       if (result !== "default") {
         if (typeof result === "string") setError(result);
         else {
@@ -122,6 +128,8 @@ export function LoginForm({ signup = false, expired = false, next }: { signup?: 
       setBusy(false);
     }
   }
+
+  if (reviewer) return <ReviewerSignIn email={email} next={next} onBack={() => setReviewer(false)} />;
 
   if (sent || betaCode) {
     return (

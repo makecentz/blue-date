@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { reviewerAccount } from "@/lib/reviewer";
 import { createClient } from "@/lib/supabase/server";
 
 export type Profile = {
@@ -78,7 +79,8 @@ export async function getStaffSession() {
   if (user && isStaffOwner(user)) {
     return { staff: { id: user.id, staff_role: "owner" }, needsMfa: false };
   }
-  if (!profile?.is_admin || profile.status !== "approved") {
+  // The app store review account never gets staff pages, even if its profile is changed later.
+  if (!profile?.is_admin || profile.id === reviewerAccount()?.id || profile.status !== "approved") {
     return { staff: null, needsMfa: false };
   }
   const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
