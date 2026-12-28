@@ -5,8 +5,9 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Blue Date",
     short_name: "Blue Date",
     description: "Dating for blue collar pros and the people who value them.",
+    // Keep the installed PWA identity stable as the entry screen changes.
     id: "/discover",
-    start_url: "/discover",
+    start_url: "/home",
     scope: "/",
     shortcuts: [
       { name: "Messages", url: "/matches" },
@@ -15,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     display: "standalone",
     background_color: "#f5f8ff",
-    theme_color: "#1e5eff",
+    theme_color: "#f5f8ff",
     icons: [
       { src: "/brand/blue-date-app.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

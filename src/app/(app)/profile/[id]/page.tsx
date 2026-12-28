@@ -30,7 +30,7 @@ async function vote(target: string, question: string[], form: FormData) {
   revalidatePath("/profile/" + target);
 }
 
-const panel = "min-w-0 rounded-3xl border border-line bg-white p-5 sm:p-6";
+const panel = "min-w-0 rounded-[27px] border border-line bg-white p-5 shadow-card sm:p-6";
 const heading = "mb-3 text-lg font-extrabold tracking-tight";
 
 export default async function ProfilePage(props: PageProps<"/profile/[id]">) {
@@ -164,9 +164,9 @@ export default async function ProfilePage(props: PageProps<"/profile/[id]">) {
             />
           </div>
           <div className="min-w-0 break-words max-lg:flex max-lg:flex-col max-lg:gap-5 lg:space-y-5">
-            <section className={panel}>
+            <section className={panel + " member-wash"}>
               <div className="mb-3 hidden lg:flex items-start justify-between gap-2">
-                <h1 className="min-w-0 text-3xl font-extrabold tracking-tight">
+                <h1 className="min-w-0 text-4xl font-extrabold tracking-[-.045em]">
                   {p.display_name}, {p.age}
                 </h1>
                 {!self && <Favorite id={id} initial={!!fav} />}

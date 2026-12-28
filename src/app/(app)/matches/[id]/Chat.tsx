@@ -529,7 +529,7 @@ export function Chat({
         <div
           ref={scroller}
           role="log"
-          className="min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain bg-white px-4 py-3 @2xl:px-5"
+          className="min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain bg-linear-to-b from-mist to-ice/75 px-4 py-3 @2xl:px-5"
         >
           {results ? (
             <p className="text-center text-xs text-steel">
@@ -589,7 +589,7 @@ export function Chat({
                 )}
                 <div className={`flex items-end gap-1 ${mine ? "flex-row-reverse" : ""}`}>
                   <div
-                    className={`min-w-0 max-w-[80%] rounded-[22px] px-4 py-2.5 text-[15px] leading-snug ${mine ? "rounded-br-sm bg-blue text-white" : "rounded-bl-sm bg-ice text-ink"}`}
+                    className={`min-w-0 max-w-[80%] rounded-[22px] px-4 py-2.5 text-[15px] leading-snug ${mine ? "rounded-br-sm bg-blue-gradient text-white shadow-[0_4px_12px_-6px_#144ccc5c]" : "rounded-bl-sm bg-white text-ink shadow-[0_3px_12px_-6px_#0d408a38]"}`}
                   >
                     {m.reply_to && (
                       <p className="mb-1 truncate border-l-2 pl-2 text-xs opacity-80">
@@ -755,7 +755,7 @@ export function Chat({
               aria-expanded={tool === "media"} onClick={toggleMedia}>
               {tool === "media" ? <XIcon size={20} /> : <PlusIcon size={20} weight="bold" />}
             </button>
-            <div className="flex min-h-12 min-w-0 flex-1 items-center rounded-[18px] border border-line pl-4 focus-within:ring-2 focus-within:ring-blue">
+            <div className="flex min-h-12 min-w-0 flex-1 items-center rounded-[26px] border border-line bg-mist pl-4 focus-within:ring-2 focus-within:ring-blue">
               <input ref={input} readOnly={pending} enterKeyHint="send" autoComplete="off"
                 className="min-w-0 flex-1 bg-transparent text-base outline-none" aria-label="Message"
                 maxLength={2000} placeholder="Message" value={text} onChange={(e) => type(e.target.value)} />
@@ -769,12 +769,12 @@ export function Chat({
             </div>
             {text.trim() ? (
               <button aria-label="Send" disabled={pending} onMouseDown={(e) => e.preventDefault()}
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-blue text-white shadow-soft disabled:opacity-40">
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-blue-gradient text-white shadow-soft disabled:opacity-40">
                 <PaperPlaneRightIcon weight="fill" size={20} />
               </button>
             ) : (
               <button aria-label="Voice note options" type="button" disabled={pending} onClick={toggleMedia}
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-blue text-white shadow-soft disabled:opacity-40">
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-blue-gradient text-white shadow-soft disabled:opacity-40">
                 <MicrophoneIcon weight="fill" size={22} />
               </button>
             )}

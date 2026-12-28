@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MemberTitle } from "@/components/MemberTitle";
 import {
   CalendarBlankIcon,
   CaretRightIcon,
@@ -52,7 +53,7 @@ export default async function AccountPage(props: PageProps<"/account">) {
   return (
     <div className="@container space-y-3 sm:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[27px] font-extrabold tracking-tight sm:text-3xl">My profile</h1>
+        <MemberTitle group="profile">My <span className="text-blue">profile</span></MemberTitle>
         <Link href="/settings" className={roundLink} aria-label="Settings">
           <GearIcon size={21} />
         </Link>
@@ -69,8 +70,8 @@ export default async function AccountPage(props: PageProps<"/account">) {
       )}
       <div className="grid items-start gap-5 @3xl:grid-cols-[minmax(260px,.88fr)_1.4fr]">
         <div className="min-w-0 space-y-4">
-          <section className="text-center">
-            <div className="mx-auto size-[114px] rounded-full bg-linear-to-br from-sky via-blue to-blue-600 p-[3px] sm:size-36">
+          <section className="member-orbits rounded-[28px] border border-line p-4 pt-6 text-center shadow-card sm:p-6">
+            <div className="mx-auto size-[114px] rounded-full bg-linear-to-br from-sky via-blue to-blue-600 p-[3px] shadow-[0_12px_24px_-9px_#0b4eb85c] sm:size-36">
               <Photo src={me.photos[0]} name={me.display_name} className="size-full rounded-full border-[3px] border-white" />
             </div>
             <h2 className="mt-2 text-2xl font-extrabold tracking-tight [overflow-wrap:anywhere]">

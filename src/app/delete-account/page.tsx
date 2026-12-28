@@ -21,7 +21,7 @@ export default async function DeleteAccount({ searchParams }: PageProps<"/delete
     );
   return (
     <TextPage title="Delete my account">
-      <p>This permanently deletes your Blue Date account. It can’t be undone.</p>
+      <p className="font-bold text-red-800">This permanently deletes your Blue Date account. It can’t be undone.</p>
       <ul>
         <li>Your profile, photos, videos, trade proof and ID check are deleted.</li>
         <li>Your matches, likes, date plans and all messages are deleted, including for the people you matched with.</li>

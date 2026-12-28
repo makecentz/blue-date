@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { Logo } from "@/components/ui";
+import { Workspace } from "@/components/Workspace";
+import Link from "next/link";
 import { getSession } from "@/lib/session";
 import { siteUrl } from "@/lib/stripe";
 
@@ -29,12 +30,12 @@ export default async function CreatorDashboard() {
   const link = `${siteUrl()}/r/${creator.code}`;
 
   return (
-    <div className="min-h-dvh bg-mist">
-      <div className="mx-auto max-w-3xl px-5 py-6">
-        <Logo />
-        <h1 className="mt-6 text-3xl font-extrabold">Hey {creator.name}</h1>
-        <p className="text-steel">You earn {Math.round(Number(creator.commission_rate) * 100)}% for {creator.commission_months} months on every member you bring in.</p>
-        <div className="bg-blue-gradient mt-6 rounded-[var(--radius-card)] p-6 text-white shadow-card">
+    <Workspace actions={<Link href="/creators">Creator partners</Link>}>
+      <main className="mx-auto max-w-4xl py-8 sm:py-12">
+        <p className="text-xs font-extrabold tracking-widest text-blue uppercase">Creator dashboard</p>
+        <h1 className="mt-3 text-3xl font-extrabold sm:text-[2.65rem]">Hey, <span className="text-blue">{creator.name}</span></h1>
+        <p className="mt-2 text-steel">You earn {Math.round(Number(creator.commission_rate) * 100)}% for {creator.commission_months} months on every member you bring in.</p>
+        <div className="blue-orbits mt-6 rounded-[var(--radius-card)] p-6 text-white shadow-card">
           <p className="text-sm text-white/80">Your link</p>
           <p className="mt-1 break-all text-xl font-extrabold">{link}</p>
         </div>
@@ -42,7 +43,7 @@ export default async function CreatorDashboard() {
           {stats.map((s) => (
             <div key={s.label} className="rounded-3xl bg-white p-4 shadow-soft">
               <p className="text-xs font-semibold text-steel">{s.label}</p>
-              <p className="mt-1 text-2xl font-extrabold">{s.value}</p>
+              <p className="mt-1 text-xl font-extrabold sm:text-2xl">{s.value}</p>
             </div>
           ))}
         </div>
@@ -61,7 +62,7 @@ export default async function CreatorDashboard() {
             </ul>
           )}
         </div>
-      </div>
-    </div>
+      </main>
+    </Workspace>
   );
 }

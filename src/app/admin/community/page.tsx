@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Workspace } from "@/components/Workspace";
 import { notFound } from "next/navigation";
 import { getStaffSession } from "@/lib/session";
 import { nowMs } from "@/lib/plans";
@@ -41,12 +42,10 @@ export default async function CommunityAdmin() {
   const report = metrics.data as Metrics;
   const unavailable = metrics.error || events.error || settings.error || holds.error;
   return (
-    <main className="mx-auto min-h-dvh max-w-6xl space-y-6 px-4 py-8 sm:px-7">
-      <Link href="/admin" className="text-sm font-bold text-blue hover:underline">
-        Back to administration
-      </Link>
+    <Workspace actions={<Link href="/admin">Back to administration</Link>}>
+    <main className="mx-auto max-w-6xl space-y-6 py-8">
       <header>
-        <h1 className="text-3xl font-extrabold tracking-tight">Community</h1>
+        <h1 className="text-3xl font-extrabold sm:text-[2.65rem]">Community</h1>
         <p className="mt-1 text-steel">Member activity, city launches and local events</p>
       </header>
       {unavailable ? (
@@ -127,5 +126,6 @@ export default async function CommunityAdmin() {
         </>
       )}
     </main>
+    </Workspace>
   );
 }

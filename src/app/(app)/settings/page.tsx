@@ -1,6 +1,7 @@
 import { publicPushKey } from "./push-config";
 import { BackgroundPush } from "./BackgroundPush";
 import Link from "next/link";
+import { MemberTitle } from "@/components/MemberTitle";
 import { BellIcon, CaretRightIcon, CrownSimpleIcon, DeviceMobileIcon, EyeSlashIcon, LifebuoyIcon, MoonIcon, ShieldCheckIcon, SignOutIcon, SlidersHorizontalIcon } from "@phosphor-icons/react/ssr";
 import { createServiceClient } from "@/lib/supabase/server";
 import { requireMember } from "@/lib/session";
@@ -38,7 +39,7 @@ export default async function Settings() {
   return (
     <div className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Settings</h1>
+        <MemberTitle group="privacy">Settings</MemberTitle>
         <form action="/auth/signout" method="post">
           <button className="flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-bold">
             <SignOutIcon size={17} /> Sign out
@@ -47,8 +48,8 @@ export default async function Settings() {
       </header>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(18rem,0.9fr)_minmax(0,1.25fr)]">
         <div className="min-w-0 space-y-5">
-          <Link href="/account" className={list + " flex items-center gap-3 divide-none py-4"}>
-            <Photo name={profile.display_name} src={profile.photos[0]} className="size-12 shrink-0 rounded-full" />
+          <Link href="/account" className={list + " member-wash flex items-center gap-4 divide-none py-5"}>
+            <Photo name={profile.display_name} src={profile.photos[0]} className="size-14 shrink-0 rounded-full ring-[3px] ring-ice" />
             <div className="min-w-0 grow">
               <p className="truncate font-extrabold">{profile.display_name}</p>
               <p className="mt-0.5 text-sm text-steel">My profile · {profile.tier === "vip" ? "VIP" : profile.tier === "deluxe" ? "Deluxe" : "Free"}</p>

@@ -1,17 +1,17 @@
 import Link from "next/link";
-import { ShieldIcon, btn } from "@/components/ui";
+import { ArrowRightIcon, ShieldCheckIcon } from "@phosphor-icons/react/ssr";
+import { AccessCard } from "@/components/auth/AccessFrame";
+import s from "@/components/auth/access.module.css";
 
 export const metadata = { title: "ID check submitted" };
 
 export default function VerifyDone() {
   return (
-    <div className="bg-blue-gradient grid min-h-dvh place-items-center px-5 text-center text-white">
-      <div className="max-w-sm">
-        <span className="pop-in mx-auto grid size-24 place-items-center rounded-full bg-white text-blue shadow-card"><ShieldIcon className="size-12" /></span>
-        <h1 className="mt-6 text-3xl font-extrabold">Thanks! Your ID check is in.</h1>
-        <p className="mt-3 text-white/80">Most checks finish in a few minutes. Your ID Verified badge shows up as soon as it passes.</p>
-        <Link href="/pending" className={`${btn.white} mt-8`}>Continue</Link>
-      </div>
-    </div>
+    <AccessCard>
+      <span className={s.eyebrow}><ShieldCheckIcon weight="duotone" size={19} /> Identity check</span>
+      <h1 className={s.title}>Thanks! Your ID check <span>is in.</span></h1>
+      <p className="mt-4 leading-relaxed text-steel">Most checks finish in a few minutes. Your ID Verified badge shows up as soon as it passes.</p>
+      <Link href="/pending" className={s.primary + " mt-7"}>Continue <ArrowRightIcon weight="bold" /></Link>
+    </AccessCard>
   );
 }

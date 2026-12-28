@@ -2,6 +2,7 @@ import { nowMs } from "@/lib/plans";
 import { loadAnalytics } from "./insights";
 import { Analytics } from "./Analytics";
 import Link from "next/link";
+import { Workspace } from "@/components/Workspace";
 import { notFound } from "next/navigation";
 import { getStaffSession } from "@/lib/session";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -68,13 +69,15 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
       ? "Stripe test mode"
       : "Stripe live mode";
   return (
-    <main className="mx-auto min-h-dvh max-w-6xl space-y-6 px-4 py-8 sm:px-7">
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-bold text-blue">
+    <Workspace actions={
+      <>
         <Link href="/admin">Back to administration</Link>
         <Link href="/admin/community">Community and events</Link>
-      </div>
+      </>
+    }>
+    <main className="mx-auto max-w-6xl space-y-6 py-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold tracking-tight">Business overview</h1>
+        <h1 className="text-3xl font-extrabold sm:text-[2.65rem]">Business <span className="text-blue">overview</span></h1>
         <span className="rounded-full bg-ice px-3 py-2 text-sm font-bold text-blue">{mode}</span>
       </header>
       {metrics.error || home.error || history.error ? (
@@ -198,5 +201,6 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
         </>
       )}
     </main>
+    </Workspace>
   );
 }

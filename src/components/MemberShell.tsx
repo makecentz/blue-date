@@ -24,8 +24,10 @@ import {
   UserCircleIcon,
   MapPinIcon,
   QuestionIcon,
+  CaretRightIcon,
 } from "@phosphor-icons/react";
 import { Photo, CoinIcon, Logo } from "./ui";
+import s from "./member.module.css";
 import { NotificationsBell } from "./NotificationsBell";
 import { checkIn } from "@/app/(app)/preferences";
 
@@ -93,101 +95,84 @@ export function MemberShell({
     setDark(!dark);
     localStorage.setItem("blue-date-theme", dark ? "light" : "dark");
   };
-  const active = (href: string) => path === href || path.startsWith(href + "/")
-    || (href === "/account" && path.startsWith("/settings"));
+  const active = (href: string) => path === href || path.startsWith(href + "/");
   const detail = path.startsWith("/profile/") || path.startsWith("/settings/");
+  const compact = !["/home", "/account", "/settings", "/plans", "/notifications", "/events"].includes(path);
   const links = (
     <>
-      <Link href="/account" className="mb-5 flex items-center gap-3 px-2">
-        <Photo src={m.photo} name={m.name} className="size-12 shrink-0 rounded-full" />
+      <Link href="/account" className={s.identity} onClick={() => menu.current?.close()}>
+        <Photo src={m.photo} name={m.name} className="size-11 shrink-0 rounded-full" />
         <div className="min-w-0">
-          <div className="truncate font-extrabold">{m.name}</div>
-          <div className="mt-0.5 truncate text-xs font-medium text-steel">
-            {m.city}, {m.state}
-          </div>
+          <div className="truncate text-sm font-extrabold">{m.name}</div>
+          <div className="mt-1 truncate text-xs font-bold text-blue">View profile</div>
         </div>
+        <CaretRightIcon size={15} weight="bold" aria-hidden />
       </Link>
       {items.map(([href, label, Icon]) => (
-        <div key={href} className={href === "/events" || href === "/account" ? "mt-3 border-t border-line pt-3" : ""}>
-          <Link
-            href={href}
-            onClick={() => menu.current?.close()}
+        <div key={href}>
+          {href === "/events" && <p className={s.group}>Explore</p>}
+          {href === "/account" && <p className={s.group}>Account</p>}
+          <Link href={href} onClick={() => menu.current?.close()}
             aria-current={active(href) ? "page" : undefined}
-            className={
-              "flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-[14px] font-semibold transition max-lg:min-h-12 " +
-              (active(href) ? "bg-ice font-extrabold text-blue" : "text-steel hover:bg-mist hover:text-ink")
-            }
-          >
-            <Icon size={21} weight={active(href) ? "fill" : "regular"} />
+            className={s.railItem}>
+            <Icon size={21} weight={active(href) ? "fill" : "regular"} aria-hidden />
             {label}
           </Link>
         </div>
       ))}
       <form action="/auth/signout" method="post">
-        <button className="flex w-full items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-steel hover:bg-mist max-lg:min-h-12">
-          <SignOutIcon size={21} />
-          Sign out
-        </button>
+        <button className={s.railItem}><SignOutIcon size={21} aria-hidden />Sign out</button>
       </form>
     </>
   );
   return (
-    <div className="member min-h-dvh bg-mist text-ink" data-theme={dark ? "dark" : "light"} data-home={path === "/home" || undefined}>
-      <header className={"sticky top-0 z-30 border-b border-line bg-white max-lg:pt-[env(safe-area-inset-top)] " + (path === "/home" ? "" : "max-lg:hidden")}>
-        <div className="mx-auto flex h-16 max-w-[1480px] items-center gap-1 px-2 sm:gap-6 sm:px-7 lg:h-[72px]">
-          <button className="grid size-11 shrink-0 place-items-center lg:hidden" aria-label="Open navigation" onClick={() => menu.current?.showModal()}>
-            <ListIcon size={24} />
+    <div className={`member min-h-dvh text-ink ${s.shell}`} data-theme={dark ? "dark" : "light"}
+      data-home={path === "/home" || undefined} data-compact={compact || undefined}>
+      <a href="#member-content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-white focus:px-5 focus:py-3">
+        Skip to content
+      </a>
+      <header className={s.mast}>
+        <div className={s.toolbar}>
+          <button className={s.menuButton} aria-label="Open navigation" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
+            <ListIcon size={23} weight="bold" />
           </button>
-          <Logo light={dark} className="mr-auto lg:mr-0 lg:w-[214px]" />
-          <Link
-            href="/account/edit"
-            className="mr-auto hidden items-center gap-2 text-sm font-semibold text-steel hover:text-blue lg:flex"
-          >
+          <Logo href="/home" light={dark} className={s.brand} />
+          <Link href="/account/edit" className={s.place} aria-label={"Edit location, " + m.city + ", " + m.state}>
             <MapPinIcon size={18} weight="fill" />
-            {m.city}, {m.state}
+            <span className="truncate">{m.city}, {m.state}</span>
           </Link>
-          <Link
-            href="/pricing"
-            className="hidden items-center gap-2 rounded-full bg-ice px-4 py-2 text-sm font-bold text-blue sm:flex"
-          >
+          <Link href="/pricing" className={s.tier}>
             <CrownSimpleIcon weight="fill" size={18} />
             {m.tier === "free" ? "Upgrade" : m.tier.toUpperCase()}
           </Link>
-          <Link
-            href="/pricing#coins"
-            aria-label={m.coins + " coins, shop"}
-            className="flex items-center justify-center gap-1.5 text-sm font-bold max-lg:min-h-11 max-lg:min-w-11"
-          >
-            <CoinIcon />
-            {m.coins}
+          <Link href="/pricing#coins" aria-label={m.coins + " coins, shop"} className={s.coins}>
+            <CoinIcon className="size-5 shrink-0" />
+            <span className="truncate">{m.coins}</span>
           </Link>
-          <button
-            className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-ice max-lg:size-11"
-            aria-label={dark ? "Day mode" : "Night mode"}
-            onClick={toggle}
-          >
+          <button className={s.theme} aria-label={dark ? "Day mode" : "Night mode"} onClick={toggle}>
             {dark ? <SunIcon size={21} /> : <MoonIcon size={21} />}
           </button>
           <NotificationsBell />
-          <Link href="/account" className="hidden sm:block" aria-label="Open my profile">
-            <Photo src={m.photo} name={m.name} className="size-10 rounded-full ring-2 ring-line" />
+          <Link href="/account" className="hidden rounded-full sm:block" aria-label="Open my profile">
+            <Photo src={m.photo} name={m.name} className="size-10 rounded-full ring-2 ring-ice" />
           </Link>
         </div>
       </header>
-      <div className="member-page mx-auto grid max-w-[1480px] grid-cols-[minmax(0,1fr)] lg:grid-cols-[250px_minmax(0,1fr)]">
-        <aside className="sticky top-[73px] hidden h-[calc(100dvh-73px)] overflow-y-auto border-r border-line bg-white px-5 py-7 lg:block">
+      <div className={`member-page mx-auto grid grid-cols-[minmax(0,1fr)] ${s.page}`}>
+        <aside className={s.rail}>
           <nav aria-label="Member pages">{links}</nav>
         </aside>
-        <main className="min-w-0 px-4 pt-5 pb-28 sm:px-7 sm:pt-8 lg:pb-12 xl:px-10">
+        <main id="member-content" tabIndex={-1} className="min-w-0 px-4 pt-5 pb-28 outline-none sm:px-7 sm:pt-7 lg:p-0 lg:pb-9">
           <MemberTheme.Provider value={{ dark, toggle }}>{children}</MemberTheme.Provider>
         </main>
       </div>
       <dialog
         ref={menu}
-        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-dvh w-72 overflow-y-auto overscroll-contain bg-white p-5 pt-[max(20px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] pl-[max(20px,env(safe-area-inset-left))] text-ink backdrop:bg-black/40"
+        aria-label="Member navigation"
+        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-dvh w-72 rounded-r-[1.75rem] overflow-y-auto overscroll-contain bg-white p-5 pt-[max(20px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] pl-[max(20px,env(safe-area-inset-left))] text-ink backdrop:bg-black/40"
       >
-        <div className="mb-7 flex items-center justify-between">
-          <Logo light={dark} />
+        <div className="mb-4 flex items-center justify-between">
+          <Logo href="/home" light={dark} />
           <button className="grid size-11 place-items-center" aria-label="Close navigation" onClick={() => menu.current?.close()}>
             <XIcon size={22} />
           </button>
@@ -196,28 +181,31 @@ export function MemberShell({
       </dialog>
       {!detail && <nav
         aria-label="Member shortcuts"
-        className="fixed inset-x-0 bottom-0 z-30 flex shrink-0 border-t border-line bg-white px-1 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_rgb(15_47_117/0.06)] lg:hidden"
+        className={s.dock}
       >
-        {shortcuts.map(([href, label, Icon]) => (
+        {shortcuts.map(([href, label, Icon]) => {
+          const selected = active(href) || (href === "/account" && active("/settings"));
+          return (
           <Link
             key={href}
             href={href}
-            aria-current={active(href) ? "page" : undefined}
+            aria-current={selected ? "page" : undefined}
             className={
               "flex min-h-12 flex-1 flex-col items-center gap-1 rounded-xl py-1 text-[11px] leading-4 transition-colors active:text-blue " +
-              (active(href) ? "font-extrabold text-blue" : "font-semibold text-steel")
+              (selected ? "font-extrabold text-blue" : "font-semibold text-steel")
             }
           >
             {href === "/discover" ? (
               <span className="bg-blue-gradient -mt-7 grid size-[54px] place-items-center rounded-full border-[3px] border-white text-white shadow-[0_7px_18px_-5px_rgb(30_94_255/0.55)]">
-                <Icon size={27} className="-rotate-12" weight={active(href) ? "fill" : "bold"} aria-hidden />
+                <Icon size={27} className="-rotate-12" weight={selected ? "fill" : "bold"} aria-hidden />
               </span>
             ) : (
-              <Icon size={23} className="h-6" weight={active(href) ? "fill" : "regular"} aria-hidden />
+              <Icon size={23} className="h-6" weight={selected ? "fill" : "regular"} aria-hidden />
             )}
             {label}
           </Link>
-        ))}
+          );
+        })}
       </nav>}
     </div>
   );

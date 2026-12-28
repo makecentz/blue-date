@@ -22,7 +22,7 @@ type Props = {
 };
 
 const noEvents = () => () => {};
-const chip = "rounded-full border border-line bg-white px-3 py-2 text-sm font-bold hover:border-blue aria-pressed:bg-blue aria-pressed:text-white";
+const chip = "member-choice rounded-full border border-line bg-white px-3 py-2 text-sm font-bold hover:border-blue aria-pressed:bg-blue aria-pressed:text-white";
 const circle = "grid size-11 place-items-center rounded-full border border-line bg-white hover:border-blue";
 const label = (day: string, format: Intl.DateTimeFormatOptions) =>
   new Date(day + "T12:00").toLocaleDateString("en-US", format);

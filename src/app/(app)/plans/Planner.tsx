@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { MemberTitle } from "@/components/MemberTitle";
 import { ArrowRightIcon, CalendarHeartIcon, CaretLeftIcon, ChatTextIcon, CheckCircleIcon, MapPinIcon, PlusIcon } from "@phosphor-icons/react";
 import { Photo } from "@/components/ui";
 import { ChatLocked } from "@/components/ChatLocked";
@@ -167,7 +168,7 @@ export function Planner({ matches, plans, me, photo, now, initialMatch, invitesO
     </section>
   );
   if (person && canInvite && !waiting.has(target) && chatLock(person.display_name, person.access)) return (
-    <div id="new-plan" className="mx-auto max-w-xl space-y-4">
+    <div id="new-plan" className="mx-auto max-w-xl scroll-mt-[env(safe-area-inset-top)] space-y-4 lg:scroll-mt-28">
       <button className={quiet} onClick={() => choose("")}><CaretLeftIcon /> Back to plans</button>
       <h1 className="text-xl font-extrabold tracking-tight">Plan a date with {person.display_name}</h1>
       <p className="text-sm text-steel">Date invitations are part of member chat.</p>
@@ -175,7 +176,7 @@ export function Planner({ matches, plans, me, photo, now, initialMatch, invitesO
     </div>
   );
   if (person && canInvite && !waiting.has(target)) return (
-    <div id="new-plan">
+    <div id="new-plan" className="scroll-mt-[env(safe-area-inset-top)] lg:scroll-mt-28">
       <Invitation key={target} match={person} photo={photo} back={() => choose("")}
         sent={() => { choose(""); setNotice("Invitation sent. Your match can respond in Plans."); setTab("Invites"); }} />
     </div>
@@ -189,15 +190,15 @@ export function Planner({ matches, plans, me, photo, now, initialMatch, invitesO
   return (
     <div className="space-y-5">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Your plans</h1>
-        {canInvite && <button className="grid size-11 place-items-center rounded-full border border-line bg-white hover:border-blue" aria-label="Plan a date" onClick={start}><PlusIcon size={22} /></button>}
+        <MemberTitle group="dates">Your plans</MemberTitle>
+        {canInvite && <button className="bd-action grid size-12 place-items-center rounded-full text-white" aria-label="Plan a date" onClick={start}><PlusIcon size={22} /></button>}
       </header>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
-          <div className="grid grid-cols-3 rounded-[20px] bg-ice p-1">
+          <div className="member-tabs grid-cols-3">
             {(Object.keys(tabs) as (keyof typeof tabs)[]).map((name) => (
               <button key={name} aria-pressed={tab === name} onClick={() => { setTab(name); setNotice(""); }}
-                className="min-h-10 rounded-2xl text-sm font-bold text-steel aria-pressed:bg-white aria-pressed:text-blue aria-pressed:shadow-card">
+                className="text-sm text-steel">
                 {name}{name === "Invites" && tabs.Invites.length > 0 ? " " + tabs.Invites.length : ""}
               </button>
             ))}
@@ -207,7 +208,7 @@ export function Planner({ matches, plans, me, photo, now, initialMatch, invitesO
           {tabs[tab].length ? tabs[tab].map((p) => (
             <DateCard key={p.id} plan={p} match={byId.get(p.match_id)!} me={me} started={tab === "Past"} onChange={changed} />
           )) : (
-            <section className={panel}>
+            <section className={panel + " member-wash"}>
               <CalendarHeartIcon className="mb-5 text-blue" size={42} weight="duotone" />
               <h2 className="text-2xl font-extrabold tracking-tight">
                 {tab === "Past" ? "No recent dates" : tab === "Invites" ? "No pending invites" : "Your calendar is open"}

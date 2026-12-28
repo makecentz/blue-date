@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { HeartArt } from "@/components/MemberTitle";
 import { notFound } from "next/navigation";
 import { requireMember } from "@/lib/session";
 import { btn } from "@/components/ui";
 import {
-  ChatCircleDotsIcon,
   CompassIcon,
   ShieldCheckIcon,
   CalendarBlankIcon,
@@ -67,7 +67,7 @@ export async function Inbox({ selected }: { selected?: string }) {
   return (
     <section
       aria-label="Messages"
-      className="member-inbox @container overflow-hidden rounded-3xl border border-line bg-white shadow-soft"
+      className="member-inbox @container overflow-hidden rounded-[28px] border border-line bg-white shadow-card"
       data-thread={active ? "open" : undefined}
     >
       <div className="flex h-[calc(100dvh-12rem)] min-h-[26rem] md:h-[calc(100dvh-9rem)]">
@@ -89,19 +89,17 @@ export async function Inbox({ selected }: { selected?: string }) {
             callsEnabled={Boolean(configuredRelay())}
           />
         ) : (
-          <div className="relative hidden min-w-0 flex-1 flex-col items-center justify-center overflow-auto bg-linear-to-tr from-ice/60 via-white to-ice/60 p-8 text-center @2xl:flex">
+          <div className="relative hidden min-w-0 flex-1 flex-col items-center justify-center overflow-auto member-orbits p-8 text-center @2xl:flex">
             <div className="relative mb-7 flex w-48 justify-center text-blue">
               <div className="absolute left-2 top-9 rotate-[-12deg] rounded-2xl border border-line bg-white p-3 shadow-soft">
                 <CalendarBlankIcon size={28} />
               </div>
-              <span className="bg-blue-gradient grid size-24 rotate-6 place-items-center rounded-[2rem] text-white shadow-card">
-                <ChatCircleDotsIcon weight="fill" size={52} />
-              </span>
+              <HeartArt className="w-28 -rotate-12 drop-shadow-xl" />
               <div className="absolute right-3 bottom-0 rotate-12 rounded-2xl border border-line bg-white p-3 shadow-soft">
                 <ShieldCheckIcon size={24} />
               </div>
             </div>
-            <h2 className="text-2xl font-extrabold tracking-tight">
+            <h2 className="text-balance text-3xl font-extrabold tracking-[-.04em]">
               {rows.length ? "Pick up a conversation" : "Who’s free for coffee?"}
             </h2>
             <p className="mt-2 max-w-xs text-sm leading-relaxed text-steel">

@@ -20,13 +20,13 @@ type Props = {
   available: boolean;
   hidden: boolean;
 };
-const box = "rounded-2xl border border-line bg-white p-5";
+const box = "rounded-3xl border border-line bg-white p-5 shadow-card";
 export function SidePanel({ progress, contacts, likes, views, available, hidden }: Props) {
   const [busy, start] = useTransition();
   const [error, setError] = useState(false);
   return (
     <aside className="grid min-w-0 gap-4 @2xl:grid-cols-2 @5xl:grid-cols-1">
-      <section className={box}>
+      <section className={box + " member-wash"}>
         <div className="flex items-center gap-2 font-extrabold">
           <ClockIcon size={22} className="text-blue" weight="duotone" />
           Off the clock

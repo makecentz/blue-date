@@ -93,11 +93,11 @@ export function HomepageEditor({ copy }: { copy: HomepageCopy & { revision: numb
         />
       </Field>
       <fieldset className="space-y-3">
-        <legend className="mb-1.5 text-sm font-semibold text-navy">Main picture</legend>
+        <legend className="mb-1.5 text-sm font-semibold text-navy">Picture below the app tour</legend>
         <div className="flex items-end gap-3">
           {[
-            { name: "Computer", width: "min-w-0 flex-1", shape: "aspect-[1.12]" },
-            { name: "Phone", width: "w-[32%] shrink-0", shape: "aspect-[.75]" },
+            { name: "Computer", width: "min-w-0 flex-1", shape: "aspect-[1.02]" },
+            { name: "Phone", width: "w-[32%] shrink-0", shape: "aspect-[1.22]" },
           ].map(({ name, width, shape }) => (
             <figure key={name} className={width}>
               <div className={"relative overflow-hidden rounded-2xl bg-ice " + shape}>
@@ -106,7 +106,7 @@ export function HomepageEditor({ copy }: { copy: HomepageCopy & { revision: numb
                   alt={name + " preview"}
                   fill
                   unoptimized
-                  className="object-cover object-[50%_32%]"
+                  className="object-cover object-[51%_34%]"
                 />
               </div>
               <figcaption className="mt-1 text-xs text-steel">{name}</figcaption>
@@ -116,7 +116,7 @@ export function HomepageEditor({ copy }: { copy: HomepageCopy & { revision: numb
         <p className="text-xs leading-5 text-steel">
           {shown
             ? "The edges are cropped to fit, so keep faces near the middle."
-            : "This is the built-in picture. Phones show a similar one until you upload your own."}{" "}
+            : "This is the built-in picture. Upload your own to replace it on phones and computers."}{" "}
           JPG, PNG or WebP, up to 20 MB.
         </p>
         <div className="flex flex-wrap gap-2">
@@ -152,7 +152,7 @@ export function HomepageEditor({ copy }: { copy: HomepageCopy & { revision: numb
         </h3>
         <p className="mt-2 text-sm leading-6">
           {intro.trim() ||
-            "Meet blue-collar singles and people who get shift work. See when you’re both free and turn a good conversation into a date."}
+            "Meet singles who get shift work. Find people in the trades, see when you’re both free, and make time for a real date."}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">

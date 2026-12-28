@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
+import { HeartArt } from "@/components/MemberTitle";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -183,7 +184,7 @@ export function Explore({ profiles, me, presets, travel, locationKnown, saved, h
   return (
     <section className="@container min-w-0">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="mr-auto flex items-center gap-1.5">
+        <div className="member-tabs mr-auto grid-flow-col auto-cols-auto gap-0.5">
           {(
             [
               ["Swipe", CardsIcon],
@@ -201,8 +202,8 @@ export function Explore({ profiles, me, presets, travel, locationKnown, saved, h
                 onClick={() => setMode(name)}
                 title={name + " view"}
                 className={
-                  "flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-full border border-line px-2.5 text-[13px] font-bold " +
-                  (mode === name ? "bg-blue text-white shadow-soft" : "bg-white text-steel hover:bg-mist")
+                  "flex min-w-10 items-center justify-center gap-1.5 px-2.5 text-[13px] font-bold " +
+                  (mode === name ? "text-white" : "text-steel")
                 }
               >
                 <Icon size={19} weight={mode === name ? "fill" : "regular"} />
@@ -225,7 +226,7 @@ export function Explore({ profiles, me, presets, travel, locationKnown, saved, h
         <button
           onClick={open}
           disabled={locked}
-          className="flex min-h-11 items-center gap-2 rounded-2xl border border-line bg-white px-3 py-3 text-[13px] font-bold shadow-soft hover:text-blue"
+          className="member-action flex min-h-11 items-center gap-2 border border-line bg-white px-4 py-3 text-[13px] font-bold hover:text-blue"
           aria-label={filterCount ? "Filters, " + filterCount + " active" : "Filters"}
         >
           <SlidersHorizontalIcon size={18} />
@@ -321,7 +322,7 @@ export function Explore({ profiles, me, presets, travel, locationKnown, saved, h
               <article
                 key={p.id}
                 className={
-                  "relative min-w-0 overflow-hidden rounded-[20px] border border-line bg-white transition hover:shadow-card " +
+                  "relative min-w-0 overflow-hidden rounded-[26px] border border-line bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-soft " +
                   (list ? "grid grid-cols-[30%_minmax(0,1fr)]" : "flex flex-col")
                 }
               >
@@ -462,12 +463,12 @@ function Empty({
   }
   return (
     <>
-      <section className="relative isolate overflow-hidden rounded-3xl border border-line bg-ice px-6 py-8 @lg:px-9 @lg:py-12">
-        <div className="relative z-10 max-w-sm @2xl:w-[56%]">
+      <section className="member-orbits relative isolate overflow-hidden rounded-[30px] border border-line px-5 py-7 shadow-card @lg:px-9 @lg:py-11">
+        <div className="relative z-10 max-w-md @2xl:w-[61%]">
           <div className="mb-5 grid size-12 place-items-center rounded-2xl bg-white text-blue shadow-soft">
             {saved ? <BookmarkSimpleIcon size={25} /> : <CoffeeIcon size={27} weight="duotone" />}
           </div>
-          <h2 className="text-2xl font-extrabold tracking-tight @lg:text-3xl">
+          <h2 className="text-2xl font-extrabold tracking-[-.04em] @lg:text-3xl">
             {filtered ? "No one fits these filters" : saved ? "Save a profile for later" : "You’re all caught up"}
           </h2>
           <p className="mt-3 text-sm leading-6 text-steel">
@@ -509,10 +510,7 @@ function Empty({
             </>
           )}
         </div>
-        <div
-          aria-hidden
-          className="absolute inset-y-0 right-0 hidden w-[43%] bg-[url(/meet.svg)] bg-contain bg-right-bottom bg-no-repeat @2xl:block"
-        />
+        <HeartArt className="absolute top-5 right-6 w-14 rotate-6 drop-shadow-lg @2xl:top-1/2 @2xl:right-[8%] @2xl:w-[26%] @2xl:-translate-y-1/2 @2xl:drop-shadow-xl" />
       </section>
       <h2 className="mt-8 mb-4 text-xl font-extrabold tracking-tight">While you’re here</h2>
       <div className="grid gap-3 @xl:grid-cols-3">
@@ -535,7 +533,7 @@ function Empty({
               </p>
             </>
           );
-          const cls = "min-w-0 rounded-2xl border border-line bg-white p-5 text-left hover:border-blue";
+          const cls = "min-w-0 rounded-3xl border border-line bg-white p-5 text-left shadow-card transition hover:-translate-y-1 hover:border-blue/40";
           return url ? (
             <Link className={cls} key={title} href={url}>
               {content}
