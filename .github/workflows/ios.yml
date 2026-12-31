@@ -37,9 +37,12 @@ jobs:
           site=$!
           device=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           echo "DEVICE=$device" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$device" -b > simulator.log 2>&1 &
+          boot=$!
           xcodebuild build-for-testing -project ios/BlueDate.xcodeproj -scheme BlueDate \
             -destination "id=$device" -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO -quiet
           wait $site || { cat site.log; exit 1; }
+          wait $boot || { cat simulator.log; exit 1; }
       - name: Package the simulator build
         run: |
           ditto -c -k --keepParent ios/build/Build/Products/Debug-iphonesimulator/BlueDate.app BlueDate-Simulator.zip
@@ -54,6 +57,7 @@ jobs:
           npm start -- --port 3100 > server.log 2>&1 &
           curl --retry 30 --retry-delay 1 --retry-connrefused -fsS -o /dev/null http://localhost:3100/login
           curl -fsS -o /dev/null http://localhost:3100/ios-test
+          curl -fsS -o /dev/null http://localhost:3100/
           xcodebuild test-without-building -project ios/BlueDate.xcodeproj -scheme BlueDate \
             -destination "id=$DEVICE" -derivedDataPath ios/build -resultBundlePath ios/build/tests.xcresult
       - name: Export screenshots

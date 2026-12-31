@@ -18,13 +18,14 @@ final class BlueDateUITests: XCTestCase {
         add(shot)
     }
 
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
-        XCTAssertTrue(element.waitForExistence(timeout: 20))
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication,
+                        file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element.waitForExistence(timeout: 45), "Missing \(element)", file: file, line: line)
         for _ in 0..<5 where !element.isHittable {
             if element.frame.midY < app.frame.midY { app.swipeDown() }
             else { app.swipeUp() }
         }
-        XCTAssertTrue(element.isHittable)
+        XCTAssertTrue(element.isHittable, "Offscreen \(element)", file: file, line: line)
     }
 
     func testWelcome() {
@@ -56,8 +57,10 @@ final class BlueDateUITests: XCTestCase {
 
     func testPlans() {
         let app = launch("http://localhost:3100/pricing")
-        let plans = app.webViews.buttons
+        // WebKit exposes the plan buttons with aria-pressed as switches.
+        let plans = app.webViews.switches
         XCTAssertTrue(plans["Deluxe"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.webViews.staticTexts["Chat with your matches. Swipe without limits."].exists)
         capture("plans")
         plans["VIP"].tap()
         XCTAssertTrue(app.webViews.staticTexts["Browse privately and get priority in matching."].waitForExistence(timeout: 10))
@@ -68,9 +71,9 @@ final class BlueDateUITests: XCTestCase {
     }
 
     func testDemoFromMatchToDate() {
-        let app = launch("http://localhost:3100/")
+        let app = launch("http://localhost:3100/#app-tour")
         let buttons = app.webViews.buttons
-        let discover = buttons["Preview Discover"]
+        let discover = buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Preview Discover")).firstMatch
         reveal(discover, in: app)
         discover.tap()
         let like = buttons["Like Maya in demo"]
@@ -113,10 +116,11 @@ final class BlueDateUITests: XCTestCase {
         resume.tap()
         XCTAssertTrue(buttons["Pass"].waitForExistence(timeout: 10))
         right.press(forDuration: 0.12, thenDragTo: left)
-        XCTAssertTrue(app.webViews.staticTexts["3 of 3"].waitForExistence(timeout: 10))
+        // The visual counter is three text nodes. Assert the active profile announcement instead.
+        XCTAssertTrue(app.webViews.staticTexts["Claire, 32. 1 left."].waitForExistence(timeout: 10))
         capture("after-pass")
         buttons["Reset demo"].tap()
-        XCTAssertTrue(app.webViews.staticTexts["1 of 3"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.webViews.staticTexts["Maya, 30. 3 left."].waitForExistence(timeout: 10))
         buttons["Exit demo"].tap()
         XCTAssertTrue(app.webViews.links["Plan a date"].firstMatch.waitForExistence(timeout: 10))
     }
