@@ -155,16 +155,16 @@ final class PageViewController: UIViewController {
         // Replaced and redirected loads also report as errors.
         if error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled { return }
         if error.domain == "WebKitErrorDomain" && error.code == 102 { return }
+        darkPage = false
         cover.showFailure()
     }
 
-    /// Tells the app whether the area behind the clock is dark: the welcome and
-    /// membership pages, or a member's dark theme.
+    /// Public headers are light. Match the clock to the active member theme.
     private static let themeScript = """
     (() => {
       let last;
       const report = () => {
-        const dark = ["/", "/pricing"].includes(location.pathname) || !!document.querySelector('.member[data-theme="dark"]');
+        const dark = !!document.querySelector('.member[data-theme="dark"]');
         if (dark !== last) webkit.messageHandlers.theme.postMessage(last = dark);
       };
       new MutationObserver(report).observe(document.documentElement,
@@ -206,6 +206,7 @@ extension PageViewController: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         cover.isHidden = true
+        darkPage = false
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {

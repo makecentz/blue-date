@@ -29,6 +29,10 @@ jobs:
           cache: npm
       - name: Build the app and the site
         run: |
+          # Build real member screens with bundled examples in the disposable runner only.
+          mkdir src/app/ios-test
+          cp ios/Fixtures/page.tsx.template src/app/ios-test/page.tsx
+          cp ios/Fixtures/Practice.tsx.template src/app/ios-test/Practice.tsx
           (npm ci && npm run build) > site.log 2>&1 &
           site=$!
           device=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
@@ -36,14 +40,24 @@ jobs:
           xcodebuild build-for-testing -project ios/BlueDate.xcodeproj -scheme BlueDate \
             -destination "id=$device" -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO -quiet
           wait $site || { cat site.log; exit 1; }
+      - name: Package the simulator build
+        run: |
+          ditto -c -k --keepParent ios/build/Build/Products/Debug-iphonesimulator/BlueDate.app BlueDate-Simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphone-simulator-build
+          path: BlueDate-Simulator.zip
+          retention-days: 7
+          if-no-files-found: error
       - name: Test in the iPhone simulator
         run: |
           npm start -- --port 3100 > server.log 2>&1 &
           curl --retry 30 --retry-delay 1 --retry-connrefused -fsS -o /dev/null http://localhost:3100/login
+          curl -fsS -o /dev/null http://localhost:3100/ios-test
           xcodebuild test-without-building -project ios/BlueDate.xcodeproj -scheme BlueDate \
             -destination "id=$DEVICE" -derivedDataPath ios/build -resultBundlePath ios/build/tests.xcresult
       - name: Export screenshots
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && hashFiles('ios/build/tests.xcresult/Info.plist') != '' }}
         run: xcrun xcresulttool export attachments --path ios/build/tests.xcresult --output-path screenshots
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

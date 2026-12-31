@@ -8,13 +8,13 @@ final class CoverView: UIView {
     var onRetry: (() -> Void)?
     private let spinner = UIActivityIndicatorView(style: .medium)
     private let message = UIStackView()
+    private let recovery = UIScrollView()
+    private let logo = UIImageView(image: UIImage(named: "LaunchLogo"))
 
     init() {
         super.init(frame: .zero)
-        backgroundColor = .white
-
-        // Same image and position as the launch screen, so startup doesn't jump.
-        let logo = UIImageView(image: UIImage(named: "LaunchLogo"))
+        backgroundColor = UIColor(named: "LaunchBackground")
+        logo.contentMode = .scaleAspectFit
         spinner.color = brandBlue
 
         let title = UILabel()
@@ -40,10 +40,21 @@ final class CoverView: UIView {
         message.axis = .vertical
         message.alignment = .center
         message.spacing = 12
-        [title, detail, retry].forEach(message.addArrangedSubview)
+        let emblem = UIImageView(image: logo.image)
+        emblem.contentMode = .scaleAspectFit
+        [emblem, title, detail, retry].forEach(message.addArrangedSubview)
         message.setCustomSpacing(24, after: detail)
 
-        for subview in [logo, spinner, message] {
+        // Keep the retry action reachable in landscape and at large text sizes.
+        recovery.contentInsetAdjustmentBehavior = .never
+        let content = UIView()
+        recovery.addSubview(content)
+        content.addSubview(message)
+        content.translatesAutoresizingMaskIntoConstraints = false
+        message.translatesAutoresizingMaskIntoConstraints = false
+        let fit = content.heightAnchor.constraint(equalTo: recovery.frameLayoutGuide.heightAnchor)
+        fit.priority = .defaultLow
+        for subview in [logo, spinner, recovery] {
             subview.translatesAutoresizingMaskIntoConstraints = false
             addSubview(subview)
         }
@@ -52,9 +63,23 @@ final class CoverView: UIView {
             logo.centerYAnchor.constraint(equalTo: centerYAnchor),
             spinner.centerXAnchor.constraint(equalTo: centerXAnchor),
             spinner.topAnchor.constraint(equalTo: logo.bottomAnchor, constant: 24),
-            message.topAnchor.constraint(equalTo: logo.bottomAnchor, constant: 24),
-            message.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor, constant: 16),
-            message.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor, constant: -16),
+            recovery.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor),
+            recovery.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor),
+            recovery.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor),
+            recovery.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor),
+            content.topAnchor.constraint(equalTo: recovery.contentLayoutGuide.topAnchor),
+            content.bottomAnchor.constraint(equalTo: recovery.contentLayoutGuide.bottomAnchor),
+            content.leadingAnchor.constraint(equalTo: recovery.contentLayoutGuide.leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: recovery.contentLayoutGuide.trailingAnchor),
+            content.widthAnchor.constraint(equalTo: recovery.frameLayoutGuide.widthAnchor),
+            content.heightAnchor.constraint(greaterThanOrEqualTo: recovery.frameLayoutGuide.heightAnchor),
+            fit,
+            emblem.heightAnchor.constraint(equalToConstant: 88),
+            emblem.widthAnchor.constraint(equalToConstant: 88),
+            message.centerYAnchor.constraint(equalTo: content.centerYAnchor),
+            message.topAnchor.constraint(greaterThanOrEqualTo: content.topAnchor, constant: 16),
+            message.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 24),
+            message.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -24),
         ])
         showLoading()
     }
@@ -64,13 +89,16 @@ final class CoverView: UIView {
 
     func showLoading() {
         isHidden = false
-        message.isHidden = true
+        logo.isHidden = false
+        recovery.isHidden = true
         spinner.startAnimating()
     }
 
     func showFailure() {
         isHidden = false
-        message.isHidden = false
+        logo.isHidden = true
+        recovery.isHidden = false
+        recovery.contentOffset = .zero
         spinner.stopAnimating()
         UIAccessibility.post(notification: .screenChanged, argument: message)
     }
