@@ -13,7 +13,7 @@ final class PageViewController: UIViewController {
     private let cover = CoverView()
     private var requestedURL: URL?
     private var downloads: [ObjectIdentifier: URL] = [:]
-    private var darkPage = false { didSet { setNeedsStatusBarAppearanceUpdate() } }
+    private var darkPage = false { didSet { updateStatusArea() } }
     private var urlObservation: NSKeyValueObservation?
 
     init(startURL: URL) {
@@ -38,13 +38,20 @@ final class PageViewController: UIViewController {
         darkPage && awayBar.isHidden ? .lightContent : .darkContent
     }
 
+    private func updateStatusArea() {
+        viewIfLoaded?.backgroundColor = darkPage && awayBar.isHidden
+            ? UIColor(red: 0x0B / 255, green: 0x14 / 255, blue: 0x27 / 255, alpha: 1)
+            : UIColor(named: "LaunchBackground")
+        setNeedsStatusBarAppearanceUpdate()
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .white
+        updateStatusArea()
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
-        // The site already pads for the notch and home indicator.
+        // The site pads for the home indicator. Keep scrollable content and modal controls below the status bar.
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         #if DEBUG
         webView.isInspectable = true
@@ -63,9 +70,9 @@ final class PageViewController: UIViewController {
         // Shrink the page above the keyboard so the chat composer stays visible.
         view.keyboardLayoutGuide.usesBottomSafeArea = false
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: view.topAnchor),
-            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            stack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             stack.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
             cover.topAnchor.constraint(equalTo: view.topAnchor),
             cover.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -136,7 +143,7 @@ final class PageViewController: UIViewController {
         let away = webView.url.map { $0.scheme == "https" && !policy.isSite($0) } ?? false
         awayBar.host = webView.url?.host
         awayBar.isHidden = !away
-        setNeedsStatusBarAppearanceUpdate()
+        updateStatusArea()
     }
 
     private func openOutside(_ url: URL, _ destination: LinkPolicy.Destination) {
@@ -155,16 +162,16 @@ final class PageViewController: UIViewController {
         // Replaced and redirected loads also report as errors.
         if error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled { return }
         if error.domain == "WebKitErrorDomain" && error.code == 102 { return }
+        darkPage = false
         cover.showFailure()
     }
 
-    /// Tells the app whether the area behind the clock is dark: the welcome and
-    /// membership pages, or a member's dark theme.
+    /// Public headers are light. Match the clock to the active member theme.
     private static let themeScript = """
     (() => {
       let last;
       const report = () => {
-        const dark = ["/", "/pricing"].includes(location.pathname) || !!document.querySelector('.member[data-theme="dark"]');
+        const dark = !!document.querySelector('.member[data-theme="dark"]');
         if (dark !== last) webkit.messageHandlers.theme.postMessage(last = dark);
       };
       new MutationObserver(report).observe(document.documentElement,
@@ -206,6 +213,7 @@ extension PageViewController: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         cover.isHidden = true
+        darkPage = false
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {

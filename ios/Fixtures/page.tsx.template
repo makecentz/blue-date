@@ -1,0 +1,30 @@
+// Copied into the temporary simulator site's app directory by the iPhone job only.
+import { notFound } from "next/navigation";
+import { Dashboard } from "@/app/(app)/home/Dashboard";
+import { MemberShell } from "@/components/MemberShell";
+import maya from "@/app/(app)/discover/demo/maya.webp";
+import miles from "@/app/(app)/discover/demo/miles.webp";
+import Practice from "./Practice";
+
+export default async function Fixture({ searchParams }: { searchParams: Promise<{ swipe?: string }> }) {
+  if (
+    process.env.CI !== "true" ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL !== "http://127.0.0.1:54321" ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY !== "test"
+  ) notFound();
+
+  const profile = {
+    display_name: "Miles", city: "Philadelphia", state: "PA", availability: ["Weekend mornings"],
+  };
+  const member = {
+    name: profile.display_name, city: profile.city, state: profile.state, coins: 5, tier: "deluxe", photo: miles.src,
+  };
+  const match = { mid: "demo-maya", display_name: "Maya", photo: maya.src, slots: profile.availability };
+
+  return (
+    <MemberShell member={member} share={false}>
+      <Dashboard profile={profile} matches={[match]} people={[]} upcoming={[]} invites />
+      {(await searchParams).swipe === "1" && <Practice />}
+    </MemberShell>
+  );
+}

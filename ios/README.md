@@ -31,7 +31,27 @@ In the BlueDate target's Signing & Capabilities tab, pick your team. A free Appl
 
 ## Test
 
-Start the site on port 3100 as above, then choose Product > Test. Pull requests that change `ios/` run the same tests in GitHub Actions and attach screenshots to the run.
+To run all nine UI tests on a Mac, start a clean copy of the sample site on port 3100. From the repository root, run these commands in a separate terminal. They use the latest commit and leave the real app directory and local environment files alone.
+
+```sh
+(
+  set -e
+  sample=$(mktemp -d)
+  git archive HEAD src public ios/Fixtures package.json package-lock.json tsconfig.json next.config.ts | tar -x -C "$sample"
+  cd "$sample"
+  mkdir src/app/ios-test
+  cp ios/Fixtures/page.tsx.template src/app/ios-test/page.tsx
+  cp ios/Fixtures/Practice.tsx.template src/app/ios-test/Practice.tsx
+  export CI=true NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=test
+  npm ci
+  npm run build
+  npm start -- --hostname localhost --port 3100
+)
+```
+
+Choose **Product > Test** in Xcode. Stop the temporary server with Control-C when finished. The dashboard and swipe scenarios require the two files above. The route uses fictional members and only opens with the sample settings.
+
+Pull requests that change `ios/` build the app, run the tests and attach the simulator build and screenshots to GitHub Actions. The sign-in and membership tests stop before email delivery or payment. The conversation and date in the tour are simulated.
 
 ## Not in this version
 

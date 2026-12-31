@@ -1,0 +1,9 @@
+"use client";
+
+import { useState } from "react";
+import SwipeDemo from "@/app/(app)/discover/demo/SwipeDemo";
+
+export default function Practice() {
+  const [open, setOpen] = useState(true);
+  return open ? <SwipeDemo onExit={() => setOpen(false)} /> : null;
+}
