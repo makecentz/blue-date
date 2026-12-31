@@ -12,7 +12,20 @@ final class BlueDateUITests: XCTestCase {
     }
 
     private func capture(_ name: String) {
-        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        // WebKit exposes controls to XCTest before it paints the first frame.
+        // Allow the photos to decode, then capture two consecutive stable frames.
+        // Animated screens still get a capture when the sampling window ends.
+        var frame = XCUIScreen.main.screenshot()
+        let start = ProcessInfo.processInfo.systemUptime
+        repeat {
+            Thread.sleep(forTimeInterval: 0.5)
+            let next = XCUIScreen.main.screenshot()
+            let elapsed = ProcessInfo.processInfo.systemUptime - start
+            let settled = elapsed >= 2 && frame.pngRepresentation == next.pngRepresentation
+            frame = next
+            if settled || elapsed >= 6 { break }
+        } while true
+        let shot = XCTAttachment(screenshot: frame)
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)
@@ -45,6 +58,7 @@ final class BlueDateUITests: XCTestCase {
     func testSignInFormWorksWithTheKeyboard() {
         let app = launch("http://localhost:3100/login")
         XCTAssertTrue(app.webViews.buttons["Send sign-in email"].waitForExistence(timeout: 30))
+        XCTAssertGreaterThan(app.webViews.firstMatch.frame.minY, app.frame.minY)
         capture("sign-in")
         let email = app.webViews.textFields.firstMatch
         email.tap()
@@ -112,6 +126,9 @@ final class BlueDateUITests: XCTestCase {
         left.press(forDuration: 0.12, thenDragTo: right)
         let resume = buttons["Keep practicing"]
         XCTAssertTrue(resume.waitForExistence(timeout: 10))
+        let close = buttons["Close match"]
+        XCTAssertTrue(close.isHittable)
+        XCTAssertGreaterThanOrEqual(close.frame.minY, app.webViews.firstMatch.frame.minY)
         capture("mutual-like")
         resume.tap()
         XCTAssertTrue(buttons["Pass"].waitForExistence(timeout: 10))
